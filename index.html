@@ -67,7 +67,7 @@
                     <div id="saved-accounts-list" class="space-y-2 max-h-32 overflow-y-auto"></div>
                 </div>
 
-                <button onclick="loginWithGoogle()" class="w-full btn-3d bg-white hover:bg-slate-50 border-2 border-slate-300 border-b-4 text-slate-700 font-black py-3.5 px-4 rounded-2xl flex items-center justify-center gap-3 transition">
+                <button id="google-login-btn" type="button" onclick="loginWithGoogle()" class="w-full btn-3d bg-white hover:bg-slate-50 border-2 border-slate-300 border-b-4 text-slate-700 font-black py-3.5 px-4 rounded-2xl flex items-center justify-center gap-3 transition cursor-pointer">
                     <svg class="w-5 h-5" viewBox="0 0 24 24">
                         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                         <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -221,7 +221,7 @@
 
                 <!-- Profil Bölməsində Küncdə "Tətbiqi Endir" Düyməsi -->
                 <div class="flex justify-end pt-2">
-                    <button onclick="downloadAppToPhone()" class="btn-3d bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white font-black text-sm px-5 py-3 rounded-2xl flex items-center gap-2 shadow-md">
+                    <button onclick="downloadAppToPhone()" class="btn-3d bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white font-black text-sm px-5 py-3 rounded-2xl flex items-center gap-2 shadow-md cursor-pointer">
                         <i class="fa-solid fa-download"></i> Tətbiqi Endir
                     </button>
                 </div>
@@ -400,6 +400,38 @@
     </div>
 
     <script>
+        // --- TƏHLÜKƏSİZ YADDAŞ KÖMƏKÇİLƏRİ ---
+        const memoryStorage = {};
+        function safeGetItem(key) {
+            try {
+                return window.localStorage.getItem(key);
+            } catch (e) {
+                return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+            }
+        }
+        function safeSetItem(key, value) {
+            try {
+                window.localStorage.setItem(key, value);
+            } catch (e) {
+                memoryStorage[key] = value;
+            }
+        }
+        function safeRemoveItem(key) {
+            try {
+                window.localStorage.removeItem(key);
+            } catch (e) {
+                delete memoryStorage[key];
+            }
+        }
+        function safeParseJSON(raw, fallback) {
+            if (!raw) return fallback;
+            try {
+                return JSON.parse(raw);
+            } catch (e) {
+                return fallback;
+            }
+        }
+
         // --- DİL BAZASI ---
         const LANGUAGES = {
             en: {
@@ -462,20 +494,28 @@
                     }
                 ]
             },
-            fr: {
-                name: 'Fransız dili', flag: '🇫🇷', code: 'fr-FR',
+            pt: {
+                name: 'Portuqal dili', flag: '🇵🇹', code: 'pt-PT',
                 placement: [
-                    { q: '"Bonjour" nə deməkdir?', opts: ['Salam', 'Sağ ol', 'Su', 'Xeyr'], ans: 'Salam' },
-                    { q: '"Merci" nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Ev', 'Dost'], ans: 'Təşəkkür edirəm' },
-                    { q: '"Au revoir" nə mənaya gəlir?', opts: ['Sağ ol', 'Salam', 'Su', 'Bir'], ans: 'Sağ ol' }
+                    { q: '"Olá" nə deməkdir?', opts: ['Salam', 'Su', 'Xeyr', 'Ev'], ans: 'Salam' },
+                    { q: '"Obrigado" sözünün mənası nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Dost', 'Bir'], ans: 'Təşəkkür edirəm' },
+                    { q: '"Água" nə deməkdir?', opts: ['Su', 'Çörək', 'Süd', 'Kitab'], ans: 'Su' }
                 ],
                 lessons: [
                     {
                         title: 'Salamlaşma',
                         words: [
-                            { w: 'Bonjour', t: 'Salam', opts: ['Salam', 'Sağ ol', 'Bəli', 'Su'] },
-                            { w: 'Merci', t: 'Təşəkkür edirəm', opts: ['Bağışla', 'Təşəkkür edirəm', 'Xeyr', 'Çörək'] },
-                            { w: 'Au revoir', t: 'Sağ ol', opts: ['Sabahınız xeyir', 'Sağ ol', 'Bəli', 'Dost'] }
+                            { w: 'Olá', t: 'Salam', opts: ['Salam', 'Sağ ol', 'Bəli', 'Su'] },
+                            { w: 'Obrigado', t: 'Təşəkkür edirəm', opts: ['Bağışla', 'Təşəkkür edirəm', 'Xeyr', 'Çörək'] },
+                            { w: 'Bom dia', t: 'Sabahınız xeyir', opts: ['Gecən xeyrə', 'Sabahınız xeyir', 'Bəli', 'Dost'] }
+                        ]
+                    },
+                    {
+                        title: 'Əsas Sözlər',
+                        words: [
+                            { w: 'Água', t: 'Su', opts: ['Süd', 'Su', 'Çay', 'Alma'] },
+                            { w: 'Amigo', t: 'Dost', opts: ['Ev', 'Dost', 'Ailə', 'Məktəb'] },
+                            { w: 'Sim', t: 'Bəli', opts: ['Xeyr', 'Bəli', 'İndi', 'Sonra'] }
                         ]
                     }
                 ]
@@ -494,6 +534,66 @@
                             { w: 'Hola', t: 'Salam', opts: ['Salam', 'Su', 'Bəli', 'Dost'] },
                             { w: 'Gracias', t: 'Təşəkkür edirəm', opts: ['Təşəkkür edirəm', 'Xeyr', 'Ev', 'Kitab'] },
                             { w: 'Buenos días', t: 'Sabahınız xeyir', opts: ['Gecən xeyrə', 'Sabahınız xeyir', 'Bəli', 'Çörək'] }
+                        ]
+                    },
+                    {
+                        title: 'Əsas Sözlər',
+                        words: [
+                            { w: 'Agua', t: 'Su', opts: ['Süd', 'Su', 'Çay', 'Alma'] },
+                            { w: 'Amigo', t: 'Dost', opts: ['Ev', 'Dost', 'Ailə', 'Məktəb'] },
+                            { w: 'Sí', t: 'Bəli', opts: ['Xeyr', 'Bəli', 'İndi', 'Sonra'] }
+                        ]
+                    }
+                ]
+            },
+            fr: {
+                name: 'Fransız dili', flag: '🇫🇷', code: 'fr-FR',
+                placement: [
+                    { q: '"Bonjour" nə deməkdir?', opts: ['Salam', 'Sağ ol', 'Su', 'Xeyr'], ans: 'Salam' },
+                    { q: '"Merci" nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Ev', 'Dost'], ans: 'Təşəkkür edirəm' },
+                    { q: '"Au revoir" nə mənaya gəlir?', opts: ['Sağ ol', 'Salam', 'Su', 'Bir'], ans: 'Sağ ol' }
+                ],
+                lessons: [
+                    {
+                        title: 'Salamlaşma',
+                        words: [
+                            { w: 'Bonjour', t: 'Salam', opts: ['Salam', 'Sağ ol', 'Bəli', 'Su'] },
+                            { w: 'Merci', t: 'Təşəkkür edirəm', opts: ['Bağışla', 'Təşəkkür edirəm', 'Xeyr', 'Çörək'] },
+                            { w: 'Au revoir', t: 'Sağ ol', opts: ['Sabahınız xeyir', 'Sağ ol', 'Bəli', 'Dost'] }
+                        ]
+                    },
+                    {
+                        title: 'Əsas Sözlər',
+                        words: [
+                            { w: 'Eau', t: 'Su', opts: ['Süd', 'Su', 'Çay', 'Alma'] },
+                            { w: 'Ami', t: 'Dost', opts: ['Ev', 'Dost', 'Ailə', 'Məktəb'] },
+                            { w: 'Oui', t: 'Bəli', opts: ['Xeyr', 'Bəli', 'İndi', 'Sonra'] }
+                        ]
+                    }
+                ]
+            },
+            zh: {
+                name: 'Çin dili', flag: '🇨🇳', code: 'zh-CN',
+                placement: [
+                    { q: '"你好 (Nǐ hǎo)" nə deməkdir?', opts: ['Salam', 'Su', 'Xeyr', 'Ev'], ans: 'Salam' },
+                    { q: '"谢谢 (Xièxie)" nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Dost', 'Bir'], ans: 'Təşəkkür edirəm' },
+                    { q: '"水 (Shuǐ)" nə mənaya gəlir?', opts: ['Su', 'Çay', 'Süd', 'Kitab'], ans: 'Su' }
+                ],
+                lessons: [
+                    {
+                        title: 'Salamlaşma',
+                        words: [
+                            { w: '你好 (Nǐ hǎo)', t: 'Salam', opts: ['Salam', 'Sağ ol', 'Bəli', 'Su'] },
+                            { w: '谢谢 (Xièxie)', t: 'Təşəkkür edirəm', opts: ['Bağışla', 'Təşəkkür edirəm', 'Xeyr', 'Çörək'] },
+                            { w: '早上好 (Zǎoshang hǎo)', t: 'Sabahınız xeyir', opts: ['Gecən xeyrə', 'Sabahınız xeyir', 'Bəli', 'Dost'] }
+                        ]
+                    },
+                    {
+                        title: 'Əsas Sözlər',
+                        words: [
+                            { w: '水 (Shuǐ)', t: 'Su', opts: ['Süd', 'Su', 'Çay', 'Alma'] },
+                            { w: '朋友 (Péngyǒu)', t: 'Dost', opts: ['Ev', 'Dost', 'Ailə', 'Məktəb'] },
+                            { w: '是 (Shì)', t: 'Bəli', opts: ['Xeyr', 'Bəli', 'İndi', 'Sonra'] }
                         ]
                     }
                 ]
@@ -537,8 +637,8 @@
         };
 
         // --- HESAB VƏ VƏZİYYƏT İDARƏETMƏSİ ---
-        let accounts = JSON.parse(localStorage.getItem('lingo_accounts')) || {};
-        let currentEmail = localStorage.getItem('lingo_active_email') || null;
+        let accounts = safeParseJSON(safeGetItem('lingo_accounts'), {});
+        let currentEmail = safeGetItem('lingo_active_email') || null;
         let state = null;
 
         let activeLesson = null;
@@ -580,15 +680,15 @@
             if (!state.enrolledLangs) state.enrolledLangs = [state.lang || 'en'];
             if (!state.langLevels) state.langLevels = {};
             accounts[currentEmail] = state;
-            localStorage.setItem('lingo_accounts', JSON.stringify(accounts));
-            localStorage.setItem('lingo_active_email', currentEmail);
+            safeSetItem('lingo_accounts', JSON.stringify(accounts));
+            safeSetItem('lingo_active_email', currentEmail);
             updateUI();
         }
 
         function renderSavedAccounts() {
             const box = document.getElementById('saved-accounts-box');
             const list = document.getElementById('saved-accounts-list');
-            const keys = Object.keys(accounts);
+            const keys = Object.keys(accounts || {});
             if (keys.length === 0) {
                 box.classList.add('hidden');
                 return;
@@ -597,38 +697,39 @@
             list.innerHTML = keys.map(email => {
                 const acc = accounts[email];
                 return `
-                    <button onclick="quickSelectAccount('${email}')" class="w-full flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 transition text-left">
+                    <button type="button" onclick="quickSelectAccount('${email}')" class="w-full flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 transition text-left cursor-pointer">
                         <div>
-                            <p class="text-sm font-extrabold text-slate-700">${acc.username}</p>
+                            <p class="text-sm font-extrabold text-slate-700">${acc.username || 'LİNGO Tələbəsi'}</p>
                             <p class="text-xs font-bold text-slate-400">${email}</p>
                         </div>
-                        <span class="text-xs font-black text-amber-500 bg-amber-50 px-2 py-1 rounded-lg">${acc.xp} XP</span>
+                        <span class="text-xs font-black text-amber-500 bg-amber-50 px-2 py-1 rounded-lg">${acc.xp || 0} XP</span>
                     </button>
                 `;
             }).join('');
         }
 
         function quickSelectAccount(email) {
+            if (!accounts[email]) return;
             currentEmail = email;
             state = accounts[email];
-            localStorage.setItem('lingo_active_email', currentEmail);
+            safeSetItem('lingo_active_email', currentEmail);
             document.getElementById('auth-screen').classList.add('hidden');
             updateUI();
         }
 
         function loginWithGoogle() {
-            const nameInput = document.getElementById('auth-username').value.trim();
-            const emailInput = document.getElementById('auth-email').value.trim().toLowerCase();
+            const nameInput = (document.getElementById('auth-username').value || '').trim();
+            const emailInput = (document.getElementById('auth-email').value || '').trim().toLowerCase();
             const err = document.getElementById('auth-error');
 
-            if (!emailInput || !emailInput.includes('@')) {
+            if (!emailInput || emailInput.indexOf('@') === -1) {
                 err.innerText = 'Zəhmət olmasa düzgün bir Google hesabı (e-poçt) daxil edin.';
                 err.classList.remove('hidden');
                 return;
             }
             err.classList.add('hidden');
 
-            if (accounts[emailInput]) {
+            if (accounts && accounts[emailInput]) {
                 state = accounts[emailInput];
                 if (nameInput) state.username = nameInput;
             } else {
@@ -638,11 +739,12 @@
             currentEmail = emailInput;
             saveState();
             document.getElementById('auth-screen').classList.add('hidden');
+            switchTab('learn');
         }
 
         function initAuth() {
             renderSavedAccounts();
-            if (currentEmail && accounts[currentEmail]) {
+            if (currentEmail && accounts && accounts[currentEmail]) {
                 state = accounts[currentEmail];
                 document.getElementById('auth-screen').classList.add('hidden');
                 updateUI();
@@ -655,8 +757,9 @@
             if (!state) return;
             if (!state.enrolledLangs) state.enrolledLangs = [state.lang || 'en'];
             if (!state.langLevels) state.langLevels = {};
+            if (!LANGUAGES[state.lang]) state.lang = 'en';
 
-            const langObj = LANGUAGES[state.lang] || LANGUAGES.en;
+            const langObj = LANGUAGES[state.lang];
             const lvl = state.langLevels[state.lang] || 'Başlanğıc';
 
             document.getElementById('active-lang-badge').innerText = `Aktiv dil: ${langObj.name} (${lvl})`;
@@ -683,7 +786,7 @@
                 if (!l) return '';
                 const isActive = state.lang === key;
                 return `
-                    <button onclick="switchActiveEnrolledLang('${key}')" class="px-3.5 py-1.5 rounded-xl font-extrabold text-xs border-2 transition ${isActive ? 'bg-sky-500 text-white border-sky-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+                    <button type="button" onclick="switchActiveEnrolledLang('${key}')" class="px-3.5 py-1.5 rounded-xl font-extrabold text-xs border-2 transition cursor-pointer ${isActive ? 'bg-sky-500 text-white border-sky-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
                         ${l.name}
                     </button>
                 `;
@@ -691,6 +794,7 @@
         }
 
         function switchActiveEnrolledLang(key) {
+            if (!LANGUAGES[key]) return;
             state.lang = key;
             saveState();
         }
@@ -705,7 +809,7 @@
                 const l = LANGUAGES[key];
                 const already = state && state.enrolledLangs && state.enrolledLangs.includes(key);
                 return `
-                    <button onclick="beginPlacementTest('${key}')" class="w-full p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 flex items-center justify-between transition text-left">
+                    <button type="button" onclick="beginPlacementTest('${key}')" class="w-full p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 flex items-center justify-between transition text-left cursor-pointer">
                         <span class="font-extrabold text-slate-700">${l.name}</span>
                         <span class="text-xs font-black px-2.5 py-1 rounded-lg ${already ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'}">
                             ${already ? 'Aç / Test et' : 'Seç və Ölç'}
@@ -724,6 +828,7 @@
         }
 
         function beginPlacementTest(langKey) {
+            if (!LANGUAGES[langKey]) return;
             pendingLangKey = langKey;
             placementIndex = 0;
             placementScore = 0;
@@ -747,13 +852,13 @@
             const q = questions[placementIndex];
             placementSelected = null;
 
-            const pct = ((placementIndex) / questions.length) * 100;
+            const pct = (placementIndex / questions.length) * 100;
             document.getElementById('placement-progress').style.width = `${pct}%`;
             document.getElementById('placement-step-label').innerText = `${langData.name} • Sual ${placementIndex + 1}/${questions.length}`;
             document.getElementById('placement-question').innerText = q.q;
 
             document.getElementById('placement-options').innerHTML = q.opts.map(opt => `
-                <button onclick="selectPlacementOpt(this, '${opt}')" class="p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition">
+                <button type="button" onclick="selectPlacementOpt(this, '${opt.replace(/'/g, "\\'")}')" class="p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition cursor-pointer">
                     ${opt}
                 </button>
             `).join('');
@@ -768,9 +873,9 @@
             placementSelected = val;
             const container = document.getElementById('placement-options');
             Array.from(container.children).forEach(b => {
-                b.className = 'p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition';
+                b.className = 'p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition cursor-pointer';
             });
-            btn.className = 'p-4 rounded-2xl border-2 border-indigo-500 border-b-4 bg-indigo-50 text-indigo-700 font-extrabold text-lg text-left transition';
+            btn.className = 'p-4 rounded-2xl border-2 border-indigo-500 border-b-4 bg-indigo-50 text-indigo-700 font-extrabold text-lg text-left transition cursor-pointer';
 
             const btn = document.getElementById('placement-next-btn');
             btn.disabled = false;
@@ -788,7 +893,6 @@
             if (placementIndex < questions.length) {
                 renderPlacementQuestion();
             } else {
-                // Bilik səviyyəsi müəyyən edilir və dil əlavə olunur
                 let measuredLevel = 'Başlanğıc';
                 if (placementScore === 3) measuredLevel = 'Orta-Üst';
                 else if (placementScore === 2) measuredLevel = 'Orta';
@@ -816,27 +920,26 @@
                 deferredInstallPrompt.prompt();
                 deferredInstallPrompt.userChoice.then(() => {
                     deferredInstallPrompt = null;
-                });
+                }).catch(() => {});
                 return;
             }
 
-            // Brauzerdə birbaşa tətbiq faylı kimi endirmə (HTML/Web App paketi)
-            const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const appInfo = `LİNGO Dil Öyrənmə Tətbiqi\nİstifadəçi: ${state ? state.username : 'LİNGO Tələbəsi'}\nHesab: ${state ? state.email : ''}\nXP: ${state ? state.xp : 0}\nSeriya: ${state ? state.streak : 1} gün`;
+            const blob = new Blob([appInfo], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'LINGO.html';
+            a.download = 'LINGO_App_Info.txt';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            alert('LİNGO tətbiqi cihazınıza endirildi! İstəsəniz brauzer menyusundan "Ana ekrana əlavə et" ilə tətbiq ikonu kimi də saxlaya bilərsiniz.');
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            alert('Tətbiq məlumatı endirildi! Telefona tətbiq ikonu kimi əlavə etmək üçün brauzer menyusundan "Ana ekrana əlavə et" seçə bilərsiniz.');
         }
 
         // --- PROFİL 3 XƏTT MENYUSU ---
         function toggleProfileMenu(e) {
-            e.stopPropagation();
+            if (e) e.stopPropagation();
             document.getElementById('profile-menu').classList.toggle('hidden');
         }
 
@@ -860,7 +963,7 @@
         }
 
         function saveEditedName() {
-            const newName = document.getElementById('edit-name-input').value.trim();
+            const newName = (document.getElementById('edit-name-input').value || '').trim();
             if (newName) {
                 state.username = newName;
                 saveState();
@@ -896,16 +999,20 @@
 
         function copyProfileLink() {
             const text = getShareText();
-            navigator.clipboard.writeText(text).then(() => {
-                alert('Profil məlumatın kopyalandı!');
-            }).catch(() => {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('Profil məlumatın kopyalandı!');
+                }).catch(() => {
+                    alert(text);
+                });
+            } else {
                 alert(text);
-            });
+            }
         }
 
         function logoutAccount() {
             document.getElementById('profile-menu').classList.add('hidden');
-            localStorage.removeItem('lingo_active_email');
+            safeRemoveItem('lingo_active_email');
             currentEmail = null;
             state = null;
             document.getElementById('auth-username').value = '';
@@ -917,8 +1024,10 @@
         function deleteAccount() {
             document.getElementById('profile-menu').classList.add('hidden');
             if (!confirm('Bu hesabı və bütün irəliləyişini silmək istədiyinə əminsən?')) return;
-            delete accounts[currentEmail];
-            localStorage.setItem('lingo_accounts', JSON.stringify(accounts));
+            if (currentEmail && accounts) {
+                delete accounts[currentEmail];
+                safeSetItem('lingo_accounts', JSON.stringify(accounts));
+            }
             logoutAccount();
         }
 
@@ -936,7 +1045,7 @@
                 const div = document.createElement('div');
                 div.className = `flex flex-col items-center ${offset}`;
                 div.innerHTML = `
-                    <button onclick="startLesson(${idx})" class="w-20 h-20 rounded-full flex items-center justify-center text-3xl text-white node-shadow transition ${done ? 'bg-amber-400 hover:bg-amber-300' : 'bg-emerald-500 hover:bg-emerald-400'}">
+                    <button type="button" onclick="startLesson(${idx})" class="w-20 h-20 rounded-full flex items-center justify-center text-3xl text-white node-shadow transition cursor-pointer ${done ? 'bg-amber-400 hover:bg-amber-300' : 'bg-emerald-500 hover:bg-emerald-400'}">
                         <i class="fa-solid ${done ? 'fa-check' : 'fa-star'}"></i>
                     </button>
                     <span class="mt-2 font-extrabold text-sm text-slate-700 bg-white px-3 py-1 rounded-xl border border-slate-200">${lesson.title}</span>
@@ -1031,7 +1140,7 @@
 
             const optsContainer = document.getElementById('options-container');
             optsContainer.innerHTML = q.opts.map(opt => `
-                <button onclick="selectOption(this, '${opt}')" class="opt-btn p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition">
+                <button type="button" onclick="selectOption(this, '${opt.replace(/'/g, "\\'")}')" class="opt-btn p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition cursor-pointer">
                     ${opt}
                 </button>
             `).join('');
@@ -1050,20 +1159,22 @@
 
         function speakCurrentWord() {
             if (!('speechSynthesis' in window) || !activeLesson) return;
-            const q = activeLesson.words[qIndex];
-            const utter = new SpeechSynthesisUtterance(q.w);
-            utter.lang = LANGUAGES[state.lang].code;
-            window.speechSynthesis.cancel();
-            window.speechSynthesis.speak(utter);
+            try {
+                const q = activeLesson.words[qIndex];
+                const utter = new SpeechSynthesisUtterance(q.w);
+                utter.lang = LANGUAGES[state.lang].code;
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(utter);
+            } catch (e) {}
         }
 
         function selectOption(btn, val) {
             if (isChecked) return;
             selectedOpt = val;
             document.querySelectorAll('.opt-btn').forEach(b => {
-                b.className = 'opt-btn p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition';
+                b.className = 'opt-btn p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition cursor-pointer';
             });
-            btn.className = 'opt-btn p-4 rounded-2xl border-2 border-sky-400 border-b-4 bg-sky-50 text-sky-600 font-extrabold text-lg text-left transition';
+            btn.className = 'opt-btn p-4 rounded-2xl border-2 border-sky-400 border-b-4 bg-sky-50 text-sky-600 font-extrabold text-lg text-left transition cursor-pointer';
 
             const checkBtn = document.getElementById('check-btn');
             checkBtn.disabled = false;
@@ -1112,7 +1223,7 @@
         }
 
         // Başlanğıc
-        initAuth();
+        window.addEventListener('DOMContentLoaded', initAuth);
     </script>
 </body>
 </html>
