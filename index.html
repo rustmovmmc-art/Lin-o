@@ -685,10 +685,27 @@
             updateUI();
         }
 
+        function hideAuthScreen() {
+            const screen = document.getElementById('auth-screen');
+            if (screen) {
+                screen.classList.add('hidden');
+                screen.style.display = 'none';
+            }
+        }
+
+        function showAuthScreen() {
+            const screen = document.getElementById('auth-screen');
+            if (screen) {
+                screen.classList.remove('hidden');
+                screen.style.display = 'flex';
+            }
+        }
+
         function renderSavedAccounts() {
             const box = document.getElementById('saved-accounts-box');
             const list = document.getElementById('saved-accounts-list');
             const keys = Object.keys(accounts || {});
+            if (!box || !list) return;
             if (keys.length === 0) {
                 box.classList.add('hidden');
                 return;
@@ -697,7 +714,7 @@
             list.innerHTML = keys.map(email => {
                 const acc = accounts[email];
                 return `
-                    <button type="button" onclick="quickSelectAccount('${email}')" class="w-full flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 transition text-left cursor-pointer">
+                    <button type="button" onclick="quickSelectAccount('${email.replace(/'/g, "\\'")}')" class="w-full flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 transition text-left cursor-pointer">
                         <div>
                             <p class="text-sm font-extrabold text-slate-700">${acc.username || 'LİNGO Tələbəsi'}</p>
                             <p class="text-xs font-bold text-slate-400">${email}</p>
@@ -713,21 +730,26 @@
             currentEmail = email;
             state = accounts[email];
             safeSetItem('lingo_active_email', currentEmail);
-            document.getElementById('auth-screen').classList.add('hidden');
+            hideAuthScreen();
             updateUI();
         }
 
         function loginWithGoogle() {
-            const nameInput = (document.getElementById('auth-username').value || '').trim();
-            const emailInput = (document.getElementById('auth-email').value || '').trim().toLowerCase();
+            const nameEl = document.getElementById('auth-username');
+            const emailEl = document.getElementById('auth-email');
             const err = document.getElementById('auth-error');
 
+            const nameInput = nameEl ? (nameEl.value || '').trim() : '';
+            const emailInput = emailEl ? (emailEl.value || '').trim().toLowerCase() : '';
+
             if (!emailInput || emailInput.indexOf('@') === -1) {
-                err.innerText = 'Zəhmət olmasa düzgün bir Google hesabı (e-poçt) daxil edin.';
-                err.classList.remove('hidden');
+                if (err) {
+                    err.innerText = 'Zəhmət olmasa düzgün bir Google hesabı (e-poçt) daxil edin.';
+                    err.classList.remove('hidden');
+                }
                 return;
             }
-            err.classList.add('hidden');
+            if (err) err.classList.add('hidden');
 
             if (accounts && accounts[emailInput]) {
                 state = accounts[emailInput];
@@ -738,7 +760,7 @@
 
             currentEmail = emailInput;
             saveState();
-            document.getElementById('auth-screen').classList.add('hidden');
+            hideAuthScreen();
             switchTab('learn');
         }
 
@@ -746,10 +768,10 @@
             renderSavedAccounts();
             if (currentEmail && accounts && accounts[currentEmail]) {
                 state = accounts[currentEmail];
-                document.getElementById('auth-screen').classList.add('hidden');
+                hideAuthScreen();
                 updateUI();
             } else {
-                document.getElementById('auth-screen').classList.remove('hidden');
+                showAuthScreen();
             }
         }
 
@@ -780,7 +802,7 @@
 
         function renderEnrolledLangsBar() {
             const bar = document.getElementById('enrolled-langs-bar');
-            if (!state || !state.enrolledLangs) return;
+            if (!bar || !state || !state.enrolledLangs) return;
             bar.innerHTML = state.enrolledLangs.map(key => {
                 const l = LANGUAGES[key];
                 if (!l) return '';
@@ -940,7 +962,8 @@
         // --- PROFİL 3 XƏTT MENYUSU ---
         function toggleProfileMenu(e) {
             if (e) e.stopPropagation();
-            document.getElementById('profile-menu').classList.toggle('hidden');
+            const menu = document.getElementById('profile-menu');
+            if (menu) menu.classList.toggle('hidden');
         }
 
         document.addEventListener('click', () => {
@@ -1018,7 +1041,7 @@
             document.getElementById('auth-username').value = '';
             document.getElementById('auth-email').value = '';
             renderSavedAccounts();
-            document.getElementById('auth-screen').classList.remove('hidden');
+            showAuthScreen();
         }
 
         function deleteAccount() {
@@ -1085,7 +1108,8 @@
         // --- TAB VƏ MODAL İDARƏETMƏSİ ---
         function switchTab(tab) {
             ['learn', 'quests', 'profile'].forEach(t => {
-                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                const tabEl = document.getElementById(`tab-${t}`);
+                if (tabEl) tabEl.classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`nav-${t}`);
                 if (btn) {
                     if (t === tab) {
@@ -1223,7 +1247,7 @@
         }
 
         // Başlanğıc
-        window.addEventListener('DOMContentLoaded', initAuth);
+        initAuth();
     </script>
 </body>
 </html>
