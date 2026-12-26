@@ -261,8 +261,8 @@
             <div id="tab-learn" class="space-y-6">
                 <div class="bg-emerald-500 text-white p-5 rounded-3xl shadow-md flex items-center justify-between gap-3">
                     <div>
-                        <p class="text-emerald-100 font-bold text-xs uppercase tracking-wider">Bölmə 1</p>
-                        <h2 id="unit-title" class="text-2xl font-black">Salamlaşma və Əsaslar</h2>
+                        <p class="text-emerald-100 font-bold text-xs uppercase tracking-wider">Öyrənmə Yolu</p>
+                        <h2 id="unit-title" class="text-2xl font-black">Ardıcıl Bölmələr (10 Sual)</h2>
                         <p id="active-lang-badge" class="text-xs font-extrabold text-emerald-100 mt-1">Aktiv dil: İngilis dili</p>
                     </div>
                     <button onclick="openNewLangPanel()" class="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-xl font-bold text-sm transition shrink-0">
@@ -462,7 +462,6 @@
 
     <!-- Dərs Modalı (Tam Ekran) -->
     <div id="lesson-modal" class="fixed inset-0 bg-white hidden flex-col z-50">
-        <!-- Dərs Yuxarı Panel -->
         <div class="max-w-3xl w-full mx-auto px-4 py-6 flex items-center gap-4">
             <button onclick="closeLesson()" class="text-slate-400 hover:text-slate-600 text-2xl">
                 <i class="fa-solid fa-xmark"></i>
@@ -470,13 +469,13 @@
             <div class="flex-1 bg-slate-200 h-4 rounded-full overflow-hidden">
                 <div id="lesson-progress" class="bg-emerald-500 h-full w-0 transition-all duration-300 rounded-full"></div>
             </div>
+            <span id="lesson-q-counter" class="text-xs font-black text-slate-500 uppercase">1/10</span>
             <div class="flex items-center gap-1.5 font-extrabold text-rose-500">
                 <i class="fa-solid fa-heart text-lg"></i>
                 <span id="lesson-hearts">5</span>
             </div>
         </div>
 
-        <!-- Sual Sahəsi -->
         <div class="flex-1 max-w-2xl w-full mx-auto px-4 flex flex-col justify-center pb-10 relative">
             <!-- 5-6-cı Hissədə Qəfil Ortaya Çıxan Quş və "Əhsan az qaldı" -->
             <div id="bird-milestone-popup" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="hideBirdMilestone()">
@@ -519,7 +518,6 @@
             <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         </div>
 
-        <!-- Alt Yoxlama Paneli -->
         <div id="lesson-footer" class="border-t-2 border-slate-200 p-4 sm:p-6 bg-white">
             <div class="max-w-3xl mx-auto flex items-center justify-between gap-4">
                 <div id="feedback-msg" class="font-black text-lg hidden"></div>
@@ -562,6 +560,300 @@
             }
         }
 
+        function buildTenQuestionPool(basePairs) {
+            const allTranslations = basePairs.map(p => p.t);
+            const pool = [];
+            for (let i = 0; i < 10; i++) {
+                const item = basePairs[i % basePairs.length];
+                const distractors = allTranslations.filter(t => t !== item.t);
+                const opts = [item.t];
+                for (let j = 0; j < distractors.length && opts.length < 4; j++) {
+                    const candidate = distractors[(j + i) % distractors.length];
+                    if (!opts.includes(candidate)) opts.push(candidate);
+                }
+                const fallbackOpts = ['Salam', 'Sağ ol', 'Su', 'Dost', 'Bəli', 'Ev'];
+                for (const fb of fallbackOpts) {
+                    if (opts.length >= 4) break;
+                    if (!opts.includes(fb)) opts.push(fb);
+                }
+                const shift = i % opts.length;
+                const rotated = opts.slice(shift).concat(opts.slice(0, shift));
+                pool.push({
+                    w: item.w,
+                    t: item.t,
+                    opts: rotated
+                });
+            }
+            return pool;
+        }
+
+        function createLanguageLessons(langKey) {
+            const packs = {
+                en: [
+                    { title: 'Salamlaşma', pairs: [
+                        { w: 'Hello', t: 'Salam' }, { w: 'Thank you', t: 'Təşəkkür edirəm' },
+                        { w: 'Good morning', t: 'Sabahınız xeyir' }, { w: 'Good night', t: 'Gecən xeyirə' },
+                        { w: 'Please', t: 'Zəhmət olmasa' }, { w: 'Sorry', t: 'Bağışla' }
+                    ]},
+                    { title: 'Əsas Sözlər', pairs: [
+                        { w: 'Water', t: 'Su' }, { w: 'Friend', t: 'Dost' },
+                        { w: 'Yes', t: 'Bəli' }, { w: 'No', t: 'Xeyr' },
+                        { w: 'Book', t: 'Kitab' }, { w: 'Home', t: 'Ev' }
+                    ]},
+                    { title: 'Rəqəmlər', pairs: [
+                        { w: 'One', t: 'Bir' }, { w: 'Two', t: 'İki' },
+                        { w: 'Three', t: 'Üç' }, { w: 'Four', t: 'Dörd' },
+                        { w: 'Five', t: 'Beş' }, { w: 'Six', t: 'Altı' }
+                    ]},
+                    { title: 'Ailə və İnsanlar', pairs: [
+                        { w: 'Mother', t: 'Ana' }, { w: 'Father', t: 'Ata' },
+                        { w: 'Brother', t: 'Qardaş' }, { w: 'Sister', t: 'Bacı' },
+                        { w: 'Family', t: 'Ailə' }, { w: 'Child', t: 'Uşaq' }
+                    ]},
+                    { title: 'Gündəlik İfadələr', pairs: [
+                        { w: 'How are you?', t: 'Necəsən?' }, { w: 'I understand', t: 'Başa düşürəm' },
+                        { w: 'See you soon', t: 'Tezliklə görüşərik' }, { w: 'Welcome', t: 'Xoş gəlmisən' },
+                        { w: 'Good luck', t: 'Uğurlar' }, { w: 'No problem', t: 'Problem deyil' }
+                    ]},
+                    { title: 'Yemək və Səyahət', pairs: [
+                        { w: 'Bread', t: 'Çörək' }, { w: 'Tea', t: 'Çay' },
+                        { w: 'City', t: 'Şəhər' }, { w: 'Train', t: 'Qatar' },
+                        { w: 'Hotel', t: 'Mehmanxana' }, { w: 'Map', t: 'Xəritə' }
+                    ]}
+                ],
+                de: [
+                    { title: 'Salamlaşma', pairs: [
+                        { w: 'Hallo', t: 'Salam' }, { w: 'Danke', t: 'Təşəkkür edirəm' },
+                        { w: 'Guten Morgen', t: 'Sabahınız xeyir' }, { w: 'Tschüss', t: 'Sağ ol' },
+                        { w: 'Bitte', t: 'Zəhmət olmasa' }, { w: 'Entschuldigung', t: 'Bağışla' }
+                    ]},
+                    { title: 'Əsas Sözlər', pairs: [
+                        { w: 'Wasser', t: 'Su' }, { w: 'Freund', t: 'Dost' },
+                        { w: 'Ja', t: 'Bəli' }, { w: 'Nein', t: 'Xeyr' },
+                        { w: 'Buch', t: 'Kitab' }, { w: 'Haus', t: 'Ev' }
+                    ]},
+                    { title: 'Rəqəmlər', pairs: [
+                        { w: 'Eins', t: 'Bir' }, { w: 'Zwei', t: 'İki' },
+                        { w: 'Drei', t: 'Üç' }, { w: 'Vier', t: 'Dörd' },
+                        { w: 'Fünf', t: 'Beş' }, { w: 'Sechs', t: 'Altı' }
+                    ]},
+                    { title: 'Ailə və İnsanlar', pairs: [
+                        { w: 'Mutter', t: 'Ana' }, { w: 'Vater', t: 'Ata' },
+                        { w: 'Bruder', t: 'Qardaş' }, { w: 'Schwester', t: 'Bacı' },
+                        { w: 'Familie', t: 'Ailə' }, { w: 'Kind', t: 'Uşaq' }
+                    ]},
+                    { title: 'Gündəlik İfadələr', pairs: [
+                        { w: 'Wie geht es dir?', t: 'Necəsən?' }, { w: 'Ich verstehe', t: 'Başa düşürəm' },
+                        { w: 'Bis bald', t: 'Tezliklə görüşərik' }, { w: 'Willkommen', t: 'Xoş gəlmisən' },
+                        { w: 'Viel Glück', t: 'Uğurlar' }, { w: 'Kein Problem', t: 'Problem deyil' }
+                    ]},
+                    { title: 'Yemək və Səyahət', pairs: [
+                        { w: 'Brot', t: 'Çörək' }, { w: 'Tee', t: 'Çay' },
+                        { w: 'Stadt', t: 'Şəhər' }, { w: 'Zug', t: 'Qatar' },
+                        { w: 'Hotel', t: 'Mehmanxana' }, { w: 'Karte', t: 'Xəritə' }
+                    ]}
+                ],
+                pt: [
+                    { title: 'Salamlaşma', pairs: [
+                        { w: 'Olá', t: 'Salam' }, { w: 'Obrigado', t: 'Təşəkkür edirəm' },
+                        { w: 'Bom dia', t: 'Sabahınız xeyir' }, { w: 'Tchau', t: 'Sağ ol' },
+                        { w: 'Por favor', t: 'Zəhmət olmasa' }, { w: 'Desculpa', t: 'Bağışla' }
+                    ]},
+                    { title: 'Əsas Sözlər', pairs: [
+                        { w: 'Água', t: 'Su' }, { w: 'Amigo', t: 'Dost' },
+                        { w: 'Sim', t: 'Bəli' }, { w: 'Não', t: 'Xeyr' },
+                        { w: 'Livro', t: 'Kitab' }, { w: 'Casa', t: 'Ev' }
+                    ]},
+                    { title: 'Rəqəmlər', pairs: [
+                        { w: 'Um', t: 'Bir' }, { w: 'Dois', t: 'İki' },
+                        { w: 'Três', t: 'Üç' }, { w: 'Quatro', t: 'Dörd' },
+                        { w: 'Cinco', t: 'Beş' }, { w: 'Seis', t: 'Altı' }
+                    ]},
+                    { title: 'Ailə və İnsanlar', pairs: [
+                        { w: 'Mãe', t: 'Ana' }, { w: 'Pai', t: 'Ata' },
+                        { w: 'Irmão', t: 'Qardaş' }, { w: 'Irmã', t: 'Bacı' },
+                        { w: 'Família', t: 'Ailə' }, { w: 'Criança', t: 'Uşaq' }
+                    ]},
+                    { title: 'Gündəlik İfadələr', pairs: [
+                        { w: 'Como estás?', t: 'Necəsən?' }, { w: 'Eu entendo', t: 'Başa düşürəm' },
+                        { w: 'Até breve', t: 'Tezliklə görüşərik' }, { w: 'Bem-vindo', t: 'Xoş gəlmisən' },
+                        { w: 'Boa sorte', t: 'Uğurlar' }, { w: 'Sem problema', t: 'Problem deyil' }
+                    ]},
+                    { title: 'Yemək və Səyahət', pairs: [
+                        { w: 'Pão', t: 'Çörək' }, { w: 'Chá', t: 'Çay' },
+                        { w: 'Cidade', t: 'Şəhər' }, { w: 'Comboio', t: 'Qatar' },
+                        { w: 'Hotel', t: 'Mehmanxana' }, { w: 'Mapa', t: 'Xəritə' }
+                    ]}
+                ],
+                es: [
+                    { title: 'Salamlaşma', pairs: [
+                        { w: 'Hola', t: 'Salam' }, { w: 'Gracias', t: 'Təşəkkür edirəm' },
+                        { w: 'Buenos días', t: 'Sabahınız xeyir' }, { w: 'Adiós', t: 'Sağ ol' },
+                        { w: 'Por favor', t: 'Zəhmət olmasa' }, { w: 'Perdón', t: 'Bağışla' }
+                    ]},
+                    { title: 'Əsas Sözlər', pairs: [
+                        { w: 'Agua', t: 'Su' }, { w: 'Amigo', t: 'Dost' },
+                        { w: 'Sí', t: 'Bəli' }, { w: 'No', t: 'Xeyr' },
+                        { w: 'Libro', t: 'Kitab' }, { w: 'Casa', t: 'Ev' }
+                    ]},
+                    { title: 'Rəqəmlər', pairs: [
+                        { w: 'Uno', t: 'Bir' }, { w: 'Dos', t: 'İki' },
+                        { w: 'Tres', t: 'Üç' }, { w: 'Cuatro', t: 'Dörd' },
+                        { w: 'Cinco', t: 'Beş' }, { w: 'Seis', t: 'Altı' }
+                    ]},
+                    { title: 'Ailə və İnsanlar', pairs: [
+                        { w: 'Madre', t: 'Ana' }, { w: 'Padre', t: 'Ata' },
+                        { w: 'Hermano', t: 'Qardaş' }, { w: 'Hermana', t: 'Bacı' },
+                        { w: 'Familia', t: 'Ailə' }, { w: 'Niño', t: 'Uşaq' }
+                    ]},
+                    { title: 'Gündəlik İfadələr', pairs: [
+                        { w: '¿Cómo estás?', t: 'Necəsən?' }, { w: 'Entiendo', t: 'Başa düşürəm' },
+                        { w: 'Hasta pronto', t: 'Tezliklə görüşərik' }, { w: 'Bienvenido', t: 'Xoş gəlmisən' },
+                        { w: 'Buena suerte', t: 'Uğurlar' }, { w: 'No hay problema', t: 'Problem deyil' }
+                    ]},
+                    { title: 'Yemək və Səyahət', pairs: [
+                        { w: 'Pan', t: 'Çörək' }, { w: 'Té', t: 'Çay' },
+                        { w: 'Ciudad', t: 'Şəhər' }, { w: 'Tren', t: 'Qatar' },
+                        { w: 'Hotel', t: 'Mehmanxana' }, { w: 'Mapa', t: 'Xəritə' }
+                    ]}
+                ],
+                fr: [
+                    { title: 'Salamlaşma', pairs: [
+                        { w: 'Bonjour', t: 'Salam' }, { w: 'Merci', t: 'Təşəkkür edirəm' },
+                        { w: 'Bon matin', t: 'Sabahınız xeyir' }, { w: 'Au revoir', t: 'Sağ ol' },
+                        { w: "S'il vous plaît", t: 'Zəhmət olmasa' }, { w: 'Pardon', t: 'Bağışla' }
+                    ]},
+                    { title: 'Əsas Sözlər', pairs: [
+                        { w: 'Eau', t: 'Su' }, { w: 'Ami', t: 'Dost' },
+                        { w: 'Oui', t: 'Bəli' }, { w: 'Non', t: 'Xeyr' },
+                        { w: 'Livre', t: 'Kitab' }, { w: 'Maison', t: 'Ev' }
+                    ]},
+                    { title: 'Rəqəmlər', pairs: [
+                        { w: 'Un', t: 'Bir' }, { w: 'Deux', t: 'İki' },
+                        { w: 'Trois', t: 'Üç' }, { w: 'Quatre', t: 'Dörd' },
+                        { w: 'Cinq', t: 'Beş' }, { w: 'Six', t: 'Altı' }
+                    ]},
+                    { title: 'Ailə və İnsanlar', pairs: [
+                        { w: 'Mère', t: 'Ana' }, { w: 'Père', t: 'Ata' },
+                        { w: 'Frère', t: 'Qardaş' }, { w: 'Sœur', t: 'Bacı' },
+                        { w: 'Famille', t: 'Ailə' }, { w: 'Enfant', t: 'Uşaq' }
+                    ]},
+                    { title: 'Gündəlik İfadələr', pairs: [
+                        { w: 'Comment ça va?', t: 'Necəsən?' }, { w: 'Je comprends', t: 'Başa düşürəm' },
+                        { w: 'À bientôt', t: 'Tezliklə görüşərik' }, { w: 'Bienvenue', t: 'Xoş gəlmisən' },
+                        { w: 'Bonne chance', t: 'Uğurlar' }, { w: 'Pas de problème', t: 'Problem deyil' }
+                    ]},
+                    { title: 'Yemək və Səyahət', pairs: [
+                        { w: 'Pain', t: 'Çörək' }, { w: 'Thé', t: 'Çay' },
+                        { w: 'Ville', t: 'Şəhər' }, { w: 'Train', t: 'Qatar' },
+                        { w: 'Hôtel', t: 'Mehmanxana' }, { w: 'Carte', t: 'Xəritə' }
+                    ]}
+                ],
+                zh: [
+                    { title: 'Salamlaşma', pairs: [
+                        { w: '你好 (Nǐ hǎo)', t: 'Salam' }, { w: '谢谢 (Xièxie)', t: 'Təşəkkür edirəm' },
+                        { w: '早上好 (Zǎoshang hǎo)', t: 'Sabahınız xeyir' }, { w: '再见 (Zàijiàn)', t: 'Sağ ol' },
+                        { w: '请 (Qǐng)', t: 'Zəhmət olmasa' }, { w: '对不起 (Duìbuqǐ)', t: 'Bağışla' }
+                    ]},
+                    { title: 'Əsas Sözlər', pairs: [
+                        { w: '水 (Shuǐ)', t: 'Su' }, { w: '朋友 (Péngyǒu)', t: 'Dost' },
+                        { w: '是 (Shì)', t: 'Bəli' }, { w: '不是 (Bù shì)', t: 'Xeyr' },
+                        { w: '书 (Shū)', t: 'Kitab' }, { w: '家 (Jiā)', t: 'Ev' }
+                    ]},
+                    { title: 'Rəqəmlər', pairs: [
+                        { w: '一 (Yī)', t: 'Bir' }, { w: '二 (Èr)', t: 'İki' },
+                        { w: '三 (Sān)', t: 'Üç' }, { w: '四 (Sì)', t: 'Dörd' },
+                        { w: '五 (Wǔ)', t: 'Beş' }, { w: '六 (Liù)', t: 'Altı' }
+                    ]},
+                    { title: 'Ailə və İnsanlar', pairs: [
+                        { w: '妈妈 (Māma)', t: 'Ana' }, { w: '爸爸 (Bàba)', t: 'Ata' },
+                        { w: '哥哥 (Gēge)', t: 'Qardaş' }, { w: '姐姐 (Jiějie)', t: 'Bacı' },
+                        { w: '家人 (Jiārén)', t: 'Ailə' }, { w: '孩子 (Háizi)', t: 'Uşaq' }
+                    ]},
+                    { title: 'Gündəlik İfadələr', pairs: [
+                        { w: '你好吗？', t: 'Necəsən?' }, { w: '我明白', t: 'Başa düşürəm' },
+                        { w: '回头见', t: 'Tezliklə görüşərik' }, { w: '欢迎', t: 'Xoş gəlmisən' },
+                        { w: '祝你好运', t: 'Uğurlar' }, { w: '没问题', t: 'Problem deyil' }
+                    ]},
+                    { title: 'Yemək və Səyahət', pairs: [
+                        { w: '面包 (Miànbāo)', t: 'Çörək' }, { w: '茶 (Chá)', t: 'Çay' },
+                        { w: '城市 (Chéngshì)', t: 'Şəhər' }, { w: '火车 (Huǒchē)', t: 'Qatar' },
+                        { w: '酒店 (Jiǔdiàn)', t: 'Mehmanxana' }, { w: '地图 (Dìtú)', t: 'Xəritə' }
+                    ]}
+                ],
+                tr: [
+                    { title: 'Salamlaşma', pairs: [
+                        { w: 'Merhaba', t: 'Salam' }, { w: 'Teşekkür ederim', t: 'Təşəkkür edirəm' },
+                        { w: 'Günaydın', t: 'Sabahınız xeyir' }, { w: 'Hoşça kal', t: 'Sağ ol' },
+                        { w: 'Lütfen', t: 'Zəhmət olmasa' }, { w: 'Özür dilerim', t: 'Bağışla' }
+                    ]},
+                    { title: 'Əsas Sözlər', pairs: [
+                        { w: 'Su', t: 'Su' }, { w: 'Arkadaş', t: 'Dost' },
+                        { w: 'Evet', t: 'Bəli' }, { w: 'Hayır', t: 'Xeyr' },
+                        { w: 'Kitap', t: 'Kitab' }, { w: 'Ev', t: 'Ev' }
+                    ]},
+                    { title: 'Rəqəmlər', pairs: [
+                        { w: 'Bir', t: 'Bir' }, { w: 'İki', t: 'İki' },
+                        { w: 'Üç', t: 'Üç' }, { w: 'Dört', t: 'Dörd' },
+                        { w: 'Beş', t: 'Beş' }, { w: 'Altı', t: 'Altı' }
+                    ]},
+                    { title: 'Ailə və İnsanlar', pairs: [
+                        { w: 'Anne', t: 'Ana' }, { w: 'Baba', t: 'Ata' },
+                        { w: 'Erkek kardeş', t: 'Qardaş' }, { w: 'Kız kardeş', t: 'Bacı' },
+                        { w: 'Aile', t: 'Ailə' }, { w: 'Çocuk', t: 'Uşaq' }
+                    ]},
+                    { title: 'Gündəlik İfadələr', pairs: [
+                        { w: 'Nasılsın?', t: 'Necəsən?' }, { w: 'Anlıyorum', t: 'Başa düşürəm' },
+                        { w: 'Yakında görüşürüz', t: 'Tezliklə görüşərik' }, { w: 'Hoş geldin', t: 'Xoş gəlmisən' },
+                        { w: 'İyi şanslar', t: 'Uğurlar' }, { w: 'Sorun değil', t: 'Problem deyil' }
+                    ]},
+                    { title: 'Yemək və Səyahət', pairs: [
+                        { w: 'Ekmek', t: 'Çörək' }, { w: 'Çay', t: 'Çay' },
+                        { w: 'Şehir', t: 'Şəhər' }, { w: 'Tren', t: 'Qatar' },
+                        { w: 'Otel', t: 'Mehmanxana' }, { w: 'Harita', t: 'Xəritə' }
+                    ]}
+                ],
+                ru: [
+                    { title: 'Salamlaşma', pairs: [
+                        { w: 'Привет', t: 'Salam' }, { w: 'Спасибо', t: 'Təşəkkür edirəm' },
+                        { w: 'Доброе утро', t: 'Sabahınız xeyir' }, { w: 'Пока', t: 'Sağ ol' },
+                        { w: 'Пожалуйста', t: 'Zəhmət olmasa' }, { w: 'Извини', t: 'Bağışla' }
+                    ]},
+                    { title: 'Əsas Sözlər', pairs: [
+                        { w: 'Вода', t: 'Su' }, { w: 'Друг', t: 'Dost' },
+                        { w: 'Да', t: 'Bəli' }, { w: 'Нет', t: 'Xeyr' },
+                        { w: 'Книга', t: 'Kitab' }, { w: 'Дом', t: 'Ev' }
+                    ]},
+                    { title: 'Rəqəmlər', pairs: [
+                        { w: 'Один', t: 'Bir' }, { w: 'Два', t: 'İki' },
+                        { w: 'Три', t: 'Üç' }, { w: 'Четыре', t: 'Dörd' },
+                        { w: 'Пять', t: 'Beş' }, { w: 'Шесть', t: 'Altı' }
+                    ]},
+                    { title: 'Ailə və İnsanlar', pairs: [
+                        { w: 'Мама', t: 'Ana' }, { w: 'Папа', t: 'Ata' },
+                        { w: 'Брат', t: 'Qardaş' }, { w: 'Сестра', t: 'Bacı' },
+                        { w: 'Семья', t: 'Ailə' }, { w: 'Ребёнок', t: 'Uşaq' }
+                    ]},
+                    { title: 'Gündəlik İfadələr', pairs: [
+                        { w: 'Как дела?', t: 'Necəsən?' }, { w: 'Понимаю', t: 'Başa düşürəm' },
+                        { w: 'Скоро увидимся', t: 'Tezliklə görüşərik' }, { w: 'Добро пожаловать', t: 'Xoş gəlmisən' },
+                        { w: 'Удачи', t: 'Uğurlar' }, { w: 'Без проблем', t: 'Problem deyil' }
+                    ]},
+                    { title: 'Yemək və Səyahət', pairs: [
+                        { w: 'Хлеб', t: 'Çörək' }, { w: 'Чай', t: 'Çay' },
+                        { w: 'Город', t: 'Şəhər' }, { w: 'Поезд', t: 'Qatar' },
+                        { w: 'Отель', t: 'Mehmanxana' }, { w: 'Карта', t: 'Xəritə' }
+                    ]}
+                ]
+            };
+
+            const chosen = packs[langKey] || packs.en;
+            return chosen.map(item => ({
+                title: item.title,
+                words: buildTenQuestionPool(item.pairs)
+            }));
+        }
+
         const LANGUAGES = {
             en: {
                 name: 'İngilis dili', flag: '🇬🇧', code: 'en-US',
@@ -570,41 +862,7 @@
                     { q: '"Good morning" nə vaxt deyilir?', opts: ['Səhər', 'Gecə', 'Heç vaxt', 'Yeməkdə'], ans: 'Səhər' },
                     { q: '"Water" sözünün mənası nədir?', opts: ['Su', 'Çay', 'Dost', 'Kitab'], ans: 'Su' }
                 ],
-                lessons: [
-                    {
-                        title: 'Salamlaşma',
-                        words: [
-                            { w: 'Hello', t: 'Salam', opts: ['Salam', 'Sağ ol', 'Bəli', 'Su'] },
-                            { w: 'Thank you', t: 'Təşəkkür edirəm', opts: ['Bağışla', 'Təşəkkür edirəm', 'Gecən xeyrə', 'Çörək'] },
-                            { w: 'Good morning', t: 'Sabahınız xeyir', opts: ['Axşamınız xeyir', 'Sabahınız xeyir', 'Xeyr', 'Dost'] },
-                            { w: 'Good night', t: 'Gecən xeyirə', opts: ['Salam', 'Gecən xeyrə', 'Bəli', 'Su'] },
-                            { w: 'Please', t: 'Zəhmət olmasa', opts: ['Zəhmət olmasa', 'Sağ ol', 'Xeyr', 'Dost'] },
-                            { w: 'Sorry', t: 'Bağışla', opts: ['Salam', 'Sabahınız xeyir', 'Bağışla', 'Bəli'] }
-                        ]
-                    },
-                    {
-                        title: 'Əsas Sözlər',
-                        words: [
-                            { w: 'Water', t: 'Su', opts: ['Çay', 'Süd', 'Su', 'Alma'] },
-                            { w: 'Friend', t: 'Dost', opts: ['Ailə', 'Dost', 'Ev', 'Məktəb'] },
-                            { w: 'Yes', t: 'Bəli', opts: ['Xeyr', 'Bəlkə', 'Bəli', 'İndi'] },
-                            { w: 'No', t: 'Xeyr', opts: ['Xeyr', 'Bəli', 'Su', 'Dost'] },
-                            { w: 'Book', t: 'Kitab', opts: ['Ev', 'Kitab', 'Çay', 'Bəli'] },
-                            { w: 'Home', t: 'Ev', opts: ['Dost', 'Su', 'Ev', 'Xeyr'] }
-                        ]
-                    },
-                    {
-                        title: 'Rəqəmlər',
-                        words: [
-                            { w: 'One', t: 'Bir', opts: ['Bir', 'İki', 'Üç', 'Beş'] },
-                            { w: 'Two', t: 'İki', opts: ['Dörd', 'İki', 'Altı', 'Bir'] },
-                            { w: 'Three', t: 'Üç', opts: ['On', 'Səkkiz', 'Üç', 'Yeddi'] },
-                            { w: 'Four', t: 'Dörd', opts: ['Dörd', 'Bir', 'İki', 'Üç'] },
-                            { w: 'Five', t: 'Beş', opts: ['Üç', 'Beş', 'İki', 'Dörd'] },
-                            { w: 'Six', t: 'Altı', opts: ['Bir', 'Dörd', 'Altı', 'Beş'] }
-                        ]
-                    }
-                ]
+                lessons: createLanguageLessons('en')
             },
             de: {
                 name: 'Alman dili', flag: '🇩🇪', code: 'de-DE',
@@ -613,27 +871,7 @@
                     { q: '"Danke" sözünün tərcüməsi nədir?', opts: ['Təşəkkür edirəm', 'Bağışla', 'Sabah', 'Dost'], ans: 'Təşəkkür edirəm' },
                     { q: '"Wasser" nədir?', opts: ['Su', 'Çörək', 'Süd', 'Kitab'], ans: 'Su' }
                 ],
-                lessons: [
-                    {
-                        title: 'Salamlaşma',
-                        words: [
-                            { w: 'Hallo', t: 'Salam', opts: ['Salam', 'Sağ ol', 'Bəli', 'Kitab'] },
-                            { w: 'Danke', t: 'Təşəkkür edirəm', opts: ['Xahiş edirəm', 'Təşəkkür edirəm', 'Su', 'Bəli'] },
-                            { w: 'Guten Morgen', t: 'Sabahınız xeyir', opts: ['Sabahınız xeyir', 'Gecən xeyrə', 'Ev', 'Dost'] },
-                            { w: 'Tschüss', t: 'Sağ ol', opts: ['Sağ ol', 'Salam', 'Bəli', 'Su'] },
-                            { w: 'Bitte', t: 'Zəhmət olmasa', opts: ['Xeyr', 'Zəhmət olmasa', 'Dost', 'Kitab'] },
-                            { w: 'Entschuldigung', t: 'Bağışla', opts: ['Salam', 'Bağışla', 'Bəli', 'Su'] }
-                        ]
-                    },
-                    {
-                        title: 'Əsas Sözlər',
-                        words: [
-                            { w: 'Wasser', t: 'Su', opts: ['Süd', 'Su', 'Çörək', 'Qəhvə'] },
-                            { w: 'Freund', t: 'Dost', opts: ['Dost', 'Məktəb', 'Kitab', 'Yol'] },
-                            { w: 'Ja', t: 'Bəli', opts: ['Xeyr', 'Bəli', 'Sonra', 'İndi'] }
-                        ]
-                    }
-                ]
+                lessons: createLanguageLessons('de')
             },
             pt: {
                 name: 'Portuqal dili', flag: '🇵🇹', code: 'pt-PT',
@@ -642,27 +880,7 @@
                     { q: '"Obrigado" sözünün mənası nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Dost', 'Bir'], ans: 'Təşəkkür edirəm' },
                     { q: '"Água" nə deməkdir?', opts: ['Su', 'Çörək', 'Süd', 'Kitab'], ans: 'Su' }
                 ],
-                lessons: [
-                    {
-                        title: 'Salamlaşma',
-                        words: [
-                            { w: 'Olá', t: 'Salam', opts: ['Salam', 'Sağ ol', 'Bəli', 'Su'] },
-                            { w: 'Obrigado', t: 'Təşəkkür edirəm', opts: ['Bağışla', 'Təşəkkür edirəm', 'Xeyr', 'Çörək'] },
-                            { w: 'Bom dia', t: 'Sabahınız xeyir', opts: ['Gecən xeyrə', 'Sabahınız xeyir', 'Bəli', 'Dost'] },
-                            { w: 'Tchau', t: 'Sağ ol', opts: ['Sağ ol', 'Salam', 'Su', 'Bəli'] },
-                            { w: 'Por favor', t: 'Zəhmət olmasa', opts: ['Xeyr', 'Zəhmət olmasa', 'Dost', 'Ev'] },
-                            { w: 'Desculpa', t: 'Bağışla', opts: ['Salam', 'Bağışla', 'Bəli', 'Su'] }
-                        ]
-                    },
-                    {
-                        title: 'Əsas Sözlər',
-                        words: [
-                            { w: 'Água', t: 'Su', opts: ['Süd', 'Su', 'Çay', 'Alma'] },
-                            { w: 'Amigo', t: 'Dost', opts: ['Ev', 'Dost', 'Ailə', 'Məktəb'] },
-                            { w: 'Sim', t: 'Bəli', opts: ['Xeyr', 'Bəli', 'İndi', 'Sonra'] }
-                        ]
-                    }
-                ]
+                lessons: createLanguageLessons('pt')
             },
             es: {
                 name: 'İspan dili', flag: '🇪🇸', code: 'es-ES',
@@ -671,27 +889,7 @@
                     { q: '"Gracias" nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Dost', 'Bir'], ans: 'Təşəkkür edirəm' },
                     { q: '"Buenos días" nə mənaya gəlir?', opts: ['Sabahınız xeyir', 'Gecən xeyrə', 'Sağ ol', 'Su'], ans: 'Sabahınız xeyir' }
                 ],
-                lessons: [
-                    {
-                        title: 'Salamlaşma',
-                        words: [
-                            { w: 'Hola', t: 'Salam', opts: ['Salam', 'Su', 'Bəli', 'Dost'] },
-                            { w: 'Gracias', t: 'Təşəkkür edirəm', opts: ['Təşəkkür edirəm', 'Xeyr', 'Ev', 'Kitab'] },
-                            { w: 'Buenos días', t: 'Sabahınız xeyir', opts: ['Gecən xeyrə', 'Sabahınız xeyir', 'Bəli', 'Çörək'] },
-                            { w: 'Adiós', t: 'Sağ ol', opts: ['Sağ ol', 'Salam', 'Su', 'Bəli'] },
-                            { w: 'Por favor', t: 'Zəhmət olmasa', opts: ['Xeyr', 'Zəhmət olmasa', 'Dost', 'Ev'] },
-                            { w: 'Perdón', t: 'Bağışla', opts: ['Salam', 'Bağışla', 'Bəli', 'Su'] }
-                        ]
-                    },
-                    {
-                        title: 'Əsas Sözlər',
-                        words: [
-                            { w: 'Agua', t: 'Su', opts: ['Süd', 'Su', 'Çay', 'Alma'] },
-                            { w: 'Amigo', t: 'Dost', opts: ['Ev', 'Dost', 'Ailə', 'Məktəb'] },
-                            { w: 'Sí', t: 'Bəli', opts: ['Xeyr', 'Bəli', 'İndi', 'Sonra'] }
-                        ]
-                    }
-                ]
+                lessons: createLanguageLessons('es')
             },
             fr: {
                 name: 'Fransız dili', flag: '🇫🇷', code: 'fr-FR',
@@ -700,27 +898,7 @@
                     { q: '"Merci" nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Ev', 'Dost'], ans: 'Təşəkkür edirəm' },
                     { q: '"Au revoir" nə mənaya gəlir?', opts: ['Sağ ol', 'Salam', 'Su', 'Bir'], ans: 'Sağ ol' }
                 ],
-                lessons: [
-                    {
-                        title: 'Salamlaşma',
-                        words: [
-                            { w: 'Bonjour', t: 'Salam', opts: ['Salam', 'Sağ ol', 'Bəli', 'Su'] },
-                            { w: 'Merci', t: 'Təşəkkür edirəm', opts: ['Bağışla', 'Təşəkkür edirəm', 'Xeyr', 'Çörək'] },
-                            { w: 'Au revoir', t: 'Sağ ol', opts: ['Sabahınız xeyir', 'Sağ ol', 'Bəli', 'Dost'] },
-                            { w: 'Salut', t: 'Salam', opts: ['Salam', 'Su', 'Xeyr', 'Ev'] },
-                            { w: "S'il vous plaît", t: 'Zəhmət olmasa', opts: ['Xeyr', "Zəhmət olmasa", 'Dost', 'Kitab'] },
-                            { w: 'Pardon', t: 'Bağışla', opts: ['Salam', 'Bağışla', 'Bəli', 'Su'] }
-                        ]
-                    },
-                    {
-                        title: 'Əsas Sözlər',
-                        words: [
-                            { w: 'Eau', t: 'Su', opts: ['Süd', 'Su', 'Çay', 'Alma'] },
-                            { w: 'Ami', t: 'Dost', opts: ['Ev', 'Dost', 'Ailə', 'Məktəb'] },
-                            { w: 'Oui', t: 'Bəli', opts: ['Xeyr', 'Bəli', 'İndi', 'Sonra'] }
-                        ]
-                    }
-                ]
+                lessons: createLanguageLessons('fr')
             },
             zh: {
                 name: 'Çin dili', flag: '🇨🇳', code: 'zh-CN',
@@ -729,27 +907,7 @@
                     { q: '"谢谢 (Xièxie)" nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Dost', 'Bir'], ans: 'Təşəkkür edirəm' },
                     { q: '"水 (Shuǐ)" nə mənaya gəlir?', opts: ['Su', 'Çay', 'Süd', 'Kitab'], ans: 'Su' }
                 ],
-                lessons: [
-                    {
-                        title: 'Salamlaşma',
-                        words: [
-                            { w: '你好 (Nǐ hǎo)', t: 'Salam', opts: ['Salam', 'Sağ ol', 'Bəli', 'Su'] },
-                            { w: '谢谢 (Xièxie)', t: 'Təşəkkür edirəm', opts: ['Bağışla', 'Təşəkkür edirəm', 'Xeyr', 'Çörək'] },
-                            { w: '早上好 (Zǎoshang hǎo)', t: 'Sabahınız xeyir', opts: ['Gecən xeyrə', 'Sabahınız xeyir', 'Bəli', 'Dost'] },
-                            { w: '再见 (Zàijiàn)', t: 'Sağ ol', opts: ['Sağ ol', 'Salam', 'Su', 'Bəli'] },
-                            { w: '请 (Qǐng)', t: 'Zəhmət olmasa', opts: ['Xeyr', 'Zəhmət olmasa', 'Dost', 'Ev'] },
-                            { w: '对不起 (Duìbuqǐ)', t: 'Bağışla', opts: ['Salam', 'Bağışla', 'Bəli', 'Su'] }
-                        ]
-                    },
-                    {
-                        title: 'Əsas Sözlər',
-                        words: [
-                            { w: '水 (Shuǐ)', t: 'Su', opts: ['Süd', 'Su', 'Çay', 'Alma'] },
-                            { w: '朋友 (Péngyǒu)', t: 'Dost', opts: ['Ev', 'Dost', 'Ailə', 'Məktəb'] },
-                            { w: '是 (Shì)', t: 'Bəli', opts: ['Xeyr', 'Bəli', 'İndi', 'Sonra'] }
-                        ]
-                    }
-                ]
+                lessons: createLanguageLessons('zh')
             },
             tr: {
                 name: 'Türk dili', flag: '🇹🇷', code: 'tr-TR',
@@ -758,19 +916,7 @@
                     { q: '"Teşekkür ederim" nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Dost', 'Bir'], ans: 'Təşəkkür edirəm' },
                     { q: '"Günaydın" nə mənaya gəlir?', opts: ['Sabahınız xeyir', 'Gecən xeyrə', 'Sağ ol', 'Su'], ans: 'Sabahınız xeyir' }
                 ],
-                lessons: [
-                    {
-                        title: 'Salamlaşma',
-                        words: [
-                            { w: 'Merhaba', t: 'Salam', opts: ['Salam', 'Sağ ol', 'Su', 'Kitab'] },
-                            { w: 'Teşekkür ederim', t: 'Təşəkkür edirəm', opts: ['Xahiş edirəm', 'Təşəkkür edirəm', 'Bəli', 'Dost'] },
-                            { w: 'Günaydın', t: 'Sabahınız xeyir', opts: ['Sabahınız xeyir', 'Gecən xeyrə', 'Xeyr', 'Ev'] },
-                            { w: 'Hoşça kal', t: 'Sağ ol', opts: ['Sağ ol', 'Salam', 'Su', 'Bəli'] },
-                            { w: 'Lütfen', t: 'Zəhmət olmasa', opts: ['Xeyr', 'Zəhmət olmasa', 'Dost', 'Ev'] },
-                            { w: 'Özür dilerim', t: 'Bağışla', opts: ['Salam', 'Bağışla', 'Bəli', 'Su'] }
-                        ]
-                    }
-                ]
+                lessons: createLanguageLessons('tr')
             },
             ru: {
                 name: 'Rus dili', flag: '🇷🇺', code: 'ru-RU',
@@ -779,19 +925,7 @@
                     { q: '"Спасибо" nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Dost', 'Bir'], ans: 'Təşəkkür edirəm' },
                     { q: '"Доброе утро" nə mənaya gəlir?', opts: ['Sabahınız xeyir', 'Gecən xeyrə', 'Sağ ol', 'Su'], ans: 'Sabahınız xeyir' }
                 ],
-                lessons: [
-                    {
-                        title: 'Salamlaşma',
-                        words: [
-                            { w: 'Привет', t: 'Salam', opts: ['Salam', 'Sağ ol', 'Su', 'Bəli'] },
-                            { w: 'Спасибо', t: 'Təşəkkür edirəm', opts: ['Bağışla', 'Təşəkkür edirəm', 'Xeyr', 'Dost'] },
-                            { w: 'Доброе утро', t: 'Sabahınız xeyir', opts: ['Axşamınız xeyir', 'Sabahınız xeyir', 'Ev', 'Kitab'] },
-                            { w: 'Пока', t: 'Sağ ol', opts: ['Sağ ol', 'Salam', 'Su', 'Bəli'] },
-                            { w: 'Пожалуйста', t: 'Zəhmət olmasa', opts: ['Xeyr', 'Zəhmət olmasa', 'Dost', 'Ev'] },
-                            { w: 'Извини', t: 'Bağışla', opts: ['Salam', 'Bağışla', 'Bəli', 'Su'] }
-                        ]
-                    }
-                ]
+                lessons: createLanguageLessons('ru')
             }
         };
 
@@ -825,6 +959,7 @@
             if (!state) return;
             if (!state.enrolledLangs) state.enrolledLangs = [state.lang || 'en'];
             if (!state.langLevels) state.langLevels = {};
+            if (!state.completedLessons) state.completedLessons = {};
             safeSetItem('lingo_user_profile', JSON.stringify(state));
             updateUI();
         }
@@ -993,6 +1128,7 @@
             if (!state) return;
             if (!state.enrolledLangs) state.enrolledLangs = [state.lang || 'en'];
             if (!state.langLevels) state.langLevels = {};
+            if (!state.completedLessons) state.completedLessons = {};
             if (!LANGUAGES[state.lang]) state.lang = 'en';
 
             const langObj = LANGUAGES[state.lang];
@@ -1268,6 +1404,12 @@
             logoutAccount();
         }
 
+        function isLessonUnlocked(idx) {
+            if (idx === 0) return true;
+            const prevKey = `${state.lang}_${idx - 1}`;
+            return Boolean(state.completedLessons && state.completedLessons[prevKey]);
+        }
+
         function renderLessonPath() {
             const container = document.getElementById('lesson-path');
             const lessons = LANGUAGES[state.lang].lessons;
@@ -1275,16 +1417,30 @@
 
             lessons.forEach((lesson, idx) => {
                 const key = `${state.lang}_${idx}`;
-                const done = state.completedLessons[key];
+                const done = Boolean(state.completedLessons[key]);
+                const unlocked = isLessonUnlocked(idx);
                 const offset = idx % 2 === 0 ? '' : 'translate-x-10';
+
+                let btnClass = 'bg-slate-300 hover:bg-slate-300 opacity-80 cursor-not-allowed';
+                let iconClass = 'fa-lock';
+
+                if (done) {
+                    btnClass = 'bg-amber-400 hover:bg-amber-300 cursor-pointer';
+                    iconClass = 'fa-check';
+                } else if (unlocked) {
+                    btnClass = 'bg-emerald-500 hover:bg-emerald-400 cursor-pointer';
+                    iconClass = 'fa-star';
+                }
+
+                const clickAction = unlocked ? `startLesson(${idx})` : `alert('Əvvəlcə əvvəlki bölməni tamamla!')`;
 
                 const div = document.createElement('div');
                 div.className = `flex flex-col items-center ${offset}`;
                 div.innerHTML = `
-                    <button type="button" onclick="startLesson(${idx})" class="w-20 h-20 rounded-full flex items-center justify-center text-3xl text-white node-shadow transition cursor-pointer ${done ? 'bg-amber-400 hover:bg-amber-300' : 'bg-emerald-500 hover:bg-emerald-400'}">
-                        <i class="fa-solid ${done ? 'fa-check' : 'fa-star'}"></i>
+                    <button type="button" onclick="${clickAction}" class="w-20 h-20 rounded-full flex items-center justify-center text-3xl text-white node-shadow transition ${btnClass}">
+                        <i class="fa-solid ${iconClass}"></i>
                     </button>
-                    <span class="mt-2 font-extrabold text-sm text-slate-700 bg-white px-3 py-1 rounded-xl border border-slate-200">${lesson.title}</span>
+                    <span class="mt-2 font-extrabold text-sm text-slate-700 bg-white px-3 py-1 rounded-xl border border-slate-200">${idx + 1}. ${lesson.title}</span>
                 `;
                 container.appendChild(div);
             });
@@ -1365,10 +1521,12 @@
         }
 
         function startLesson(idx) {
+            if (!isLessonUnlocked(idx)) return;
             if (state.hearts <= 0) {
                 state.hearts = 5;
             }
-            activeLesson = { idx, words: LANGUAGES[state.lang].lessons[idx].words };
+            const lessonWords = LANGUAGES[state.lang].lessons[idx].words.slice(0, 10);
+            activeLesson = { idx, words: lessonWords };
             qIndex = 0;
             birdShownForIndices = {};
             hideBirdMilestone();
@@ -1391,6 +1549,7 @@
 
             const pct = (qIndex / activeLesson.words.length) * 100;
             document.getElementById('lesson-progress').style.width = `${pct}%`;
+            document.getElementById('lesson-q-counter').innerText = `${qIndex + 1}/${activeLesson.words.length}`;
             document.getElementById('question-title').innerText = `"${q.w}" sözünün tərcüməsi nədir?`;
             document.getElementById('question-word').innerText = q.w;
             document.getElementById('audio-box').classList.remove('hidden');
@@ -1479,7 +1638,7 @@
                     state.completedLessons[`${state.lang}_${activeLesson.idx}`] = true;
                     saveState();
                     closeLesson();
-                    alert('Təbriklər! Dərsi tamamladın və +15 XP qazandın!');
+                    alert('Təbriklər! 10 suallıq bölməni tamamladın və +15 XP qazandın! Növbəti bölmə açıldı.');
                 }
             }
         }
