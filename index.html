@@ -279,6 +279,9 @@
             <button onclick="switchTab('quests')" id="nav-quests" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-slate-500 hover:bg-slate-100 border-2 border-transparent transition">
                 <i class="fa-solid fa-bullseye text-xl w-6"></i> Günlük Görəvlər
             </button>
+            <button onclick="switchTab('words')" id="nav-words" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-slate-500 hover:bg-slate-100 border-2 border-transparent transition">
+                <i class="fa-solid fa-book text-xl w-6"></i> Sözlərim
+            </button>
             <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-slate-500 hover:bg-slate-100 border-2 border-transparent transition">
                 <i class="fa-solid fa-user text-xl w-6"></i> Profil
             </button>
@@ -307,6 +310,21 @@
             <div id="tab-quests" class="hidden space-y-4">
                 <h2 class="text-2xl font-black text-slate-800 mb-4">Günlük Görəvlər</h2>
                 <div id="quests-list" class="space-y-4"></div>
+            </div>
+
+            <!-- SÖZLƏRİM BÖLMƏSİ -->
+            <div id="tab-words" class="hidden space-y-5">
+                <div class="bg-white p-5 rounded-3xl border-2 border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800">Sözlərim</h2>
+                        <p id="words-subtitle" class="text-xs font-bold text-slate-500 mt-1">Keçdiyin dərslərdəki söz və ifadələr</p>
+                    </div>
+                    <button type="button" onclick="practiceSavedWords()" class="btn-3d bg-sky-500 hover:bg-sky-400 border-sky-700 text-white font-black text-xs px-4 py-2.5 rounded-2xl flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-play"></i> Təkrar Et
+                    </button>
+                </div>
+
+                <div id="words-list-container" class="space-y-2.5"></div>
             </div>
 
             <div id="tab-profile" class="hidden space-y-6">
@@ -383,14 +401,18 @@
         </aside>
     </main>
 
+    <!-- Mobil Alt Panel: Sözlərim düyməsi Profilin solunda -->
     <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t-2 border-slate-200 flex justify-around py-2 z-30">
-        <button onclick="switchTab('learn')" class="mob-nav flex flex-col items-center p-2 text-sky-600 font-bold text-xs">
+        <button onclick="switchTab('learn')" id="mob-nav-learn" class="mob-nav flex flex-col items-center p-2 text-sky-600 font-bold text-xs">
             <i class="fa-solid fa-map text-xl mb-1"></i> Öyrən
         </button>
-        <button onclick="switchTab('quests')" class="mob-nav flex flex-col items-center p-2 text-slate-400 font-bold text-xs">
+        <button onclick="switchTab('quests')" id="mob-nav-quests" class="mob-nav flex flex-col items-center p-2 text-slate-400 font-bold text-xs">
             <i class="fa-solid fa-bullseye text-xl mb-1"></i> Görəvlər
         </button>
-        <button onclick="switchTab('profile')" class="mob-nav flex flex-col items-center p-2 text-slate-400 font-bold text-xs">
+        <button onclick="switchTab('words')" id="mob-nav-words" class="mob-nav flex flex-col items-center p-2 text-slate-400 font-bold text-xs">
+            <i class="fa-solid fa-book text-xl mb-1"></i> Sözlərim
+        </button>
+        <button onclick="switchTab('profile')" id="mob-nav-profile" class="mob-nav flex flex-col items-center p-2 text-slate-400 font-bold text-xs">
             <i class="fa-solid fa-user text-xl mb-1"></i> Profil
         </button>
     </nav>
@@ -669,7 +691,6 @@
         }
 
         function buildFifteenUniqueQuestions(items) {
-            // items: [{ mode: 'word'|'bird_az'|'build_az_to_target'|'build_target_to_az', w, t, promptAz, bank, answerTokens, opts }]
             const uniqueList = [];
             const seen = new Set();
 
@@ -691,7 +712,6 @@
                 }
             }
 
-            // Əgər 15-dən az unikal sual olsaydı, unikal variasiyalarla 15-ə tamamla
             let extraIdx = 0;
             while (uniqueList.length < 15) {
                 const base = items[extraIdx % items.length];
@@ -846,7 +866,6 @@
 
             const basePack = packs[langKey] || packs.en;
 
-            // Digər dillər üçün də eyni 6 praktiki bölmə və 15 unikal sual quruluşu
             const langWordMaps = {
                 en: null,
                 de: {
@@ -914,10 +933,175 @@
                     'Of course I come': 'Elbette geliyorum', 'Maybe later': 'Belki sonra',
                     'That makes sense': 'Mantıklı', 'Just a moment': 'Bir dakika',
                     'You got it': 'Tam anladın', 'Wait just a moment': 'Bir dakika bekle'
+                },
+                it: {
+                    'Hello': 'Ciao', 'Good morning': 'Buongiorno', 'Thank you': 'Grazie',
+                    'How are you?': 'Come stai?', 'Please': 'Per favore', 'Sorry': 'Scusa',
+                    'See you soon': 'A presto', 'I understand': 'Capisco', 'Welcome': 'Benvenuto',
+                    'Good luck': 'Buona fortuna', 'No problem': 'Nessun problema', 'Good night': 'Buonanotte',
+                    'Welcome my friend': 'Benvenuto amico mio', 'Coffee': 'Caffè', 'Water': 'Acqua',
+                    'Bread': 'Pane', 'Where is the station?': "Dov'è la stazione?", 'I want water': 'Voglio acqua',
+                    'Street': 'Strada', 'Bill please': 'Il conto per favore', 'Big city': 'Grande città',
+                    'Menu': 'Menu', 'Delicious': 'Delizioso', 'Good coffee': 'Buon caffè',
+                    'Table': 'Tavolo', 'Open': 'Aperto', 'Cold water': 'Acqua fredda',
+                    'To go': 'Andare', 'To come': 'Venire', 'I go now': 'Vado adesso',
+                    'To read': 'Leggere', 'To write': 'Scrivere', 'We start today': 'Iniziamo oggi',
+                    'To learn': 'Imparare', 'To wait': 'Aspettare', 'Wait a bit': 'Aspetta un attimo',
+                    'To help': 'Aiutare', 'To finish': 'Finire', 'I learn fast': 'Imparo in fretta',
+                    'To speak': 'Parlare', 'To listen': 'Ascoltare', 'Listen carefully': 'Ascolta bene',
+                    'Happy': 'Felice', 'Tired': 'Stanco', 'I am very happy': 'Sono molto felice',
+                    'Ready': 'Pronto', 'Calm': 'Calmo', 'Are you ready?': 'Sei pronto?',
+                    'Surprised': 'Sorpreso', 'Excited': 'Entusiasta', 'It is so nice': 'È così bello',
+                    'Sure': 'Sicuro', 'Awesome': 'Fantastico', 'I am sure': 'Sono sicuro',
+                    'Brave': 'Coraggioso', 'Kind': 'Gentile', 'You are very brave': 'Sei molto coraggioso',
+                    'Ticket': 'Biglietto', 'Airport': 'Aeroporto', 'Buy two tickets': 'Compra due biglietti',
+                    'Passport': 'Passaporto', 'Meeting': 'Incontro', 'Our meeting is here': 'Il nostro incontro è qui',
+                    'Train': 'Treno', 'Hotel': 'Hotel', 'Look at the map': 'Guarda la mappa',
+                    'Luggage': 'Bagaglio', 'Arrival': 'Arrivo', 'Safe trip': 'Buon viaggio',
+                    'Departure': 'Partenza', 'Guide': 'Guida', 'See you tomorrow': 'A domani',
+                    'What time is it?': 'Che ora è?', 'What is this?': "Cos'è questo?",
+                    'What is this': "Cos'è questo", 'Where are you?': 'Dove sei?',
+                    'Who is that?': 'Chi è quello?', 'I know that': 'Lo so',
+                    'Why not?': 'Perché no?', 'Of course': 'Certo',
+                    'Of course I come': 'Certo che vengo', 'Maybe later': 'Forse dopo',
+                    'That makes sense': 'Ha senso', 'Just a moment': 'Un momento',
+                    'You got it': 'Hai capito', 'Wait just a moment': 'Aspetta un momento'
+                },
+                ar: {
+                    'Hello': 'مرحبا', 'Good morning': 'صباح الخير', 'Thank you': 'شكرا لك',
+                    'How are you?': 'كيف حالك؟', 'Please': 'من فضلك', 'Sorry': 'آسف',
+                    'See you soon': 'أراك قريبا', 'I understand': 'أنا أفهم', 'Welcome': 'أهلا بك',
+                    'Good luck': 'حظا سعيدا', 'No problem': 'لا مشكلة', 'Good night': 'تصبح على خير',
+                    'Welcome my friend': 'أهلا يا صديقي', 'Coffee': 'قهوة', 'Water': 'ماء',
+                    'Bread': 'خبز', 'Where is the station?': 'أين المحطة؟', 'I want water': 'أريد ماء',
+                    'Street': 'شارع', 'Bill please': 'الحساب من فضلك', 'Big city': 'مدينة كبيرة',
+                    'Menu': 'القائمة', 'Delicious': 'لذيذ', 'Good coffee': 'قهوة جيدة',
+                    'Table': 'طاولة', 'Open': 'مفتوح', 'Cold water': 'ماء بارد',
+                    'To go': 'الذهاب', 'To come': 'المجيء', 'I go now': 'أذهب الآن',
+                    'To read': 'القراءة', 'To write': 'الكتابة', 'We start today': 'نبدأ اليوم',
+                    'To learn': 'التعلم', 'To wait': 'الانتظار', 'Wait a bit': 'انتظر قليلا',
+                    'To help': 'المساعدة', 'To finish': 'الانتهاء', 'I learn fast': 'أتعلم بسرعة',
+                    'To speak': 'التحدث', 'To listen': 'الاستماع', 'Listen carefully': 'استمع جيدا',
+                    'Happy': 'سعيد', 'Tired': 'متعب', 'I am very happy': 'أنا سعيد جدا',
+                    'Ready': 'مستعد', 'Calm': 'هادئ', 'Are you ready?': 'هل أنت مستعد؟',
+                    'Surprised': 'متفاجئ', 'Excited': 'متحمس', 'It is so nice': 'هذا جميل جدا',
+                    'Sure': 'متأكد', 'Awesome': 'رائع', 'I am sure': 'أنا متأكد',
+                    'Brave': 'شجاع', 'Kind': 'لطيف', 'You are very brave': 'أنت شجاع جدا',
+                    'Ticket': 'تذكرة', 'Airport': 'مطار', 'Buy two tickets': 'اشتر تذكرتين',
+                    'Passport': 'جواز سفر', 'Meeting': 'اجتماع', 'Our meeting is here': 'لقاؤنا هنا',
+                    'Train': 'قطار', 'Hotel': 'فندق', 'Look at the map': 'انظر إلى الخريطة',
+                    'Luggage': 'أمتعة', 'Arrival': 'وصول', 'Safe trip': 'رحلة سعيدة',
+                    'Departure': 'مغادرة', 'Guide': 'مرشد', 'See you tomorrow': 'أراك غدا',
+                    'What time is it?': 'كم الساعة؟', 'What is this?': 'ما هذا؟',
+                    'What is this': 'ما هذا', 'Where are you?': 'أين أنت؟',
+                    'Who is that?': 'من ذلك؟', 'I know that': 'أعرف ذلك',
+                    'Why not?': 'لم لا؟', 'Of course': 'بالطبع',
+                    'Of course I come': 'بالطبع سآتي', 'Maybe later': 'ربما لاحقا',
+                    'That makes sense': 'هذا منطقي', 'Just a moment': 'لحظة واحدة',
+                    'You got it': 'فهمت تماما', 'Wait just a moment': 'انتظر لحظة واحدة'
+                },
+                ja: {
+                    'Hello': 'こんにちは', 'Good morning': 'おはようございます', 'Thank you': 'ありがとうございます',
+                    'How are you?': 'お元気ですか？', 'Please': 'お願いします', 'Sorry': 'ごめんなさい',
+                    'See you soon': 'またね', 'I understand': 'わかります', 'Welcome': 'ようこそ',
+                    'Good luck': '頑張って', 'No problem': '問題ない', 'Good night': 'おやすみなさい',
+                    'Welcome my friend': 'ようこそ友よ', 'Coffee': 'コーヒー', 'Water': '水',
+                    'Bread': 'パン', 'Where is the station?': '駅はどこですか？', 'I want water': '水がほしい',
+                    'Street': '通り', 'Bill please': 'お会計お願いします', 'Big city': '大きな街',
+                    'Menu': 'メニュー', 'Delicious': 'おいしい', 'Good coffee': 'いいコーヒー',
+                    'Table': 'テーブル', 'Open': '営業中', 'Cold water': '冷たい水',
+                    'To go': '行く', 'To come': '来る', 'I go now': '今行く',
+                    'To read': '読む', 'To write': '書く', 'We start today': '今日始める',
+                    'To learn': '学ぶ', 'To wait': '待つ', 'Wait a bit': 'ちょっと待って',
+                    'To help': '助ける', 'To finish': '終わる', 'I learn fast': '早く学ぶ',
+                    'To speak': '話す', 'To listen': '聞く', 'Listen carefully': 'よく聞いて',
+                    'Happy': 'うれしい', 'Tired': '疲れた', 'I am very happy': 'とてもうれしい',
+                    'Ready': '準備できた', 'Calm': '落ち着いている', 'Are you ready?': '準備できた？',
+                    'Surprised': '驚いた', 'Excited': 'わくわくする', 'It is so nice': 'とてもいいね',
+                    'Sure': '確かだ', 'Awesome': 'すごい', 'I am sure': '確かだ',
+                    'Brave': '勇敢な', 'Kind': '親切な', 'You are very brave': 'とても勇敢だ',
+                    'Ticket': '切符', 'Airport': '空港', 'Buy two tickets': '切符を二枚買う',
+                    'Passport': 'パスポート', 'Meeting': '会議', 'Our meeting is here': '会議はここです',
+                    'Train': '電車', 'Hotel': 'ホテル', 'Look at the map': '地図を見る',
+                    'Luggage': '荷物', 'Arrival': '到着', 'Safe trip': '気をつけて',
+                    'Departure': '出発', 'Guide': '案内', 'See you tomorrow': 'また明日',
+                    'What time is it?': '今何時ですか？', 'What is this?': 'これは何ですか？',
+                    'What is this': 'これは何', 'Where are you?': 'どこにいますか？',
+                    'Who is that?': 'あれは誰ですか？', 'I know that': '知っている',
+                    'Why not?': 'なぜダメなの？', 'Of course': 'もちろん',
+                    'Of course I come': 'もちろん行く', 'Maybe later': '多分あとで',
+                    'That makes sense': '納得できる', 'Just a moment': 'ちょっと待って',
+                    'You got it': 'わかったね', 'Wait just a moment': 'ちょっと待って'
+                },
+                ko: {
+                    'Hello': '안녕하세요', 'Good morning': '좋은 아침이에요', 'Thank you': '감사합니다',
+                    'How are you?': '어떻게 지내세요?', 'Please': '부탁합니다', 'Sorry': '미안해요',
+                    'See you soon': '곧 봐요', 'I understand': '이해해요', 'Welcome': '환영해요',
+                    'Good luck': '행운을 빌어요', 'No problem': '문제없어요', 'Good night': '안녕히 주무세요',
+                    'Welcome my friend': '환영해 친구야', 'Coffee': '커피', 'Water': '물',
+                    'Bread': '빵', 'Where is the station?': '역이 어디예요?', 'I want water': '물 주세요',
+                    'Street': '거리', 'Bill please': '계산해 주세요', 'Big city': '큰 도시',
+                    'Menu': '메뉴', 'Delicious': '맛있어요', 'Good coffee': '좋은 커피',
+                    'Table': '테이블', 'Open': '열림', 'Cold water': '찬물',
+                    'To go': '가다', 'To come': '오다', 'I go now': '지금 가요',
+                    'To read': '읽다', 'To write': '쓰다', 'We start today': '오늘 시작해요',
+                    'To learn': '배우다', 'To wait': '기다리다', 'Wait a bit': '잠깐만요',
+                    'To help': '돕다', 'To finish': '끝내다', 'I learn fast': '빨리 배워요',
+                    'To speak': '말하다', 'To listen': '듣다', 'Listen carefully': '잘 들어요',
+                    'Happy': '행복한', 'Tired': '피곤한', 'I am very happy': '정말 행복해요',
+                    'Ready': '준비된', 'Calm': '차분한', 'Are you ready?': '준비됐어요?',
+                    'Surprised': '놀란', 'Excited': '신나는', 'It is so nice': '정말 좋아요',
+                    'Sure': '확실한', 'Awesome': '멋져요', 'I am sure': '확실해요',
+                    'Brave': '용감한', 'Kind': '친절한', 'You are very brave': '정말 용감해요',
+                    'Ticket': '표', 'Airport': '공항', 'Buy two tickets': '표 두 장 사요',
+                    'Passport': '여권', 'Meeting': '만남', 'Our meeting is here': '우리 만남은 여기예요',
+                    'Train': '기차', 'Hotel': '호텔', 'Look at the map': '지도를 보세요',
+                    'Luggage': '짐', 'Arrival': '도착', 'Safe trip': '안전 여행',
+                    'Departure': '출발', 'Guide': '안내', 'See you tomorrow': '내일 봐요',
+                    'What time is it?': '몇 시예요?', 'What is this?': '이거 뭐예요?',
+                    'What is this': '이거 뭐', 'Where are you?': '어디예요?',
+                    'Who is that?': '저 사람 누구예요?', 'I know that': '알아요',
+                    'Why not?': '왜 안 돼요?', 'Of course': '물론이죠',
+                    'Of course I come': '물론 가요', 'Maybe later': '아마 나중에',
+                    'That makes sense': '말이 돼요', 'Just a moment': '잠시만요',
+                    'You got it': '완전 이해했네요', 'Wait just a moment': '잠시만 기다려요'
+                },
+                pl: {
+                    'Hello': 'Cześć', 'Good morning': 'Dzień dobry', 'Thank you': 'Dziękuję',
+                    'How are you?': 'Jak się masz?', 'Please': 'Proszę', 'Sorry': 'Przepraszam',
+                    'See you soon': 'Do zobaczenia', 'I understand': 'Rozumiem', 'Welcome': 'Witaj',
+                    'Good luck': 'Powodzenia', 'No problem': 'Nie ma problemu', 'Good night': 'Dobranoc',
+                    'Welcome my friend': 'Witaj przyjacielu', 'Coffee': 'Kawa', 'Water': 'Woda',
+                    'Bread': 'Chleb', 'Where is the station?': 'Gdzie jest stacja?', 'I want water': 'Chcę wody',
+                    'Street': 'Ulica', 'Bill please': 'Rachunek proszę', 'Big city': 'Duże miasto',
+                    'Menu': 'Menu', 'Delicious': 'Pyszne', 'Good coffee': 'Dobra kawa',
+                    'Table': 'Stół', 'Open': 'Otwarte', 'Cold water': 'Zimna woda',
+                    'To go': 'Iść', 'To come': 'Przyjść', 'I go now': 'Idę teraz',
+                    'To read': 'Czytać', 'To write': 'Pisać', 'We start today': 'Zaczynamy dzisiaj',
+                    'To learn': 'Uczyć się', 'To wait': 'Czekać', 'Wait a bit': 'Poczekaj chwilę',
+                    'To help': 'Pomagać', 'To finish': 'Kończyć', 'I learn fast': 'Szybko się uczę',
+                    'To speak': 'Mówić', 'To listen': 'Słuchać', 'Listen carefully': 'Słuchaj uważnie',
+                    'Happy': 'Szczęśliwy', 'Tired': 'Zmęczony', 'I am very happy': 'Jestem bardzo szczęśliwy',
+                    'Ready': 'Gotowy', 'Calm': 'Spokojny', 'Are you ready?': 'Jesteś gotowy?',
+                    'Surprised': 'Zaskoczony', 'Excited': 'Podekscytowany', 'It is so nice': 'To bardzo miłe',
+                    'Sure': 'Pewny', 'Awesome': 'Świetnie', 'I am sure': 'Jestem pewien',
+                    'Brave': 'Odważny', 'Kind': 'Miły', 'You are very brave': 'Jesteś bardzo odważny',
+                    'Ticket': 'Bilet', 'Airport': 'Lotnisko', 'Buy two tickets': 'Kup dwa bilety',
+                    'Passport': 'Paszport', 'Meeting': 'Spotkanie', 'Our meeting is here': 'Nasze spotkanie jest tutaj',
+                    'Train': 'Pociąg', 'Hotel': 'Hotel', 'Look at the map': 'Spójrz na mapę',
+                    'Luggage': 'Bagaż', 'Arrival': 'Przyjazd', 'Safe trip': 'Bezpiecznej podróży',
+                    'Departure': 'Odjazd', 'Guide': 'Przewodnik', 'See you tomorrow': 'Do jutra',
+                    'What time is it?': 'Która jest godzina?', 'What is this?': 'Co to jest?',
+                    'What is this': 'Co to', 'Where are you?': 'Gdzie jesteś?',
+                    'Who is that?': 'Kto to jest?', 'I know that': 'Wiem to',
+                    'Why not?': 'Dlaczego nie?', 'Of course': 'Oczywiście',
+                    'Of course I come': 'Oczywiście że przyjdę', 'Maybe later': 'Może później',
+                    'That makes sense': 'To ma sens', 'Just a moment': 'Chwileczkę',
+                    'You got it': 'Dobrze rozumiesz', 'Wait just a moment': 'Poczekaj chwileczkę'
                 }
             };
 
-            const mapObj = langWordMaps[langKey];
+            const mapObj = Object.prototype.hasOwnProperty.call(langWordMaps, langKey) ? langWordMaps[langKey] : null;
 
             return basePack.map(sec => {
                 const mappedItems = sec.items.map(it => {
@@ -1012,6 +1196,51 @@
                     { q: '"Доброе утро" nə mənaya gəlir?', opts: ['Sabahınız xeyir', 'Gecən xeyrə', 'Sağ ol', 'Su'], ans: 'Sabahınız xeyir' }
                 ],
                 lessons: createLanguageLessons('ru')
+            },
+            it: {
+                name: 'İtalyan dili', flag: '🇮🇹', code: 'it-IT',
+                placement: [
+                    { q: '"Ciao" nə deməkdir?', opts: ['Salam', 'Su', 'Xeyr', 'Ev'], ans: 'Salam' },
+                    { q: '"Grazie" nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Dost', 'Bir'], ans: 'Təşəkkür edirəm' },
+                    { q: '"Acqua" nə mənaya gəlir?', opts: ['Su', 'Çörək', 'Süd', 'Kitab'], ans: 'Su' }
+                ],
+                lessons: createLanguageLessons('it')
+            },
+            ar: {
+                name: 'Ərəb dili', flag: '🇸🇦', code: 'ar-SA',
+                placement: [
+                    { q: '"مرحبا" nə deməkdir?', opts: ['Salam', 'Su', 'Xeyr', 'Ev'], ans: 'Salam' },
+                    { q: '"شكرا لك" nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Dost', 'Bir'], ans: 'Təşəkkür edirəm' },
+                    { q: '"ماء" nə mənaya gəlir?', opts: ['Su', 'Çörək', 'Süd', 'Kitab'], ans: 'Su' }
+                ],
+                lessons: createLanguageLessons('ar')
+            },
+            ja: {
+                name: 'Yapon dili', flag: '🇯🇵', code: 'ja-JP',
+                placement: [
+                    { q: '"こんにちは" nə deməkdir?', opts: ['Salam', 'Su', 'Xeyr', 'Ev'], ans: 'Salam' },
+                    { q: '"ありがとうございます" nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Dost', 'Bir'], ans: 'Təşəkkür edirəm' },
+                    { q: '"水" nə mənaya gəlir?', opts: ['Su', 'Çörək', 'Süd', 'Kitab'], ans: 'Su' }
+                ],
+                lessons: createLanguageLessons('ja')
+            },
+            ko: {
+                name: 'Koreya dili', flag: '🇰🇷', code: 'ko-KR',
+                placement: [
+                    { q: '"안녕하세요" nə deməkdir?', opts: ['Salam', 'Su', 'Xeyr', 'Ev'], ans: 'Salam' },
+                    { q: '"감사합니다" nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Dost', 'Bir'], ans: 'Təşəkkür edirəm' },
+                    { q: '"물" nə mənaya gəlir?', opts: ['Su', 'Çörək', 'Süd', 'Kitab'], ans: 'Su' }
+                ],
+                lessons: createLanguageLessons('ko')
+            },
+            pl: {
+                name: 'Polyak dili', flag: '🇵🇱', code: 'pl-PL',
+                placement: [
+                    { q: '"Cześć" nə deməkdir?', opts: ['Salam', 'Su', 'Xeyr', 'Ev'], ans: 'Salam' },
+                    { q: '"Dziękuję" nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Dost', 'Bir'], ans: 'Təşəkkür edirəm' },
+                    { q: '"Woda" nə mənaya gəlir?', opts: ['Su', 'Çörək', 'Süd', 'Kitab'], ans: 'Su' }
+                ],
+                lessons: createLanguageLessons('pl')
             }
         };
 
@@ -1133,8 +1362,153 @@
             if (!state.enrolledLangs) state.enrolledLangs = [state.lang || 'en'];
             if (!state.langLevels) state.langLevels = {};
             if (!state.completedLessons) state.completedLessons = {};
+            if (!state.learnedWords) state.learnedWords = {};
             safeSetItem('lingo_user_profile', JSON.stringify(state));
             updateUI();
+        }
+
+        function recordLearnedWordsFromLesson(langKey, lessonIdx) {
+            if (!state || !LANGUAGES[langKey]) return;
+            if (!state.learnedWords) state.learnedWords = {};
+            if (!state.learnedWords[langKey]) state.learnedWords[langKey] = [];
+
+            const lesson = LANGUAGES[langKey].lessons[lessonIdx];
+            if (!lesson) return;
+
+            const existingSet = new Set(state.learnedWords[langKey].map(w => `${w.target}::${w.az}`));
+            lesson.words.forEach(item => {
+                const targetText = item.speakText || item.w || '';
+                const azText = item.t || item.promptAz || (item.answerTokens || []).join(' ');
+                if (!targetText || !azText) return;
+                const key = `${targetText}::${azText}`;
+                if (!existingSet.has(key)) {
+                    existingSet.add(key);
+                    state.learnedWords[langKey].push({
+                        target: targetText,
+                        az: azText,
+                        topic: lesson.title
+                    });
+                }
+            });
+        }
+
+        function getLearnedWordsForCurrentLang() {
+            if (!state || !state.lang) return [];
+            const langKey = state.lang;
+            if (!state.learnedWords) state.learnedWords = {};
+            if (Array.isArray(state.learnedWords[langKey]) && state.learnedWords[langKey].length > 0) {
+                return state.learnedWords[langKey];
+            }
+            // Əgər hələ dərs bitirməyibsə, ilk bölmənin sözlərini nümunə kimi göstər
+            const fallback = [];
+            const seen = new Set();
+            const firstLesson = LANGUAGES[langKey] && LANGUAGES[langKey].lessons && LANGUAGES[langKey].lessons[0];
+            if (firstLesson) {
+                firstLesson.words.forEach(item => {
+                    const targetText = item.speakText || item.w || '';
+                    const azText = item.t || item.promptAz || (item.answerTokens || []).join(' ');
+                    if (!targetText || !azText) return;
+                    const sig = `${targetText}::${azText}`;
+                    if (!seen.has(sig)) {
+                        seen.add(sig);
+                        fallback.push({ target: targetText, az: azText, topic: firstLesson.title });
+                    }
+                });
+            }
+            return fallback;
+        }
+
+        function speakWordText(text) {
+            if (!('speechSynthesis' in window) || !text || !state || !LANGUAGES[state.lang]) return;
+            try {
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = LANGUAGES[state.lang].code;
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(utter);
+            } catch (e) {}
+        }
+
+        function renderSavedWordsTab() {
+            const container = document.getElementById('words-list-container');
+            const sub = document.getElementById('words-subtitle');
+            if (!container || !state || !LANGUAGES[state.lang]) return;
+
+            const langObj = LANGUAGES[state.lang];
+            const words = getLearnedWordsForCurrentLang();
+            if (sub) {
+                sub.innerText = `${langObj.name} • Cəmi ${words.length} söz və ifadə`;
+            }
+
+            if (words.length === 0) {
+                container.innerHTML = `<div class="bg-white p-6 rounded-2xl border-2 border-slate-200 text-center text-sm font-bold text-slate-500">Hələ söz yoxdur.</div>`;
+                return;
+            }
+
+            container.innerHTML = words.map(item => {
+                const safeTarget = item.target.replace(/'/g, "\\'");
+                return `
+                    <div class="bg-white p-4 rounded-2xl border-2 border-slate-200 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="font-black text-slate-800 text-base">${item.target}</p>
+                            <p class="font-bold text-emerald-600 text-sm">${item.az}</p>
+                            <span class="inline-block mt-1 text-[11px] font-extrabold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-lg">${item.topic}</span>
+                        </div>
+                        <button type="button" onclick="speakWordText('${safeTarget}')" class="btn-3d bg-sky-500 hover:bg-sky-400 border-sky-700 text-white w-11 h-11 rounded-xl flex items-center justify-center shrink-0 cursor-pointer" title="Səsləndir">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function practiceSavedWords() {
+            const words = getLearnedWordsForCurrentLang();
+            if (!words || words.length === 0) return;
+
+            tickHeartsRegen(true);
+            if (state.hearts <= 0) {
+                const rem = getRemainingRegenSeconds();
+                alert(`Canların bitib! 1 can ${formatMMSS(rem)} sonra bərpa olunacaq.`);
+                updateHeartTimerUI();
+                return;
+            }
+
+            const allAz = words.map(w => w.az);
+            const practiceQuestions = words.slice(0, 15).map((item, idx) => {
+                const opts = [item.az];
+                for (let j = 0; j < allAz.length && opts.length < 4; j++) {
+                    const cand = allAz[(idx + j + 1) % allAz.length];
+                    if (!opts.includes(cand)) opts.push(cand);
+                }
+                const fallbackAz = ['Salam', 'Təşəkkür edirəm', 'Su', 'Yaxşı'];
+                for (const fb of fallbackAz) {
+                    if (opts.length >= 4) break;
+                    if (!opts.includes(fb)) opts.push(fb);
+                }
+                const shift = idx % opts.length;
+                return {
+                    id: `rev_${idx}`,
+                    mode: 'word',
+                    w: item.target,
+                    t: item.az,
+                    opts: opts.slice(shift).concat(opts.slice(0, shift))
+                };
+            });
+
+            activeLesson = {
+                idx: null,
+                isWordReview: true,
+                mainWords: practiceQuestions,
+                retryQueue: [],
+                isRetryPhase: false,
+                currentItem: null
+            };
+            qIndex = 0;
+            birdShownForIndices = {};
+            hideBirdMilestone();
+            document.getElementById('lesson-modal').classList.remove('hidden');
+            document.getElementById('lesson-modal').classList.add('flex');
+            showQuestion();
         }
 
         function hideAuthScreen() {
@@ -1280,6 +1654,7 @@
                 hearts: HEART_MAX,
                 lastHeartLostAt: null,
                 completedLessons: {},
+                learnedWords: {},
                 dailyXp: 0,
                 dailyLessons: 0
             };
@@ -1305,6 +1680,7 @@
             if (!state.enrolledLangs) state.enrolledLangs = [state.lang || 'en'];
             if (!state.langLevels) state.langLevels = {};
             if (!state.completedLessons) state.completedLessons = {};
+            if (!state.learnedWords) state.learnedWords = {};
             if (!LANGUAGES[state.lang]) state.lang = 'en';
 
             const langObj = LANGUAGES[state.lang];
@@ -1330,6 +1706,7 @@
             renderEnrolledLangsBar();
             renderLessonPath();
             renderQuests();
+            renderSavedWordsTab();
         }
 
         function renderEnrolledLangsBar() {
@@ -1652,7 +2029,7 @@
         }
 
         function switchTab(tab) {
-            ['learn', 'quests', 'profile'].forEach(t => {
+            ['learn', 'quests', 'words', 'profile'].forEach(t => {
                 const tabEl = document.getElementById(`tab-${t}`);
                 if (tabEl) tabEl.classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`nav-${t}`);
@@ -1663,7 +2040,14 @@
                         btn.className = 'nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-slate-500 hover:bg-slate-100 border-2 border-transparent transition';
                     }
                 }
+                const mobBtn = document.getElementById(`mob-nav-${t}`);
+                if (mobBtn) {
+                    mobBtn.className = `mob-nav flex flex-col items-center p-2 font-bold text-xs ${t === tab ? 'text-sky-600' : 'text-slate-400'}`;
+                }
             });
+            if (tab === 'words') {
+                renderSavedWordsTab();
+            }
         }
 
         function openLangModal() {
@@ -1733,6 +2117,7 @@
             const lessonWords = LANGUAGES[state.lang].lessons[idx].words.slice(0, 15);
             activeLesson = {
                 idx,
+                isWordReview: false,
                 mainWords: lessonWords,
                 retryQueue: [],
                 isRetryPhase: false,
@@ -1990,13 +2375,20 @@
                 if (qIndex < activeLesson.mainWords.length || activeLesson.retryQueue.length > 0) {
                     showQuestion();
                 } else {
+                    const wasWordReview = Boolean(activeLesson.isWordReview);
+                    const finishedIdx = activeLesson.idx;
                     state.xp += 15;
                     state.dailyXp += 15;
-                    state.dailyLessons += 1;
-                    state.completedLessons[`${state.lang}_${activeLesson.idx}`] = true;
+                    if (!wasWordReview && typeof finishedIdx === 'number') {
+                        state.dailyLessons += 1;
+                        state.completedLessons[`${state.lang}_${finishedIdx}`] = true;
+                        recordLearnedWordsFromLesson(state.lang, finishedIdx);
+                    }
                     saveState();
                     closeLesson();
-                    alert('Təbriklər! 15 suallıq bölməni və səhv sualların təkrarını tamamladın, +15 XP qazandın!');
+                    alert(wasWordReview
+                        ? 'Təbriklər! "Sözlərim" təkrarını bitirdin, +15 XP qazandın!'
+                        : 'Təbriklər! 15 suallıq bölməni və səhv sualların təkrarını tamamladın, +15 XP qazandın!');
                 }
             }
         }
