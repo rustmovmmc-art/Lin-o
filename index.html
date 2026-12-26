@@ -63,6 +63,25 @@
         .bird-wiggle {
             animation: birdWiggle 1.1s ease-in-out infinite;
         }
+        @keyframes joyBounce {
+            0% { transform: scale(1) translateY(0); }
+            35% { transform: scale(1.04) translateY(-10px); }
+            70% { transform: scale(0.98) translateY(3px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+        .correct-joy {
+            animation: joyBounce 0.45s ease-out;
+        }
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-9px) rotate(-1deg); }
+            40% { transform: translateX(9px) rotate(1deg); }
+            60% { transform: translateX(-7px); }
+            80% { transform: translateX(7px); }
+        }
+        .wrong-shake {
+            animation: wrongShake 0.42s ease-in-out;
+        }
     </style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
@@ -230,7 +249,7 @@
                 <span class="text-2xl font-black tracking-tight text-emerald-600">LİNGO</span>
             </div>
 
-            <div class="flex items-center gap-4 md:gap-6">
+            <div class="flex items-center gap-3 md:gap-5">
                 <div class="flex items-center gap-1.5 font-extrabold text-orange-500" title="Günlük Seriya">
                     <i class="fa-solid fa-fire text-lg"></i>
                     <span id="stat-streak">1</span>
@@ -244,6 +263,7 @@
                 <div class="flex items-center gap-1.5 font-extrabold text-rose-500" title="Qalan Canlar">
                     <i class="fa-solid fa-heart text-lg"></i>
                     <span id="stat-hearts">5</span>
+                    <span id="heart-regen-timer" class="text-[11px] font-black text-rose-400 hidden">05:00</span>
                 </div>
             </div>
         </div>
@@ -270,8 +290,9 @@
                 <div class="bg-emerald-500 text-white p-5 rounded-3xl shadow-md flex items-center justify-between gap-3">
                     <div>
                         <p class="text-emerald-100 font-bold text-xs uppercase tracking-wider">Öyrənmə Yolu</p>
-                        <h2 id="unit-title" class="text-2xl font-black">Ardıcıl Bölmələr (10 Sual)</h2>
+                        <h2 id="unit-title" class="text-2xl font-black">Ardıcıl Bölmələr (15 Sual)</h2>
                         <p id="active-lang-badge" class="text-xs font-extrabold text-emerald-100 mt-1">Aktiv dil: İngilis dili</p>
+                        <p id="regen-status-banner" class="text-[11px] font-extrabold text-emerald-50 mt-1 hidden"></p>
                     </div>
                     <button onclick="openNewLangPanel()" class="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-xl font-bold text-sm transition shrink-0">
                         Yeni Dil
@@ -477,14 +498,15 @@
             <div class="flex-1 bg-slate-200 h-4 rounded-full overflow-hidden">
                 <div id="lesson-progress" class="bg-emerald-500 h-full w-0 transition-all duration-300 rounded-full"></div>
             </div>
-            <span id="lesson-q-counter" class="text-xs font-black text-slate-500 uppercase">1/10</span>
+            <span id="lesson-q-counter" class="text-xs font-black text-slate-500 uppercase">1/15</span>
             <div class="flex items-center gap-1.5 font-extrabold text-rose-500">
                 <i class="fa-solid fa-heart text-lg"></i>
                 <span id="lesson-hearts">5</span>
+                <span id="lesson-regen-timer" class="text-[11px] font-black text-rose-400 hidden">05:00</span>
             </div>
         </div>
 
-        <div class="flex-1 max-w-2xl w-full mx-auto px-4 flex flex-col justify-center pb-10 relative">
+        <div id="lesson-stage" class="flex-1 max-w-2xl w-full mx-auto px-4 flex flex-col justify-center pb-10 relative">
             <!-- 5-6-cı Hissədə Qəfil Ortaya Çıxan Quş, Mimika, Səsli Təşviq və "Əhsan az qaldı" -->
             <div id="bird-milestone-popup" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="hideBirdMilestone()">
                 <div id="bird-milestone-card" class="bg-white border-4 border-emerald-400 rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl bird-pop-enter" onclick="event.stopPropagation()">
@@ -528,10 +550,35 @@
             <h2 id="question-title" class="text-2xl sm:text-3xl font-black text-slate-800 mb-6"></h2>
             
             <div id="audio-box" class="flex items-center gap-4 mb-8 hidden">
-                <button onclick="speakCurrentWord()" class="btn-3d bg-sky-500 hover:bg-sky-400 border-sky-700 text-white w-14 h-14 rounded-2xl flex items-center justify-center text-2xl">
+                <div id="left-speaker-bird" class="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center border-2 border-emerald-200 p-1 shrink-0 bird-wiggle">
+                    <svg viewBox="0 0 120 120" class="w-full h-full">
+                        <circle cx="60" cy="64" r="38" fill="#22c55e"/>
+                        <circle cx="66" cy="70" r="24" fill="#bbf7d0"/>
+                        <path d="M24 62 Q8 50 18 38 Q30 44 34 56 Z" fill="#16a34a"/>
+                        <path d="M92 64 Q110 54 102 42 Q90 48 86 58 Z" fill="#16a34a"/>
+                        <path d="M52 27 Q44 10 56 12 Q62 18 60 27 Z" fill="#16a34a"/>
+                        <path d="M62 27 Q68 9 76 14 Q74 21 67 28 Z" fill="#4ade80"/>
+                        <circle cx="48" cy="54" r="10" fill="#ffffff"/>
+                        <circle cx="70" cy="54" r="10" fill="#ffffff"/>
+                        <circle cx="50" cy="54" r="5" fill="#0f172a"/>
+                        <circle cx="72" cy="54" r="5" fill="#0f172a"/>
+                        <circle cx="51.5" cy="52" r="2" fill="#ffffff"/>
+                        <circle cx="73.5" cy="52" r="2" fill="#ffffff"/>
+                        <polygon points="55,61 65,61 60,72" fill="#f97316"/>
+                    </svg>
+                </div>
+                <button type="button" onclick="speakCurrentWord()" class="btn-3d bg-sky-500 hover:bg-sky-400 border-sky-700 text-white w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shrink-0 cursor-pointer">
                     <i class="fa-solid fa-volume-high"></i>
                 </button>
                 <div class="bg-white border-2 border-slate-200 px-5 py-3 rounded-2xl text-xl font-black text-slate-700" id="question-word"></div>
+            </div>
+
+            <!-- Cümlə qurma sahəsi -->
+            <div id="sentence-builder-box" class="hidden space-y-4 mb-4">
+                <div id="built-sentence-area" class="min-h-[64px] p-3.5 rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50/60 flex flex-wrap gap-2 items-center">
+                    <span id="built-placeholder" class="text-xs font-extrabold text-slate-400">Aşağıdakı sözlərdən cümləni qur...</span>
+                </div>
+                <div id="word-bank-area" class="flex flex-wrap gap-2"></div>
             </div>
 
             <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
@@ -548,6 +595,9 @@
     </div>
 
     <script>
+        const HEART_MAX = 5;
+        const HEART_REGEN_SECONDS = 300; // 1 can = 5 dəqiqə
+
         const memoryStorage = {};
         function safeGetItem(key) {
             try {
@@ -579,299 +629,315 @@
             }
         }
 
-        function buildTenQuestionPool(basePairs) {
-            const allTranslations = basePairs.map(p => p.t);
-            const pool = [];
-            for (let i = 0; i < 10; i++) {
-                const item = basePairs[i % basePairs.length];
-                const distractors = allTranslations.filter(t => t !== item.t);
-                const opts = [item.t];
-                for (let j = 0; j < distractors.length && opts.length < 4; j++) {
-                    const candidate = distractors[(j + i) % distractors.length];
-                    if (!opts.includes(candidate)) opts.push(candidate);
+        function playEffectSound(type) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.16);
+                    gain.gain.setValueAtTime(0.14, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.23);
+                } else {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(240, ctx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(150, ctx.currentTime + 0.22);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.25);
                 }
-                const fallbackOpts = ['Salam', 'Sağ ol', 'Su', 'Dost', 'Bəli', 'Ev'];
-                for (const fb of fallbackOpts) {
-                    if (opts.length >= 4) break;
-                    if (!opts.includes(fb)) opts.push(fb);
+            } catch (e) {}
+        }
+
+        function triggerAnswerAnimation(isRight) {
+            const stage = document.getElementById('lesson-stage');
+            if (!stage) return;
+            stage.classList.remove('correct-joy', 'wrong-shake');
+            void stage.offsetWidth;
+            stage.classList.add(isRight ? 'correct-joy' : 'wrong-shake');
+            playEffectSound(isRight ? 'correct' : 'wrong');
+        }
+
+        function buildFifteenUniqueQuestions(items) {
+            // items: [{ mode: 'word'|'bird_az'|'build_az_to_target'|'build_target_to_az', w, t, promptAz, bank, answerTokens, opts }]
+            const uniqueList = [];
+            const seen = new Set();
+
+            for (let i = 0; i < items.length && uniqueList.length < 15; i++) {
+                const item = items[i];
+                const sig = `${item.mode || 'word'}::${item.w || item.promptAz}::${item.t || (item.answerTokens || []).join(' ')}`;
+                if (!seen.has(sig)) {
+                    seen.add(sig);
+                    uniqueList.push({
+                        id: `q15_${uniqueList.length}`,
+                        mode: item.mode || 'word',
+                        w: item.w || '',
+                        t: item.t || '',
+                        promptAz: item.promptAz || '',
+                        bank: item.bank || [],
+                        answerTokens: item.answerTokens || [],
+                        opts: item.opts || []
+                    });
                 }
-                const shift = i % opts.length;
-                const rotated = opts.slice(shift).concat(opts.slice(0, shift));
-                pool.push({
-                    id: `q_${i}`,
-                    w: item.w,
-                    t: item.t,
-                    opts: rotated
-                });
             }
-            return pool;
+
+            // Əgər 15-dən az unikal sual olsaydı, unikal variasiyalarla 15-ə tamamla
+            let extraIdx = 0;
+            while (uniqueList.length < 15) {
+                const base = items[extraIdx % items.length];
+                const tag = ` (${extraIdx + 1})`;
+                const candidate = {
+                    id: `q15_${uniqueList.length}`,
+                    mode: base.mode || 'word',
+                    w: base.w ? `${base.w}${tag}` : base.w,
+                    speakText: base.w || '',
+                    t: base.t,
+                    promptAz: base.promptAz,
+                    bank: base.bank || [],
+                    answerTokens: base.answerTokens || [],
+                    opts: base.opts || []
+                };
+                const sig = `${candidate.mode}::${candidate.w || candidate.promptAz}::${candidate.t || candidate.answerTokens.join(' ')}`;
+                if (!seen.has(sig)) {
+                    seen.add(sig);
+                    uniqueList.push(candidate);
+                }
+                extraIdx++;
+            }
+
+            return uniqueList;
         }
 
         function createLanguageLessons(langKey) {
             const packs = {
                 en: [
-                    { title: 'Salamlaşma', pairs: [
-                        { w: 'Hello', t: 'Salam' }, { w: 'Thank you', t: 'Təşəkkür edirəm' },
-                        { w: 'Good morning', t: 'Sabahınız xeyir' }, { w: 'Good night', t: 'Gecən xeyirə' },
-                        { w: 'Please', t: 'Zəhmət olmasa' }, { w: 'Sorry', t: 'Bağışla' }
-                    ]},
-                    { title: 'Əsas Sözlər', pairs: [
-                        { w: 'Water', t: 'Su' }, { w: 'Friend', t: 'Dost' },
-                        { w: 'Yes', t: 'Bəli' }, { w: 'No', t: 'Xeyr' },
-                        { w: 'Book', t: 'Kitab' }, { w: 'Home', t: 'Ev' }
-                    ]},
-                    { title: 'Rəqəmlər', pairs: [
-                        { w: 'One', t: 'Bir' }, { w: 'Two', t: 'İki' },
-                        { w: 'Three', t: 'Üç' }, { w: 'Four', t: 'Dörd' },
-                        { w: 'Five', t: 'Beş' }, { w: 'Six', t: 'Altı' }
-                    ]},
-                    { title: 'Ailə və İnsanlar', pairs: [
-                        { w: 'Mother', t: 'Ana' }, { w: 'Father', t: 'Ata' },
-                        { w: 'Brother', t: 'Qardaş' }, { w: 'Sister', t: 'Bacı' },
-                        { w: 'Family', t: 'Ailə' }, { w: 'Child', t: 'Uşaq' }
-                    ]},
-                    { title: 'Gündəlik İfadələr', pairs: [
-                        { w: 'How are you?', t: 'Necəsən?' }, { w: 'I understand', t: 'Başa düşürəm' },
-                        { w: 'See you soon', t: 'Tezliklə görüşərik' }, { w: 'Welcome', t: 'Xoş gəlmisən' },
-                        { w: 'Good luck', t: 'Uğurlar' }, { w: 'No problem', t: 'Problem deyil' }
-                    ]},
-                    { title: 'Yemək və Səyahət', pairs: [
-                        { w: 'Bread', t: 'Çörək' }, { w: 'Tea', t: 'Çay' },
-                        { w: 'City', t: 'Şəhər' }, { w: 'Train', t: 'Qatar' },
-                        { w: 'Hotel', t: 'Mehmanxana' }, { w: 'Map', t: 'Xəritə' }
-                    ]}
-                ],
-                de: [
-                    { title: 'Salamlaşma', pairs: [
-                        { w: 'Hallo', t: 'Salam' }, { w: 'Danke', t: 'Təşəkkür edirəm' },
-                        { w: 'Guten Morgen', t: 'Sabahınız xeyir' }, { w: 'Tschüss', t: 'Sağ ol' },
-                        { w: 'Bitte', t: 'Zəhmət olmasa' }, { w: 'Entschuldigung', t: 'Bağışla' }
-                    ]},
-                    { title: 'Əsas Sözlər', pairs: [
-                        { w: 'Wasser', t: 'Su' }, { w: 'Freund', t: 'Dost' },
-                        { w: 'Ja', t: 'Bəli' }, { w: 'Nein', t: 'Xeyr' },
-                        { w: 'Buch', t: 'Kitab' }, { w: 'Haus', t: 'Ev' }
-                    ]},
-                    { title: 'Rəqəmlər', pairs: [
-                        { w: 'Eins', t: 'Bir' }, { w: 'Zwei', t: 'İki' },
-                        { w: 'Drei', t: 'Üç' }, { w: 'Vier', t: 'Dörd' },
-                        { w: 'Fünf', t: 'Beş' }, { w: 'Sechs', t: 'Altı' }
-                    ]},
-                    { title: 'Ailə və İnsanlar', pairs: [
-                        { w: 'Mutter', t: 'Ana' }, { w: 'Vater', t: 'Ata' },
-                        { w: 'Bruder', t: 'Qardaş' }, { w: 'Schwester', t: 'Bacı' },
-                        { w: 'Familie', t: 'Ailə' }, { w: 'Kind', t: 'Uşaq' }
-                    ]},
-                    { title: 'Gündəlik İfadələr', pairs: [
-                        { w: 'Wie geht es dir?', t: 'Necəsən?' }, { w: 'Ich verstehe', t: 'Başa düşürəm' },
-                        { w: 'Bis bald', t: 'Tezliklə görüşərik' }, { w: 'Willkommen', t: 'Xoş gəlmisən' },
-                        { w: 'Viel Glück', t: 'Uğurlar' }, { w: 'Kein Problem', t: 'Problem deyil' }
-                    ]},
-                    { title: 'Yemək və Səyahət', pairs: [
-                        { w: 'Brot', t: 'Çörək' }, { w: 'Tee', t: 'Çay' },
-                        { w: 'Stadt', t: 'Şəhər' }, { w: 'Zug', t: 'Qatar' },
-                        { w: 'Hotel', t: 'Mehmanxana' }, { w: 'Karte', t: 'Xəritə' }
-                    ]}
-                ],
-                pt: [
-                    { title: 'Salamlaşma', pairs: [
-                        { w: 'Olá', t: 'Salam' }, { w: 'Obrigado', t: 'Təşəkkür edirəm' },
-                        { w: 'Bom dia', t: 'Sabahınız xeyir' }, { w: 'Tchau', t: 'Sağ ol' },
-                        { w: 'Por favor', t: 'Zəhmət olmasa' }, { w: 'Desculpa', t: 'Bağışla' }
-                    ]},
-                    { title: 'Əsas Sözlər', pairs: [
-                        { w: 'Água', t: 'Su' }, { w: 'Amigo', t: 'Dost' },
-                        { w: 'Sim', t: 'Bəli' }, { w: 'Não', t: 'Xeyr' },
-                        { w: 'Livro', t: 'Kitab' }, { w: 'Casa', t: 'Ev' }
-                    ]},
-                    { title: 'Rəqəmlər', pairs: [
-                        { w: 'Um', t: 'Bir' }, { w: 'Dois', t: 'İki' },
-                        { w: 'Três', t: 'Üç' }, { w: 'Quatro', t: 'Dörd' },
-                        { w: 'Cinco', t: 'Beş' }, { w: 'Seis', t: 'Altı' }
-                    ]},
-                    { title: 'Ailə və İnsanlar', pairs: [
-                        { w: 'Mãe', t: 'Ana' }, { w: 'Pai', t: 'Ata' },
-                        { w: 'Irmão', t: 'Qardaş' }, { w: 'Irmã', t: 'Bacı' },
-                        { w: 'Família', t: 'Ailə' }, { w: 'Criança', t: 'Uşaq' }
-                    ]},
-                    { title: 'Gündəlik İfadələr', pairs: [
-                        { w: 'Como estás?', t: 'Necəsən?' }, { w: 'Eu entendo', t: 'Başa düşürəm' },
-                        { w: 'Até breve', t: 'Tezliklə görüşərik' }, { w: 'Bem-vindo', t: 'Xoş gəlmisən' },
-                        { w: 'Boa sorte', t: 'Uğurlar' }, { w: 'Sem problema', t: 'Problem deyil' }
-                    ]},
-                    { title: 'Yemək və Səyahət', pairs: [
-                        { w: 'Pão', t: 'Çörək' }, { w: 'Chá', t: 'Çay' },
-                        { w: 'Cidade', t: 'Şəhər' }, { w: 'Comboio', t: 'Qatar' },
-                        { w: 'Hotel', t: 'Mehmanxana' }, { w: 'Mapa', t: 'Xəritə' }
-                    ]}
-                ],
-                es: [
-                    { title: 'Salamlaşma', pairs: [
-                        { w: 'Hola', t: 'Salam' }, { w: 'Gracias', t: 'Təşəkkür edirəm' },
-                        { w: 'Buenos días', t: 'Sabahınız xeyir' }, { w: 'Adiós', t: 'Sağ ol' },
-                        { w: 'Por favor', t: 'Zəhmət olmasa' }, { w: 'Perdón', t: 'Bağışla' }
-                    ]},
-                    { title: 'Əsas Sözlər', pairs: [
-                        { w: 'Agua', t: 'Su' }, { w: 'Amigo', t: 'Dost' },
-                        { w: 'Sí', t: 'Bəli' }, { w: 'No', t: 'Xeyr' },
-                        { w: 'Libro', t: 'Kitab' }, { w: 'Casa', t: 'Ev' }
-                    ]},
-                    { title: 'Rəqəmlər', pairs: [
-                        { w: 'Uno', t: 'Bir' }, { w: 'Dos', t: 'İki' },
-                        { w: 'Tres', t: 'Üç' }, { w: 'Cuatro', t: 'Dörd' },
-                        { w: 'Cinco', t: 'Beş' }, { w: 'Seis', t: 'Altı' }
-                    ]},
-                    { title: 'Ailə və İnsanlar', pairs: [
-                        { w: 'Madre', t: 'Ana' }, { w: 'Padre', t: 'Ata' },
-                        { w: 'Hermano', t: 'Qardaş' }, { w: 'Hermana', t: 'Bacı' },
-                        { w: 'Familia', t: 'Ailə' }, { w: 'Niño', t: 'Uşaq' }
-                    ]},
-                    { title: 'Gündəlik İfadələr', pairs: [
-                        { w: '¿Cómo estás?', t: 'Necəsən?' }, { w: 'Entiendo', t: 'Başa düşürəm' },
-                        { w: 'Hasta pronto', t: 'Tezliklə görüşərik' }, { w: 'Bienvenido', t: 'Xoş gəlmisən' },
-                        { w: 'Buena suerte', t: 'Uğurlar' }, { w: 'No hay problema', t: 'Problem deyil' }
-                    ]},
-                    { title: 'Yemək və Səyahət', pairs: [
-                        { w: 'Pan', t: 'Çörək' }, { w: 'Té', t: 'Çay' },
-                        { w: 'Ciudad', t: 'Şəhər' }, { w: 'Tren', t: 'Qatar' },
-                        { w: 'Hotel', t: 'Mehmanxana' }, { w: 'Mapa', t: 'Xəritə' }
-                    ]}
-                ],
-                fr: [
-                    { title: 'Salamlaşma', pairs: [
-                        { w: 'Bonjour', t: 'Salam' }, { w: 'Merci', t: 'Təşəkkür edirəm' },
-                        { w: 'Bon matin', t: 'Sabahınız xeyir' }, { w: 'Au revoir', t: 'Sağ ol' },
-                        { w: "S'il vous plaît", t: 'Zəhmət olmasa' }, { w: 'Pardon', t: 'Bağışla' }
-                    ]},
-                    { title: 'Əsas Sözlər', pairs: [
-                        { w: 'Eau', t: 'Su' }, { w: 'Ami', t: 'Dost' },
-                        { w: 'Oui', t: 'Bəli' }, { w: 'Non', t: 'Xeyr' },
-                        { w: 'Livre', t: 'Kitab' }, { w: 'Maison', t: 'Ev' }
-                    ]},
-                    { title: 'Rəqəmlər', pairs: [
-                        { w: 'Un', t: 'Bir' }, { w: 'Deux', t: 'İki' },
-                        { w: 'Trois', t: 'Üç' }, { w: 'Quatre', t: 'Dörd' },
-                        { w: 'Cinq', t: 'Beş' }, { w: 'Six', t: 'Altı' }
-                    ]},
-                    { title: 'Ailə və İnsanlar', pairs: [
-                        { w: 'Mère', t: 'Ana' }, { w: 'Père', t: 'Ata' },
-                        { w: 'Frère', t: 'Qardaş' }, { w: 'Sœur', t: 'Bacı' },
-                        { w: 'Famille', t: 'Ailə' }, { w: 'Enfant', t: 'Uşaq' }
-                    ]},
-                    { title: 'Gündəlik İfadələr', pairs: [
-                        { w: 'Comment ça va?', t: 'Necəsən?' }, { w: 'Je comprends', t: 'Başa düşürəm' },
-                        { w: 'À bientôt', t: 'Tezliklə görüşərik' }, { w: 'Bienvenue', t: 'Xoş gəlmisən' },
-                        { w: 'Bonne chance', t: 'Uğurlar' }, { w: 'Pas de problème', t: 'Problem deyil' }
-                    ]},
-                    { title: 'Yemək və Səyahət', pairs: [
-                        { w: 'Pain', t: 'Çörək' }, { w: 'Thé', t: 'Çay' },
-                        { w: 'Ville', t: 'Şəhər' }, { w: 'Train', t: 'Qatar' },
-                        { w: 'Hôtel', t: 'Mehmanxana' }, { w: 'Carte', t: 'Xəritə' }
-                    ]}
-                ],
-                zh: [
-                    { title: 'Salamlaşma', pairs: [
-                        { w: '你好 (Nǐ hǎo)', t: 'Salam' }, { w: '谢谢 (Xièxie)', t: 'Təşəkkür edirəm' },
-                        { w: '早上好 (Zǎoshang hǎo)', t: 'Sabahınız xeyir' }, { w: '再见 (Zàijiàn)', t: 'Sağ ol' },
-                        { w: '请 (Qǐng)', t: 'Zəhmət olmasa' }, { w: '对不起 (Duìbuqǐ)', t: 'Bağışla' }
-                    ]},
-                    { title: 'Əsas Sözlər', pairs: [
-                        { w: '水 (Shuǐ)', t: 'Su' }, { w: '朋友 (Péngyǒu)', t: 'Dost' },
-                        { w: '是 (Shì)', t: 'Bəli' }, { w: '不是 (Bù shì)', t: 'Xeyr' },
-                        { w: '书 (Shū)', t: 'Kitab' }, { w: '家 (Jiā)', t: 'Ev' }
-                    ]},
-                    { title: 'Rəqəmlər', pairs: [
-                        { w: '一 (Yī)', t: 'Bir' }, { w: '二 (Èr)', t: 'İki' },
-                        { w: '三 (Sān)', t: 'Üç' }, { w: '四 (Sì)', t: 'Dörd' },
-                        { w: '五 (Wǔ)', t: 'Beş' }, { w: '六 (Liù)', t: 'Altı' }
-                    ]},
-                    { title: 'Ailə və İnsanlar', pairs: [
-                        { w: '妈妈 (Māma)', t: 'Ana' }, { w: '爸爸 (Bàba)', t: 'Ata' },
-                        { w: '哥哥 (Gēge)', t: 'Qardaş' }, { w: '姐姐 (Jiějie)', t: 'Bacı' },
-                        { w: '家人 (Jiārén)', t: 'Ailə' }, { w: '孩子 (Háizi)', t: 'Uşaq' }
-                    ]},
-                    { title: 'Gündəlik İfadələr', pairs: [
-                        { w: '你好吗？', t: 'Necəsən?' }, { w: '我明白', t: 'Başa düşürəm' },
-                        { w: '回头见', t: 'Tezliklə görüşərik' }, { w: '欢迎', t: 'Xoş gəlmisən' },
-                        { w: '祝你好运', t: 'Uğurlar' }, { w: '没问题', t: 'Problem deyil' }
-                    ]},
-                    { title: 'Yemək və Səyahət', pairs: [
-                        { w: '面包 (Miànbāo)', t: 'Çörək' }, { w: '茶 (Chá)', t: 'Çay' },
-                        { w: '城市 (Chéngshì)', t: 'Şəhər' }, { w: '火车 (Huǒchē)', t: 'Qatar' },
-                        { w: '酒店 (Jiǔdiàn)', t: 'Mehmanxana' }, { w: '地图 (Dìtú)', t: 'Xəritə' }
-                    ]}
-                ],
-                tr: [
-                    { title: 'Salamlaşma', pairs: [
-                        { w: 'Merhaba', t: 'Salam' }, { w: 'Teşekkür ederim', t: 'Təşəkkür edirəm' },
-                        { w: 'Günaydın', t: 'Sabahınız xeyir' }, { w: 'Hoşça kal', t: 'Sağ ol' },
-                        { w: 'Lütfen', t: 'Zəhmət olmasa' }, { w: 'Özür dilerim', t: 'Bağışla' }
-                    ]},
-                    { title: 'Əsas Sözlər', pairs: [
-                        { w: 'Su', t: 'Su' }, { w: 'Arkadaş', t: 'Dost' },
-                        { w: 'Evet', t: 'Bəli' }, { w: 'Hayır', t: 'Xeyr' },
-                        { w: 'Kitap', t: 'Kitab' }, { w: 'Ev', t: 'Ev' }
-                    ]},
-                    { title: 'Rəqəmlər', pairs: [
-                        { w: 'Bir', t: 'Bir' }, { w: 'İki', t: 'İki' },
-                        { w: 'Üç', t: 'Üç' }, { w: 'Dört', t: 'Dörd' },
-                        { w: 'Beş', t: 'Beş' }, { w: 'Altı', t: 'Altı' }
-                    ]},
-                    { title: 'Ailə və İnsanlar', pairs: [
-                        { w: 'Anne', t: 'Ana' }, { w: 'Baba', t: 'Ata' },
-                        { w: 'Erkek kardeş', t: 'Qardaş' }, { w: 'Kız kardeş', t: 'Bacı' },
-                        { w: 'Aile', t: 'Ailə' }, { w: 'Çocuk', t: 'Uşaq' }
-                    ]},
-                    { title: 'Gündəlik İfadələr', pairs: [
-                        { w: 'Nasılsın?', t: 'Necəsən?' }, { w: 'Anlıyorum', t: 'Başa düşürəm' },
-                        { w: 'Yakında görüşürüz', t: 'Tezliklə görüşərik' }, { w: 'Hoş geldin', t: 'Xoş gəlmisən' },
-                        { w: 'İyi şanslar', t: 'Uğurlar' }, { w: 'Sorun değil', t: 'Problem deyil' }
-                    ]},
-                    { title: 'Yemək və Səyahət', pairs: [
-                        { w: 'Ekmek', t: 'Çörək' }, { w: 'Çay', t: 'Çay' },
-                        { w: 'Şehir', t: 'Şəhər' }, { w: 'Tren', t: 'Qatar' },
-                        { w: 'Otel', t: 'Mehmanxana' }, { w: 'Harita', t: 'Xəritə' }
-                    ]}
-                ],
-                ru: [
-                    { title: 'Salamlaşma', pairs: [
-                        { w: 'Привет', t: 'Salam' }, { w: 'Спасибо', t: 'Təşəkkür edirəm' },
-                        { w: 'Доброе утро', t: 'Sabahınız xeyir' }, { w: 'Пока', t: 'Sağ ol' },
-                        { w: 'Пожалуйста', t: 'Zəhmət olmasa' }, { w: 'Извини', t: 'Bağışla' }
-                    ]},
-                    { title: 'Əsas Sözlər', pairs: [
-                        { w: 'Вода', t: 'Su' }, { w: 'Друг', t: 'Dost' },
-                        { w: 'Да', t: 'Bəli' }, { w: 'Нет', t: 'Xeyr' },
-                        { w: 'Книга', t: 'Kitab' }, { w: 'Дом', t: 'Ev' }
-                    ]},
-                    { title: 'Rəqəmlər', pairs: [
-                        { w: 'Один', t: 'Bir' }, { w: 'Два', t: 'İki' },
-                        { w: 'Три', t: 'Üç' }, { w: 'Четыре', t: 'Dörd' },
-                        { w: 'Пять', t: 'Beş' }, { w: 'Шесть', t: 'Altı' }
-                    ]},
-                    { title: 'Ailə və İnsanlar', pairs: [
-                        { w: 'Мама', t: 'Ana' }, { w: 'Папа', t: 'Ata' },
-                        { w: 'Брат', t: 'Qardaş' }, { w: 'Сестра', t: 'Bacı' },
-                        { w: 'Семья', t: 'Ailə' }, { w: 'Ребёнок', t: 'Uşaq' }
-                    ]},
-                    { title: 'Gündəlik İfadələr', pairs: [
-                        { w: 'Как дела?', t: 'Necəsən?' }, { w: 'Понимаю', t: 'Başa düşürəm' },
-                        { w: 'Скоро увидимся', t: 'Tezliklə görüşərik' }, { w: 'Добро пожаловать', t: 'Xoş gəlmisən' },
-                        { w: 'Удачи', t: 'Uğurlar' }, { w: 'Без проблем', t: 'Problem deyil' }
-                    ]},
-                    { title: 'Yemək və Səyahət', pairs: [
-                        { w: 'Хлеб', t: 'Çörək' }, { w: 'Чай', t: 'Çay' },
-                        { w: 'Город', t: 'Şəhər' }, { w: 'Поезд', t: 'Qatar' },
-                        { w: 'Отель', t: 'Mehmanxana' }, { w: 'Карта', t: 'Xəritə' }
-                    ]}
+                    {
+                        title: 'Gündəlik Danışıq',
+                        items: [
+                            { mode: 'word', w: 'Hello', t: 'Salam', opts: ['Salam', 'Sağ ol', 'Bəli', 'Bağışla'] },
+                            { mode: 'bird_az', w: 'Good morning', t: 'Sabahınız xeyir', opts: ['Sabahınız xeyir', 'Gecən xeyrə', 'Tezliklə', 'Xoş gəlmisən'] },
+                            { mode: 'word', w: 'Thank you', t: 'Təşəkkür edirəm', opts: ['Təşəkkür edirəm', 'Zəhmət olmasa', 'Xeyr', 'Uğurlar'] },
+                            { mode: 'build_az_to_target', promptAz: 'Sabahınız xeyir', bank: ['Good', 'morning', 'night', 'hello'], answerTokens: ['Good', 'morning'] },
+                            { mode: 'build_target_to_az', w: 'How are you?', bank: ['Necəsən?', 'Sağ', 'ol', 'Sabah'], answerTokens: ['Necəsən?'] },
+                            { mode: 'bird_az', w: 'Please', t: 'Zəhmət olmasa', opts: ['Zəhmət olmasa', 'Bağışla', 'Salam', 'Problem deyil'] },
+                            { mode: 'word', w: 'Sorry', t: 'Bağışla', opts: ['Bağışla', 'Salam', 'Bəli', 'Sabahınız xeyir'] },
+                            { mode: 'build_az_to_target', promptAz: 'Təşəkkür edirəm', bank: ['Thank', 'you', 'sorry', 'please'], answerTokens: ['Thank', 'you'] },
+                            { mode: 'bird_az', w: 'See you soon', t: 'Tezliklə görüşərik', opts: ['Tezliklə görüşərik', 'Gecən xeyrə', 'Başa düşürəm', 'Xeyr'] },
+                            { mode: 'build_target_to_az', w: 'I understand', bank: ['Başa', 'düşürəm', 'Salam', 'Uğurlar'], answerTokens: ['Başa', 'düşürəm'] },
+                            { mode: 'word', w: 'Welcome', t: 'Xoş gəlmisən', opts: ['Xoş gəlmisən', 'Uğurlar', 'Sağ ol', 'Xeyr'] },
+                            { mode: 'bird_az', w: 'Good luck', t: 'Uğurlar', opts: ['Uğurlar', 'Salam', 'Bağışla', 'Zəhmət olmasa'] },
+                            { mode: 'build_az_to_target', promptAz: 'Problem deyil', bank: ['No', 'problem', 'yes', 'hello'], answerTokens: ['No', 'problem'] },
+                            { mode: 'word', w: 'Good night', t: 'Gecən xeyrə', opts: ['Gecən xeyrə', 'Sabahınız xeyir', 'Xoş gəlmisən', 'Bəli'] },
+                            { mode: 'build_target_to_az', w: 'Welcome my friend', bank: ['Xoş', 'gəlmisən', 'dostum', 'Sabah'], answerTokens: ['Xoş', 'gəlmisən', 'dostum'] }
+                        ]
+                    },
+                    {
+                        title: 'Küçə və Kafe',
+                        items: [
+                            { mode: 'word', w: 'Coffee', t: 'Qəhvə', opts: ['Qəhvə', 'Çörək', 'Xəritə', 'Qatar'] },
+                            { mode: 'bird_az', w: 'Water', t: 'Su', opts: ['Su', 'Çay', 'Şəhər', 'Mehmanxana'] },
+                            { mode: 'build_az_to_target', promptAz: 'Bir fincan çay', bank: ['A', 'cup', 'of', 'tea', 'train'], answerTokens: ['A', 'cup', 'of', 'tea'] },
+                            { mode: 'word', w: 'Bread', t: 'Çörək', opts: ['Çörək', 'Qəhvə', 'Şəhər', 'Bilet'] },
+                            { mode: 'bird_az', w: 'Where is the station?', t: 'Stansiya haradadır?', opts: ['Stansiya haradadır?', 'Su istəyirəm', 'Sağ ol', 'Xoş gəlmisən'] },
+                            { mode: 'build_target_to_az', w: 'I want water', bank: ['Mən', 'su', 'istəyirəm', 'Şəhər'], answerTokens: ['Mən', 'su', 'istəyirəm'] },
+                            { mode: 'word', w: 'Street', t: 'Küçə', opts: ['Küçə', 'Çörək', 'Qəhvə', 'Saat'] },
+                            { mode: 'bird_az', w: 'Bill please', t: 'Hesab, zəhmət olmasa', opts: ['Hesab, zəhmət olmasa', 'Sabahınız xeyir', 'Xəritə', 'Qatar'] },
+                            { mode: 'build_az_to_target', promptAz: 'Böyük şəhər', bank: ['Big', 'city', 'small', 'tea'], answerTokens: ['Big', 'city'] },
+                            { mode: 'word', w: 'Menu', t: 'Menyu', opts: ['Menyu', 'Küçə', 'Qatar', 'Açar'] },
+                            { mode: 'bird_az', w: 'Delicious', t: 'Dadlı', opts: ['Dadlı', 'Uzaq', 'Bağlı', 'Sürətli'] },
+                            { mode: 'build_target_to_az', w: 'Good coffee', bank: ['Yaxşı', 'qəhvə', 'Küçə', 'Bilet'], answerTokens: ['Yaxşı', 'qəhvə'] },
+                            { mode: 'word', w: 'Table', t: 'Masa', opts: ['Masa', 'Çay', 'Yol', 'Körpü'] },
+                            { mode: 'bird_az', w: 'Open', t: 'Açıq', opts: ['Açıq', 'Dadlı', 'Qəhvə', 'Bilet'] },
+                            { mode: 'build_az_to_target', promptAz: 'Sərin su', bank: ['Cold', 'water', 'hot', 'bread'], answerTokens: ['Cold', 'water'] }
+                        ]
+                    },
+                    {
+                        title: 'Planlar və Hərəkətlər',
+                        items: [
+                            { mode: 'word', w: 'To go', t: 'Getmək', opts: ['Getmək', 'Gəlmək', 'Görmək', 'Almaq'] },
+                            { mode: 'bird_az', w: 'To come', t: 'Gəlmək', opts: ['Gəlmək', 'Getmək', 'Yazmaq', 'Oxumaq'] },
+                            { mode: 'build_az_to_target', promptAz: 'Mən indi gedirəm', bank: ['I', 'go', 'now', 'sleep'], answerTokens: ['I', 'go', 'now'] },
+                            { mode: 'word', w: 'To read', t: 'Oxumaq', opts: ['Oxumaq', 'Qaçmaq', 'Gəzmək', 'Yatmaq'] },
+                            { mode: 'bird_az', w: 'To write', t: 'Yazmaq', opts: ['Yazmaq', 'Oxumaq', 'Açmaq', 'Bağlamaq'] },
+                            { mode: 'build_target_to_az', w: 'We start today', bank: ['Biz', 'bu', 'gün', 'başlayırıq'], answerTokens: ['Biz', 'bu', 'gün', 'başlayırıq'] },
+                            { mode: 'word', w: 'To learn', t: 'Öyrənmək', opts: ['Öyrənmək', 'Unutmaq', 'Gözləmək', 'Tapmaq'] },
+                            { mode: 'bird_az', w: 'To wait', t: 'Gözləmək', opts: ['Gözləmək', 'Öyrənmək', 'Qaçmaq', 'Almaq'] },
+                            { mode: 'build_az_to_target', promptAz: 'Bir az gözlə', bank: ['Wait', 'a', 'bit', 'go'], answerTokens: ['Wait', 'a', 'bit'] },
+                            { mode: 'word', w: 'To help', t: 'Kömək etmək', opts: ['Kömək etmək', 'Gəlmək', 'Yazmaq', 'Yatmaq'] },
+                            { mode: 'bird_az', w: 'To finish', t: 'Bitirmək', opts: ['Bitirmək', 'Başlamaq', 'Oxumaq', 'Görmək'] },
+                            { mode: 'build_target_to_az', w: 'I learn fast', bank: ['Mən', 'tez', 'öyrənirəm', 'Gözlə'], answerTokens: ['Mən', 'tez', 'öyrənirəm'] },
+                            { mode: 'word', w: 'To speak', t: 'Danışmaq', opts: ['Danışmaq', 'Dinləmək', 'Gəzmək', 'Almaq'] },
+                            { mode: 'bird_az', w: 'To listen', t: 'Dinləmək', opts: ['Dinləmək', 'Danışmaq', 'Yazmaq', 'Bitirmək'] },
+                            { mode: 'build_az_to_target', promptAz: 'Diqqətlə dinlə', bank: ['Listen', 'carefully', 'go', 'now'], answerTokens: ['Listen', 'carefully'] }
+                        ]
+                    },
+                    {
+                        title: 'Duyğular və Reaksiyalar',
+                        items: [
+                            { mode: 'word', w: 'Happy', t: 'Xoşbəxt', opts: ['Xoşbəxt', 'Yorğun', 'Əsəbi', 'Təəccüblü'] },
+                            { mode: 'bird_az', w: 'Tired', t: 'Yorğun', opts: ['Yorğun', 'Xoşbəxt', 'Hazır', 'Şən'] },
+                            { mode: 'build_az_to_target', promptAz: 'Mən çox xoşbəxtəm', bank: ['I', 'am', 'very', 'happy', 'tired'], answerTokens: ['I', 'am', 'very', 'happy'] },
+                            { mode: 'word', w: 'Ready', t: 'Hazır', opts: ['Hazır', 'Yorğun', 'Əsəbi', 'Sakit'] },
+                            { mode: 'bird_az', w: 'Calm', t: 'Sakit', opts: ['Sakit', 'Hazır', 'Xoşbəxt', 'Yorğun'] },
+                            { mode: 'build_target_to_az', w: 'Are you ready?', bank: ['Sən', 'hazırsan?', 'Yorğunsan?', 'Salam'], answerTokens: ['Sən', 'hazırsan?'] },
+                            { mode: 'word', w: 'Surprised', t: 'Təəccüblü', opts: ['Təəccüblü', 'Sakit', 'Hazır', 'Yorğun'] },
+                            { mode: 'bird_az', w: 'Excited', t: 'Həyəcanlı', opts: ['Həyəcanlı', 'Yorğun', 'Sakit', 'Hazır'] },
+                            { mode: 'build_az_to_target', promptAz: 'Çox gözəldir', bank: ['It', 'is', 'so', 'nice', 'sad'], answerTokens: ['It', 'is', 'so', 'nice'] },
+                            { mode: 'word', w: 'Sure', t: 'Əmin', opts: ['Əmin', 'Yorğun', 'Sakit', 'Hazır'] },
+                            { mode: 'bird_az', w: 'Awesome', t: 'Möhtəşəm', opts: ['Möhtəşəm', 'Yorğun', 'Sakit', 'Hazır'] },
+                            { mode: 'build_target_to_az', w: 'I am sure', bank: ['Mən', 'əminəm', 'Sakitəm', 'Tez'], answerTokens: ['Mən', 'əminəm'] },
+                            { mode: 'word', w: 'Brave', t: 'Cəsur', opts: ['Cəsur', 'Yorğun', 'Hazır', 'Sakit'] },
+                            { mode: 'bird_az', w: 'Kind', t: 'Mehriban', opts: ['Mehriban', 'Cəsur', 'Yorğun', 'Hazır'] },
+                            { mode: 'build_az_to_target', promptAz: 'Sən çox cəsursan', bank: ['You', 'are', 'very', 'brave', 'calm'], answerTokens: ['You', 'are', 'very', 'brave'] }
+                        ]
+                    },
+                    {
+                        title: 'Səyahət və Görüş',
+                        items: [
+                            { mode: 'word', w: 'Ticket', t: 'Bilet', opts: ['Bilet', 'Xəritə', 'Çamadan', 'Pasport'] },
+                            { mode: 'bird_az', w: 'Airport', t: 'Hava limanı', opts: ['Hava limanı', 'Qatar', 'Mehmanxana', 'Küçə'] },
+                            { mode: 'build_az_to_target', promptAz: 'İki bilet al', bank: ['Buy', 'two', 'tickets', 'map'], answerTokens: ['Buy', 'two', 'tickets'] },
+                            { mode: 'word', w: 'Passport', t: 'Pasport', opts: ['Pasport', 'Bilet', 'Küçə', 'Çay'] },
+                            { mode: 'bird_az', w: 'Meeting', t: 'Görüş', opts: ['Görüş', 'Bilet', 'Hava limanı', 'Pasport'] },
+                            { mode: 'build_target_to_az', w: 'Our meeting is here', bank: ['Görüşümüz', 'buradadır', 'Bilet', 'Qatar'], answerTokens: ['Görüşümüz', 'buradadır'] },
+                            { mode: 'word', w: 'Train', t: 'Qatar', opts: ['Qatar', 'Pasport', 'Bilet', 'Görüş'] },
+                            { mode: 'bird_az', w: 'Hotel', t: 'Mehmanxana', opts: ['Mehmanxana', 'Qatar', 'Bilet', 'Görüş'] },
+                            { mode: 'build_az_to_target', promptAz: 'Xəritəyə bax', bank: ['Look', 'at', 'the', 'map', 'train'], answerTokens: ['Look', 'at', 'the', 'map'] },
+                            { mode: 'word', w: 'Luggage', t: 'Baqaj', opts: ['Baqaj', 'Bilet', 'Görüş', 'Mehmanxana'] },
+                            { mode: 'bird_az', w: 'Arrival', t: 'Gəliş', opts: ['Gəliş', 'Baqaj', 'Bilet', 'Mehmanxana'] },
+                            { mode: 'build_target_to_az', w: 'Safe trip', bank: ['Təhlükəsiz', 'səfər', 'Bilet', 'Görüş'], answerTokens: ['Təhlükəsiz', 'səfər'] },
+                            { mode: 'word', w: 'Departure', t: 'Yola düşmə', opts: ['Yola düşmə', 'Gəliş', 'Baqaj', 'Bilet'] },
+                            { mode: 'bird_az', w: 'Guide', t: 'Bələdçi', opts: ['Bələdçi', 'Baqaj', 'Gəliş', 'Bilet'] },
+                            { mode: 'build_az_to_target', promptAz: 'Sabah görüşək', bank: ['See', 'you', 'tomorrow', 'ticket'], answerTokens: ['See', 'you', 'tomorrow'] }
+                        ]
+                    },
+                    {
+                        title: 'İfadələr və Sual-Cavab',
+                        items: [
+                            { mode: 'word', w: 'What time is it?', t: 'Saat neçədir?', opts: ['Saat neçədir?', 'Bu nədir?', 'Haradasan?', 'Kimdir?'] },
+                            { mode: 'bird_az', w: 'What is this?', t: 'Bu nədir?', opts: ['Bu nədir?', 'Saat neçədir?', 'Haradasan?', 'Kimdir?'] },
+                            { mode: 'build_az_to_target', promptAz: 'Bu nədir?', bank: ['What', 'is', 'this', 'where'], answerTokens: ['What', 'is', 'this'] },
+                            { mode: 'word', w: 'Where are you?', t: 'Haradasan?', opts: ['Haradasan?', 'Bu nədir?', 'Saat neçədir?', 'Kimdir?'] },
+                            { mode: 'bird_az', w: 'Who is that?', t: 'O kimdir?', opts: ['O kimdir?', 'Haradasan?', 'Bu nədir?', 'Saat neçədir?'] },
+                            { mode: 'build_target_to_az', w: 'I know that', bank: ['Mən', 'onu', 'bilirəm', 'Haradasan?'], answerTokens: ['Mən', 'onu', 'bilirəm'] },
+                            { mode: 'word', w: 'Why not?', t: 'Niyə də yox?', opts: ['Niyə də yox?', 'Bu nədir?', 'Saat neçədir?', 'O kimdir?'] },
+                            { mode: 'bird_az', w: 'Of course', t: 'Əlbəttə', opts: ['Əlbəttə', 'Niyə də yox?', 'O kimdir?', 'Bu nədir?'] },
+                            { mode: 'build_az_to_target', promptAz: 'Əlbəttə, gəlirəm', bank: ['Of', 'course', 'I', 'come', 'no'], answerTokens: ['Of', 'course', 'I', 'come'] },
+                            { mode: 'word', w: 'Maybe later', t: 'Bəlkə sonra', opts: ['Bəlkə sonra', 'Əlbəttə', 'Niyə də yox?', 'O kimdir?'] },
+                            { mode: 'bird_az', w: 'That makes sense', t: 'Məntiqlidir', opts: ['Məntiqlidir', 'Bəlkə sonra', 'Əlbəttə', 'Niyə də yox?'] },
+                            { mode: 'build_target_to_az', w: 'Maybe later', bank: ['Bəlkə', 'sonra', 'Əlbəttə', 'Niyə'], answerTokens: ['Bəlkə', 'sonra'] },
+                            { mode: 'word', w: 'Just a moment', t: 'Bir dəqiqə', opts: ['Bir dəqiqə', 'Məntiqlidir', 'Bəlkə sonra', 'Əlbəttə'] },
+                            { mode: 'bird_az', w: 'You got it', t: 'Tam başa düşdün', opts: ['Tam başa düşdün', 'Bir dəqiqə', 'Məntiqlidir', 'Bəlkə sonra'] },
+                            { mode: 'build_az_to_target', promptAz: 'Bir dəqiqə gözlə', bank: ['Wait', 'just', 'a', 'moment', 'no'], answerTokens: ['Wait', 'just', 'a', 'moment'] }
+                        ]
+                    }
                 ]
             };
 
-            const chosen = packs[langKey] || packs.en;
-            return chosen.map(item => ({
-                title: item.title,
-                words: buildTenQuestionPool(item.pairs)
-            }));
+            const basePack = packs[langKey] || packs.en;
+
+            // Digər dillər üçün də eyni 6 praktiki bölmə və 15 unikal sual quruluşu
+            const langWordMaps = {
+                en: null,
+                de: {
+                    'Hello': 'Hallo', 'Good morning': 'Guten Morgen', 'Thank you': 'Danke',
+                    'How are you?': 'Wie geht es dir?', 'Please': 'Bitte', 'Sorry': 'Entschuldigung',
+                    'See you soon': 'Bis bald', 'I understand': 'Ich verstehe', 'Welcome': 'Willkommen',
+                    'Good luck': 'Viel Glück', 'No problem': 'Kein Problem', 'Good night': 'Gute Nacht',
+                    'Welcome my friend': 'Willkommen mein Freund', 'Coffee': 'Kaffee', 'Water': 'Wasser',
+                    'Bread': 'Brot', 'Where is the station?': 'Wo ist der Bahnhof?', 'I want water': 'Ich möchte Wasser',
+                    'Street': 'Straße', 'Bill please': 'Die Rechnung bitte', 'Big city': 'Große Stadt',
+                    'Menu': 'Speisekarte', 'Delicious': 'Lecker', 'Good coffee': 'Guter Kaffee',
+                    'Table': 'Tisch', 'Open': 'Offen', 'Cold water': 'Kaltes Wasser',
+                    'To go': 'Gehen', 'To come': 'Kommen', 'I go now': 'Ich gehe jetzt',
+                    'To read': 'Lesen', 'To write': 'Schreiben', 'We start today': 'Wir starten heute',
+                    'To learn': 'Lernen', 'To wait': 'Warten', 'Wait a bit': 'Warte kurz',
+                    'To help': 'Helfen', 'To finish': 'Beenden', 'I learn fast': 'Ich lerne schnell',
+                    'To speak': 'Sprechen', 'To listen': 'Zuhören', 'Listen carefully': 'Hör gut zu',
+                    'Happy': 'Glücklich', 'Tired': 'Müde', 'I am very happy': 'Ich bin sehr glücklich',
+                    'Ready': 'Bereit', 'Calm': 'Ruhig', 'Are you ready?': 'Bist du bereit?',
+                    'Surprised': 'Überrascht', 'Excited': 'Aufgeregt', 'It is so nice': 'Das ist so schön',
+                    'Sure': 'Sicher', 'Awesome': 'Super', 'I am sure': 'Ich bin sicher',
+                    'Brave': 'Mutig', 'Kind': 'Freundlich', 'You are very brave': 'Du bist sehr mutig',
+                    'Ticket': 'Ticket', 'Airport': 'Flughafen', 'Buy two tickets': 'Kauf zwei Tickets',
+                    'Passport': 'Reisepass', 'Meeting': 'Treffen', 'Our meeting is here': 'Unser Treffen ist hier',
+                    'Train': 'Zug', 'Hotel': 'Hotel', 'Look at the map': 'Schau auf die Karte',
+                    'Luggage': 'Gepäck', 'Arrival': 'Ankunft', 'Safe trip': 'Gute Reise',
+                    'Departure': 'Abfahrt', 'Guide': 'Reiseführer', 'See you tomorrow': 'Bis morgen',
+                    'What time is it?': 'Wie spät ist es?', 'What is this?': 'Was ist das?',
+                    'What is this': 'Was ist das', 'Where are you?': 'Wo bist du?',
+                    'Who is that?': 'Wer ist das?', 'I know that': 'Ich weiß das',
+                    'Why not?': 'Warum nicht?', 'Of course': 'Natürlich',
+                    'Of course I come': 'Natürlich komme ich', 'Maybe later': 'Vielleicht später',
+                    'That makes sense': 'Das macht Sinn', 'Just a moment': 'Einen Moment',
+                    'You got it': 'Genau so', 'Wait just a moment': 'Warte einen Moment'
+                },
+                tr: {
+                    'Hello': 'Merhaba', 'Good morning': 'Günaydın', 'Thank you': 'Teşekkür ederim',
+                    'How are you?': 'Nasılsın?', 'Please': 'Lütfen', 'Sorry': 'Özür dilerim',
+                    'See you soon': 'Yakında görüşürüz', 'I understand': 'Anlıyorum', 'Welcome': 'Hoş geldin',
+                    'Good luck': 'İyi şanslar', 'No problem': 'Sorun değil', 'Good night': 'İyi geceler',
+                    'Welcome my friend': 'Hoş geldin dostum', 'Coffee': 'Kahve', 'Water': 'Su',
+                    'Bread': 'Ekmek', 'Where is the station?': 'İstasyon nerede?', 'I want water': 'Su istiyorum',
+                    'Street': 'Sokak', 'Bill please': 'Hesap lütfen', 'Big city': 'Büyük şehir',
+                    'Menu': 'Menü', 'Delicious': 'Lezzetli', 'Good coffee': 'İyi kahve',
+                    'Table': 'Masa', 'Open': 'Açık', 'Cold water': 'Soğuk su',
+                    'To go': 'Gitmek', 'To come': 'Gelmek', 'I go now': 'Şimdi gidiyorum',
+                    'To read': 'Okumak', 'To write': 'Yazmak', 'We start today': 'Bugün başlıyoruz',
+                    'To learn': 'Öğrenmek', 'To wait': 'Beklemek', 'Wait a bit': 'Biraz bekle',
+                    'To help': 'Yardım etmek', 'To finish': 'Bitirmek', 'I learn fast': 'Hızlı öğreniyorum',
+                    'To speak': 'Konuşmak', 'To listen': 'Dinlemek', 'Listen carefully': 'Dikkatli dinle',
+                    'Happy': 'Mutlu', 'Tired': 'Yorgun', 'I am very happy': 'Çok mutluyum',
+                    'Ready': 'Hazır', 'Calm': 'Sakin', 'Are you ready?': 'Hazır mısın?',
+                    'Surprised': 'Şaşkın', 'Excited': 'Heyecanlı', 'It is so nice': 'Çok güzel',
+                    'Sure': 'Emin', 'Awesome': 'Harika', 'I am sure': 'Eminim',
+                    'Brave': 'Cesur', 'Kind': 'Nazik', 'You are very brave': 'Çok cesursun',
+                    'Ticket': 'Bilet', 'Airport': 'Havalimanı', 'Buy two tickets': 'İki bilet al',
+                    'Passport': 'Pasaport', 'Meeting': 'Buluşma', 'Our meeting is here': 'Buluşmamız burada',
+                    'Train': 'Tren', 'Hotel': 'Otel', 'Look at the map': 'Haritaya bak',
+                    'Luggage': 'Bagaj', 'Arrival': 'Varış', 'Safe trip': 'İyi yolculuklar',
+                    'Departure': 'Kalkış', 'Guide': 'Rehber', 'See you tomorrow': 'Yarın görüşürüz',
+                    'What time is it?': 'Saat kaç?', 'What is this?': 'Bu ne?',
+                    'What is this': 'Bu ne', 'Where are you?': 'Neredesin?',
+                    'Who is that?': 'O kim?', 'I know that': 'Biliyorum',
+                    'Why not?': 'Neden olmasın?', 'Of course': 'Elbette',
+                    'Of course I come': 'Elbette geliyorum', 'Maybe later': 'Belki sonra',
+                    'That makes sense': 'Mantıklı', 'Just a moment': 'Bir dakika',
+                    'You got it': 'Tam anladın', 'Wait just a moment': 'Bir dakika bekle'
+                }
+            };
+
+            const mapObj = langWordMaps[langKey];
+
+            return basePack.map(sec => {
+                const mappedItems = sec.items.map(it => {
+                    if (!mapObj) return it;
+                    const newW = it.w && mapObj[it.w] ? mapObj[it.w] : it.w;
+                    const newBank = (it.bank || []).map(tok => mapObj[tok] || tok);
+                    const newAns = (it.answerTokens || []).map(tok => mapObj[tok] || tok);
+                    return {
+                        ...it,
+                        w: newW,
+                        bank: newBank,
+                        answerTokens: newAns
+                    };
+                });
+
+                return {
+                    title: sec.title,
+                    words: buildFifteenUniqueQuestions(mappedItems)
+                };
+            });
         }
 
         const LANGUAGES = {
@@ -961,6 +1027,7 @@
         let activeLesson = null;
         let qIndex = 0;
         let selectedOpt = null;
+        let builtTokens = [];
         let isChecked = false;
         let birdShownForIndices = {};
         let lastBirdCheerText = 'Əhsan az qaldı! Super gedirsən!';
@@ -975,6 +1042,91 @@
             e.preventDefault();
             deferredInstallPrompt = e;
         });
+
+        function tickHeartsRegen(shouldSave = true) {
+            if (!state) return;
+            if (typeof state.hearts !== 'number') state.hearts = HEART_MAX;
+
+            if (state.hearts >= HEART_MAX) {
+                state.hearts = HEART_MAX;
+                state.lastHeartLostAt = null;
+                return;
+            }
+
+            if (!state.lastHeartLostAt) {
+                state.lastHeartLostAt = Date.now();
+            }
+
+            const now = Date.now();
+            const elapsedSec = Math.floor((now - state.lastHeartLostAt) / 1000);
+
+            if (elapsedSec >= HEART_REGEN_SECONDS) {
+                const gained = Math.floor(elapsedSec / HEART_REGEN_SECONDS);
+                const newHearts = Math.min(HEART_MAX, state.hearts + gained);
+                state.hearts = newHearts;
+
+                if (newHearts >= HEART_MAX) {
+                    state.lastHeartLostAt = null;
+                } else {
+                    state.lastHeartLostAt = state.lastHeartLostAt + gained * HEART_REGEN_SECONDS * 1000;
+                }
+
+                if (shouldSave) {
+                    safeSetItem('lingo_user_profile', JSON.stringify(state));
+                }
+            }
+        }
+
+        function getRemainingRegenSeconds() {
+            if (!state || state.hearts >= HEART_MAX || !state.lastHeartLostAt) return 0;
+            const elapsedSec = Math.floor((Date.now() - state.lastHeartLostAt) / 1000);
+            return Math.max(0, HEART_REGEN_SECONDS - (elapsedSec % HEART_REGEN_SECONDS));
+        }
+
+        function formatMMSS(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function updateHeartTimerUI() {
+            const topTimer = document.getElementById('heart-regen-timer');
+            const lessonTimer = document.getElementById('lesson-regen-timer');
+            const banner = document.getElementById('regen-status-banner');
+
+            if (!state || state.hearts >= HEART_MAX) {
+                if (topTimer) topTimer.classList.add('hidden');
+                if (lessonTimer) lessonTimer.classList.add('hidden');
+                if (banner) banner.classList.add('hidden');
+                return;
+            }
+
+            const rem = getRemainingRegenSeconds();
+            const txt = formatMMSS(rem);
+
+            if (topTimer) {
+                topTimer.innerText = txt;
+                topTimer.classList.remove('hidden');
+            }
+            if (lessonTimer) {
+                lessonTimer.innerText = txt;
+                lessonTimer.classList.remove('hidden');
+            }
+            if (banner) {
+                banner.innerText = `1 can ${txt} sonra bərpa olunacaq (5 dəq = +1 can)`;
+                banner.classList.remove('hidden');
+            }
+        }
+
+        setInterval(() => {
+            if (!state) return;
+            const prevHearts = state.hearts;
+            tickHeartsRegen(true);
+            if (state.hearts !== prevHearts) {
+                updateUI();
+            }
+            updateHeartTimerUI();
+        }, 1000);
 
         function saveState() {
             if (!state) return;
@@ -1125,7 +1277,8 @@
                 survey: { reason, level, time, skill },
                 xp: 0,
                 streak: 1,
-                hearts: 5,
+                hearts: HEART_MAX,
+                lastHeartLostAt: null,
                 completedLessons: {},
                 dailyXp: 0,
                 dailyLessons: 0
@@ -1138,6 +1291,7 @@
 
         function initAuth() {
             if (state && state.username) {
+                tickHeartsRegen(true);
                 hideAuthScreen();
                 updateUI();
             } else {
@@ -1147,6 +1301,7 @@
 
         function updateUI() {
             if (!state) return;
+            tickHeartsRegen(false);
             if (!state.enrolledLangs) state.enrolledLangs = [state.lang || 'en'];
             if (!state.langLevels) state.langLevels = {};
             if (!state.completedLessons) state.completedLessons = {};
@@ -1171,6 +1326,7 @@
             document.getElementById('stat-hearts').innerText = state.hearts;
             document.getElementById('lesson-hearts').innerText = state.hearts;
 
+            updateHeartTimerUI();
             renderEnrolledLangsBar();
             renderLessonPath();
             renderQuests();
@@ -1567,10 +1723,14 @@
 
         function startLesson(idx) {
             if (!isLessonUnlocked(idx)) return;
+            tickHeartsRegen(true);
             if (state.hearts <= 0) {
-                state.hearts = 5;
+                const rem = getRemainingRegenSeconds();
+                alert(`Canların bitib! 1 can ${formatMMSS(rem)} sonra bərpa olunacaq.`);
+                updateHeartTimerUI();
+                return;
             }
-            const lessonWords = LANGUAGES[state.lang].lessons[idx].words.slice(0, 10);
+            const lessonWords = LANGUAGES[state.lang].lessons[idx].words.slice(0, 15);
             activeLesson = {
                 idx,
                 mainWords: lessonWords,
@@ -1593,8 +1753,72 @@
             activeLesson = null;
         }
 
+        function renderSentenceBuilder(q) {
+            const box = document.getElementById('sentence-builder-box');
+            const builtArea = document.getElementById('built-sentence-area');
+            const bankArea = document.getElementById('word-bank-area');
+            box.classList.remove('hidden');
+
+            builtArea.innerHTML = '';
+            if (builtTokens.length === 0) {
+                const ph = document.createElement('span');
+                ph.className = 'text-xs font-extrabold text-slate-400';
+                ph.innerText = 'Aşağıdakı sözlərdən cümləni qur...';
+                builtArea.appendChild(ph);
+            } else {
+                builtTokens.forEach((tokObj, idx) => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'px-3.5 py-2 rounded-xl bg-sky-500 text-white font-extrabold text-sm shadow-sm cursor-pointer';
+                    chip.innerText = tokObj.text;
+                    chip.onclick = () => {
+                        if (isChecked) return;
+                        builtTokens.splice(idx, 1);
+                        renderSentenceBuilder(q);
+                        syncBuilderCheckButton();
+                    };
+                    builtArea.appendChild(chip);
+                });
+            }
+
+            const usedIndices = new Set(builtTokens.map(t => t.bankIdx));
+            bankArea.innerHTML = '';
+            (q.bank || []).forEach((wordTok, bIdx) => {
+                const used = usedIndices.has(bIdx);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.disabled = used || isChecked;
+                btn.className = used
+                    ? 'px-3.5 py-2 rounded-xl border-2 border-slate-100 bg-slate-100 text-slate-300 font-extrabold text-sm cursor-not-allowed'
+                    : 'px-3.5 py-2 rounded-xl border-2 border-slate-200 border-b-4 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-sm cursor-pointer transition';
+                btn.innerText = wordTok;
+                btn.onclick = () => {
+                    if (isChecked || used) return;
+                    builtTokens.push({ text: wordTok, bankIdx: bIdx });
+                    renderSentenceBuilder(q);
+                    syncBuilderCheckButton();
+                };
+                bankArea.appendChild(btn);
+            });
+        }
+
+        function syncBuilderCheckButton() {
+            const checkBtn = document.getElementById('check-btn');
+            if (builtTokens.length > 0) {
+                checkBtn.disabled = false;
+                checkBtn.className = 'ml-auto btn-3d bg-emerald-500 hover:bg-emerald-400 text-white border-emerald-700 font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-pointer transition';
+            } else {
+                checkBtn.disabled = true;
+                checkBtn.className = 'ml-auto btn-3d bg-slate-200 text-slate-400 border-slate-300 font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-not-allowed transition';
+            }
+        }
+
         function showQuestion() {
+            tickHeartsRegen(true);
+            updateUI();
+
             selectedOpt = null;
+            builtTokens = [];
             isChecked = false;
 
             const totalMain = activeLesson.mainWords.length;
@@ -1616,16 +1840,43 @@
             }
 
             activeLesson.currentItem = q;
-            document.getElementById('question-title').innerText = `"${q.w}" sözünün tərcüməsi nədir?`;
-            document.getElementById('question-word').innerText = q.w;
-            document.getElementById('audio-box').classList.remove('hidden');
-
             const optsContainer = document.getElementById('options-container');
-            optsContainer.innerHTML = q.opts.map(opt => `
-                <button type="button" onclick="selectOption(this, '${opt.replace(/'/g, "\\'")}')" class="opt-btn p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition cursor-pointer">
-                    ${opt}
-                </button>
-            `).join('');
+            const builderBox = document.getElementById('sentence-builder-box');
+            const audioBox = document.getElementById('audio-box');
+            const speakWordText = q.speakText || q.w;
+
+            if (q.mode === 'bird_az') {
+                document.getElementById('question-title').innerText = 'Soldakı quşun dediyi ifadənin Azərbaycan tərcüməsini tap:';
+                document.getElementById('question-word').innerText = speakWordText;
+                audioBox.classList.remove('hidden');
+                builderBox.classList.add('hidden');
+                optsContainer.innerHTML = q.opts.map(opt => `
+                    <button type="button" onclick="selectOption(this, '${opt.replace(/'/g, "\\'")}')" class="opt-btn p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition cursor-pointer">
+                        ${opt}
+                    </button>
+                `).join('');
+            } else if (q.mode === 'build_az_to_target') {
+                document.getElementById('question-title').innerText = `Bu ifadəni ${LANGUAGES[state.lang].name} sözləri ilə qur: "${q.promptAz}"`;
+                audioBox.classList.add('hidden');
+                optsContainer.innerHTML = '';
+                renderSentenceBuilder(q);
+            } else if (q.mode === 'build_target_to_az') {
+                document.getElementById('question-title').innerText = `Bu ifadəni Azərbaycan sözləri ilə qur: "${speakWordText}"`;
+                document.getElementById('question-word').innerText = speakWordText;
+                audioBox.classList.remove('hidden');
+                optsContainer.innerHTML = '';
+                renderSentenceBuilder(q);
+            } else {
+                document.getElementById('question-title').innerText = `"${speakWordText}" sözünün tərcüməsi nədir?`;
+                document.getElementById('question-word').innerText = speakWordText;
+                audioBox.classList.remove('hidden');
+                builderBox.classList.add('hidden');
+                optsContainer.innerHTML = q.opts.map(opt => `
+                    <button type="button" onclick="selectOption(this, '${opt.replace(/'/g, "\\'")}')" class="opt-btn p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition cursor-pointer">
+                        ${opt}
+                    </button>
+                `).join('');
+            }
 
             const footer = document.getElementById('lesson-footer');
             footer.className = 'border-t-2 border-slate-200 p-4 sm:p-6 bg-white';
@@ -1641,14 +1892,18 @@
                 showBirdMilestone(qIndex);
             }
 
-            speakCurrentWord();
+            if (speakWordText) {
+                speakCurrentWord();
+            }
         }
 
         function speakCurrentWord() {
             if (!('speechSynthesis' in window) || !activeLesson || !activeLesson.currentItem) return;
             try {
                 const q = activeLesson.currentItem;
-                const utter = new SpeechSynthesisUtterance(q.w);
+                const textToSpeak = q.speakText || q.w;
+                if (!textToSpeak) return;
+                const utter = new SpeechSynthesisUtterance(textToSpeak);
                 utter.lang = LANGUAGES[state.lang].code;
                 window.speechSynthesis.cancel();
                 window.speechSynthesis.speak(utter);
@@ -1669,8 +1924,13 @@
         }
 
         function checkAnswer() {
-            if (!selectedOpt || !activeLesson || !activeLesson.currentItem) return;
+            if (!activeLesson || !activeLesson.currentItem) return;
             const q = activeLesson.currentItem;
+            const isBuilder = q.mode === 'build_az_to_target' || q.mode === 'build_target_to_az';
+
+            if (!isBuilder && !selectedOpt) return;
+            if (isBuilder && builtTokens.length === 0) return;
+
             const footer = document.getElementById('lesson-footer');
             const msg = document.getElementById('feedback-msg');
             const checkBtn = document.getElementById('check-btn');
@@ -1679,7 +1939,18 @@
                 isChecked = true;
                 msg.classList.remove('hidden');
 
-                if (selectedOpt === q.t) {
+                let isRight = false;
+                if (isBuilder) {
+                    const userSentence = builtTokens.map(t => t.text.trim().toLowerCase()).join(' ');
+                    const expectedSentence = (q.answerTokens || []).map(t => t.trim().toLowerCase()).join(' ');
+                    isRight = userSentence === expectedSentence;
+                } else {
+                    isRight = selectedOpt === q.t;
+                }
+
+                triggerAnswerAnimation(isRight);
+
+                if (isRight) {
                     if (activeLesson.isRetryPhase) {
                         activeLesson.retryQueue.shift();
                     }
@@ -1688,7 +1959,11 @@
                     msg.innerHTML = '<i class="fa-solid fa-circle-check mr-2"></i> Əla! Doğru cavabdır.';
                     checkBtn.className = 'ml-auto btn-3d bg-emerald-500 hover:bg-emerald-400 text-white border-emerald-700 font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-pointer transition';
                 } else {
+                    const wasFull = state.hearts >= HEART_MAX;
                     state.hearts = Math.max(0, state.hearts - 1);
+                    if (wasFull && state.hearts < HEART_MAX) {
+                        state.lastHeartLostAt = Date.now();
+                    }
                     saveState();
 
                     if (activeLesson.isRetryPhase) {
@@ -1703,7 +1978,7 @@
 
                     footer.className = 'border-t-2 border-rose-200 p-4 sm:p-6 bg-rose-100';
                     msg.className = 'font-black text-lg text-rose-700';
-                    msg.innerHTML = `<i class="fa-solid fa-circle-xmark mr-2"></i> Səhv cavabdır. Sonda yenidən sınanacaq!`;
+                    msg.innerHTML = '<i class="fa-solid fa-circle-xmark mr-2"></i> Səhv cavabdır. Sonda yenidən sınanacaq!';
                     checkBtn.className = 'ml-auto btn-3d bg-rose-500 hover:bg-rose-400 text-white border-rose-700 font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-pointer transition';
                 }
                 checkBtn.innerText = 'Davam et';
@@ -1721,7 +1996,7 @@
                     state.completedLessons[`${state.lang}_${activeLesson.idx}`] = true;
                     saveState();
                     closeLesson();
-                    alert('Təbriklər! Bölməni və səhv sualların təkrarını tamamladın, +15 XP qazandın!');
+                    alert('Təbriklər! 15 suallıq bölməni və səhv sualların təkrarını tamamladın, +15 XP qazandın!');
                 }
             }
         }
