@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LİNGO - İnteraktiv Dil Öyrənmə Tətbiqi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f4f8;
+            user-select: none;
+        }
+        .btn-3d {
+            transition: all 0.1s ease;
+            border-bottom-width: 4px;
+        }
+        .btn-3d:active {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+        .node-shadow {
+            box-shadow: 0 6px 0 rgba(0,0,0,0.15);
+        }
+        .node-shadow:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+        }
+        .slide-up {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- QEYDİYYAT / GİRİŞ EKRANI (İlk Girişdə Açılır) -->
+    <div id="auth-screen" class="fixed inset-0 bg-gradient-to-br from-emerald-500 to-sky-600 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-6">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-emerald-500 rounded-2xl flex items-center justify-center text-white font-black text-3xl shadow-md mx-auto mb-3">
+                    L
+                </div>
+                <h1 class="text-3xl font-black text-slate-800">LİNGO-ya Xoş Gəldin!</h1>
+                <p class="text-slate-500 font-bold text-sm mt-1">İstifadəçi adını yaz və Google hesabını seçərək başla</p>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-black uppercase text-slate-500 mb-1.5">İstifadəçi Adı</label>
+                    <input id="auth-username" type="text" placeholder="Məsələn: Əli" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-slate-700">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-black uppercase text-slate-500 mb-1.5">Google Hesabı (E-poçt)</label>
+                    <input id="auth-email" type="email" placeholder="meselen@gmail.com" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-slate-700">
+                </div>
+
+                <!-- Əvvəl istifadə edilmiş hesablar (Sürətli seçim) -->
+                <div id="saved-accounts-box" class="hidden">
+                    <p class="text-xs font-black uppercase text-slate-400 mb-2">Yaddaşdakı Google Hesabların (Geri qayıt):</p>
+                    <div id="saved-accounts-list" class="space-y-2 max-h-32 overflow-y-auto"></div>
+                </div>
+
+                <button onclick="loginWithGoogle()" class="w-full btn-3d bg-white hover:bg-slate-50 border-2 border-slate-300 border-b-4 text-slate-700 font-black py-3.5 px-4 rounded-2xl flex items-center justify-center gap-3 transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    </svg>
+                    Google hesabı ilə daxil ol
+                </button>
+                <p id="auth-error" class="text-rose-500 text-xs font-extrabold text-center hidden"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Yuxarı Panel (Header) -->
+    <header class="bg-white border-b-2 border-slate-200 sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('learn')">
+                <div class="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center text-white font-black text-xl shadow-md">
+                    L
+                </div>
+                <span class="text-2xl font-black tracking-tight text-emerald-600">LİNGO</span>
+            </div>
+
+            <div class="flex items-center gap-3 md:gap-6">
+                <!-- Dil Seçimi -->
+                <button onclick="openLangModal()" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl font-bold text-sm transition">
+                    <span id="header-flag" class="text-xl">🇬🇧</span>
+                    <span id="header-lang" class="hidden sm:inline">İngilis dili</span>
+                    <i class="fa-solid fa-chevron-down text-xs text-slate-500"></i>
+                </button>
+
+                <!-- Günlük Seriya (Streak) -->
+                <div class="flex items-center gap-1.5 font-extrabold text-orange-500" title="Günlük Seriya">
+                    <i class="fa-solid fa-fire text-lg"></i>
+                    <span id="stat-streak">1</span>
+                </div>
+
+                <!-- XP (Təcrübə Xalı) -->
+                <div class="flex items-center gap-1.5 font-extrabold text-amber-500" title="Ümumi XP">
+                    <i class="fa-solid fa-bolt text-lg"></i>
+                    <span id="stat-xp">0</span>
+                </div>
+
+                <!-- Ürəklər (Canlar) -->
+                <div class="flex items-center gap-1.5 font-extrabold text-rose-500" title="Qalan Canlar">
+                    <i class="fa-solid fa-heart text-lg"></i>
+                    <span id="stat-hearts">5</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Əsas Kontent -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-12 gap-6">
+        
+        <!-- Sol Menyu (Desktop) -->
+        <aside class="hidden md:flex md:col-span-3 flex-col gap-2">
+            <button onclick="switchTab('learn')" id="nav-learn" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-sky-600 bg-sky-50 border-2 border-sky-200 transition">
+                <i class="fa-solid fa-map text-xl w-6"></i> Öyrən
+            </button>
+            <button onclick="switchTab('quests')" id="nav-quests" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-slate-500 hover:bg-slate-100 border-2 border-transparent transition">
+                <i class="fa-solid fa-bullseye text-xl w-6"></i> Günlük Görəvlər
+            </button>
+            <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-slate-500 hover:bg-slate-100 border-2 border-transparent transition">
+                <i class="fa-solid fa-user text-xl w-6"></i> Profil
+            </button>
+        </aside>
+
+        <!-- Mərkəzi Sahə -->
+        <section class="md:col-span-6 pb-24 md:pb-6">
+            
+            <!-- ÖYRƏN (Dərs Xəritəsi) -->
+            <div id="tab-learn" class="space-y-6">
+                <div class="bg-emerald-500 text-white p-5 rounded-3xl shadow-md flex items-center justify-between">
+                    <div>
+                        <p class="text-emerald-100 font-bold text-sm uppercase tracking-wider">Bölmə 1</p>
+                        <h2 id="unit-title" class="text-2xl font-black">Salamlaşma və Əsaslar</h2>
+                    </div>
+                    <button onclick="openLangModal()" class="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-xl font-bold text-sm transition">
+                        Dili Dəyiş
+                    </button>
+                </div>
+
+                <!-- Səviyyə Düymələri -->
+                <div id="lesson-path" class="flex flex-col items-center gap-6 py-4">
+                    <!-- JS ilə doldurulacaq -->
+                </div>
+            </div>
+
+            <!-- GÜNLÜK GÖREVLƏR -->
+            <div id="tab-quests" class="hidden space-y-4">
+                <h2 class="text-2xl font-black text-slate-800 mb-4">Günlük Görəvlər</h2>
+                <div id="quests-list" class="space-y-4">
+                    <!-- JS ilə doldurulacaq -->
+                </div>
+            </div>
+
+            <!-- PROFİL -->
+            <div id="tab-profile" class="hidden space-y-6">
+                <div class="bg-white p-6 rounded-3xl border-2 border-slate-200 flex items-center gap-5 relative">
+                    <!-- Sağ Üst 3 Xətt (Hamburger Menyu) -->
+                    <div class="absolute top-4 right-4">
+                        <button onclick="toggleProfileMenu(event)" class="w-10 h-10 rounded-xl hover:bg-slate-100 flex flex-col items-center justify-center gap-1.5 transition" title="Profil Seçimləri">
+                            <span class="w-5 h-0.5 bg-slate-600 rounded-full"></span>
+                            <span class="w-5 h-0.5 bg-slate-600 rounded-full"></span>
+                            <span class="w-5 h-0.5 bg-slate-600 rounded-full"></span>
+                        </button>
+
+                        <!-- Açılan Balaca Panel -->
+                        <div id="profile-menu" class="hidden absolute right-0 mt-2 w-52 bg-white rounded-2xl border-2 border-slate-200 shadow-xl py-2 z-40">
+                            <button onclick="openEditNameModal()" class="w-full text-left px-4 py-2.5 text-sm font-extrabold text-slate-700 hover:bg-slate-50 flex items-center gap-3">
+                                <i class="fa-solid fa-pen text-sky-500 w-4"></i> Adı Redaktə Et
+                            </button>
+                            <button onclick="openShareSheet()" class="w-full text-left px-4 py-2.5 text-sm font-extrabold text-slate-700 hover:bg-slate-50 flex items-center gap-3">
+                                <i class="fa-solid fa-share-nodes text-emerald-500 w-4"></i> Profili Paylaş
+                            </button>
+                            <div class="my-1 border-t border-slate-100"></div>
+                            <button onclick="logoutAccount()" class="w-full text-left px-4 py-2.5 text-sm font-extrabold text-amber-600 hover:bg-amber-50 flex items-center gap-3">
+                                <i class="fa-solid fa-right-from-bracket w-4"></i> Hesabdan Çıx
+                            </button>
+                            <button onclick="deleteAccount()" class="w-full text-left px-4 py-2.5 text-sm font-extrabold text-rose-600 hover:bg-rose-50 flex items-center gap-3">
+                                <i class="fa-solid fa-trash w-4"></i> Hesabı Sil
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="w-20 h-20 bg-sky-100 text-sky-600 rounded-full flex items-center justify-center text-3xl font-black border-4 border-sky-200 shrink-0">
+                        <i class="fa-solid fa-user-graduate"></i>
+                    </div>
+                    <div class="pr-8">
+                        <h2 id="profile-username" class="text-2xl font-black text-slate-800">LİNGO Tələbəsi</h2>
+                        <p id="profile-email" class="text-xs font-bold text-slate-400 break-all"></p>
+                        <p class="text-slate-500 font-bold text-sm mt-1">Öyrənilən dil: <span id="profile-lang" class="text-emerald-600">İngilis dili</span></p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-2xl border-2 border-slate-200">
+                        <div class="text-orange-500 text-2xl font-black flex items-center gap-2">
+                            <i class="fa-solid fa-fire"></i> <span id="prof-streak">1</span>
+                        </div>
+                        <p class="text-slate-500 font-bold text-sm mt-1">Günlük seriya</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border-2 border-slate-200">
+                        <div class="text-amber-500 text-2xl font-black flex items-center gap-2">
+                            <i class="fa-solid fa-bolt"></i> <span id="prof-xp">0</span>
+                        </div>
+                        <p class="text-slate-500 font-bold text-sm mt-1">Ümumi XP</p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Sağ Panel (Günlük Hədəf Qısa Məlumat) -->
+        <aside class="hidden md:block md:col-span-3 space-y-4">
+            <div class="bg-white p-5 rounded-3xl border-2 border-slate-200">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-black text-slate-800">Günlük Görəvlər</h3>
+                    <button onclick="switchTab('quests')" class="text-sky-500 font-extrabold text-xs uppercase hover:underline">Hamısı</button>
+                </div>
+                <div id="mini-quests" class="space-y-4">
+                    <!-- JS ilə doldurulacaq -->
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Mobil Alt Menyu -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t-2 border-slate-200 flex justify-around py-2 z-30">
+        <button onclick="switchTab('learn')" class="mob-nav flex flex-col items-center p-2 text-sky-600 font-bold text-xs">
+            <i class="fa-solid fa-map text-xl mb-1"></i> Öyrən
+        </button>
+        <button onclick="switchTab('quests')" class="mob-nav flex flex-col items-center p-2 text-slate-400 font-bold text-xs">
+            <i class="fa-solid fa-bullseye text-xl mb-1"></i> Görəvlər
+        </button>
+        <button onclick="switchTab('profile')" class="mob-nav flex flex-col items-center p-2 text-slate-400 font-bold text-xs">
+            <i class="fa-solid fa-user text-xl mb-1"></i> Profil
+        </button>
+    </nav>
+
+    <!-- Dil Seçim Modalı -->
+    <div id="lang-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 max-h-[85vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-2xl font-black text-slate-800">Hansı dili öyrənmək istəyirsən?</h3>
+                <button onclick="closeLangModal()" class="text-slate-400 hover:text-slate-600 text-2xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="lang-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <!-- JS ilə doldurulacaq -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Adı Redaktə Et Modalı -->
+    <div id="edit-name-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-black text-slate-800">Adı Redaktə Et</h3>
+                <button onclick="closeEditNameModal()" class="text-slate-400 hover:text-slate-600 text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <input id="edit-name-input" type="text" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none font-bold text-slate-700" placeholder="Yeni istifadəçi adı">
+            <button onclick="saveEditedName()" class="w-full btn-3d bg-sky-500 hover:bg-sky-400 border-sky-700 text-white font-black py-3 rounded-2xl">
+                Yadda Saxla
+            </button>
+        </div>
+    </div>
+
+    <!-- Altdan Çıxan Paylaşım Paneli (Bottom Sheet) -->
+    <div id="share-sheet" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-end justify-center z-50" onclick="if(event.target === this) closeShareSheet()">
+        <div class="bg-white rounded-t-3xl max-w-lg w-full p-6 shadow-2xl slide-up space-y-5">
+            <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto"></div>
+            <div class="text-center">
+                <h3 class="text-xl font-black text-slate-800">Profilimi Paylaş</h3>
+                <p id="share-preview-text" class="text-sm font-bold text-slate-500 mt-2 bg-slate-100 p-3 rounded-2xl border border-slate-200"></p>
+            </div>
+            <div class="grid grid-cols-4 gap-3 text-center">
+                <button onclick="shareTo('whatsapp')" class="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-slate-50 transition">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <span class="text-xs font-extrabold text-slate-600">WhatsApp</span>
+                </button>
+                <button onclick="shareTo('telegram')" class="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-slate-50 transition">
+                    <div class="w-12 h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-2xl">
+                        <i class="fa-brands fa-telegram"></i>
+                    </div>
+                    <span class="text-xs font-extrabold text-slate-600">Telegram</span>
+                </button>
+                <button onclick="shareTo('twitter')" class="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-slate-50 transition">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-2xl">
+                        <i class="fa-brands fa-x-twitter"></i>
+                    </div>
+                    <span class="text-xs font-extrabold text-slate-600">X</span>
+                </button>
+                <button onclick="copyProfileLink()" class="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-slate-50 transition">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-200 text-slate-700 flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-copy"></i>
+                    </div>
+                    <span class="text-xs font-extrabold text-slate-600">Kopyala</span>
+                </button>
+            </div>
+            <button onclick="closeShareSheet()" class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 font-black text-slate-600 transition">
+                Bağla
+            </button>
+        </div>
+    </div>
+
+    <!-- Dərs Modalı (Tam Ekran) -->
+    <div id="lesson-modal" class="fixed inset-0 bg-white hidden flex-col z-50">
+        <!-- Dərs Yuxarı Panel -->
+        <div class="max-w-3xl w-full mx-auto px-4 py-6 flex items-center gap-4">
+            <button onclick="closeLesson()" class="text-slate-400 hover:text-slate-600 text-2xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="flex-1 bg-slate-200 h-4 rounded-full overflow-hidden">
+                <div id="lesson-progress" class="bg-emerald-500 h-full w-0 transition-all duration-300 rounded-full"></div>
+            </div>
+            <div class="flex items-center gap-1.5 font-extrabold text-rose-500">
+                <i class="fa-solid fa-heart text-lg"></i>
+                <span id="lesson-hearts">5</span>
+            </div>
+        </div>
+
+        <!-- Sual Sahəsi -->
+        <div class="flex-1 max-w-2xl w-full mx-auto px-4 flex flex-col justify-center pb-10">
+            <h2 id="question-title" class="text-2xl sm:text-3xl font-black text-slate-800 mb-6"></h2>
+            
+            <div id="audio-box" class="flex items-center gap-4 mb-8 hidden">
+                <button onclick="speakCurrentWord()" class="btn-3d bg-sky-500 hover:bg-sky-400 border-sky-700 text-white w-14 h-14 rounded-2xl flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-volume-high"></i>
+                </button>
+                <div class="bg-white border-2 border-slate-200 px-5 py-3 rounded-2xl text-xl font-black text-slate-700" id="question-word"></div>
+            </div>
+
+            <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Variantlar -->
+            </div>
+        </div>
+
+        <!-- Alt Yoxlama Paneli -->
+        <div id="lesson-footer" class="border-t-2 border-slate-200 p-4 sm:p-6 bg-white">
+            <div class="max-w-3xl mx-auto flex items-center justify-between gap-4">
+                <div id="feedback-msg" class="font-black text-lg hidden"></div>
+                <button id="check-btn" onclick="checkAnswer()" disabled class="ml-auto btn-3d bg-slate-200 text-slate-400 border-slate-300 font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-not-allowed transition">
+                    Yoxla
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DİL BAZASI ---
+        const LANGUAGES = {
+            en: {
+                name: 'İngilis dili', flag: '🇬🇧', code: 'en-US',
+                lessons: [
+                    {
+                        title: 'Salamlaşma',
+                        words: [
+                            { w: 'Hello', t: 'Salam', opts: ['Salam', 'Sağ ol', 'Bəli', 'Su'] },
+                            { w: 'Thank you', t: 'Təşəkkür edirəm', opts: ['Bağışla', 'Təşəkkür edirəm', 'Gecən xeyrə', 'Çörək'] },
+                            { w: 'Good morning', t: 'Sabahınız xeyir', opts: ['Axşamınız xeyir', 'Sabahınız xeyir', 'Xeyr', 'Dost'] }
+                        ]
+                    },
+                    {
+                        title: 'Əsas Sözlər',
+                        words: [
+                            { w: 'Water', t: 'Su', opts: ['Çay', 'Süd', 'Su', 'Alma'] },
+                            { w: 'Friend', t: 'Dost', opts: ['Ailə', 'Dost', 'Ev', 'Məktəb'] },
+                            { w: 'Yes', t: 'Bəli', opts: ['Xeyr', 'Bəlkə', 'Bəli', 'İndi'] }
+                        ]
+                    },
+                    {
+                        title: 'Rəqəmlər',
+                        words: [
+                            { w: 'One', t: 'Bir', opts: ['Bir', 'İki', 'Üç', 'Beş'] },
+                            { w: 'Two', t: 'İki', opts: ['Dörd', 'İki', 'Altı', 'Bir'] },
+                            { w: 'Three', t: 'Üç', opts: ['On', 'Səkkiz', 'Üç', 'Yeddi'] }
+                        ]
+                    }
+                ]
+            },
+            de: {
+                name: 'Alman dili', flag: '🇩🇪', code: 'de-DE',
+                lessons: [
+                    {
+                        title: 'Salamlaşma',
+                        words: [
+                            { w: 'Hallo', t: 'Salam', opts: ['Salam', 'Sağ ol', 'Bəli', 'Kitab'] },
+                            { w: 'Danke', t: 'Təşəkkür edirəm', opts: ['Xahiş edirəm', 'Təşəkkür edirəm', 'Su', 'Bəli'] },
+                            { w: 'Guten Morgen', t: 'Sabahınız xeyir', opts: ['Sabahınız xeyir', 'Gecən xeyrə', 'Ev', 'Dost'] }
+                        ]
+                    },
+                    {
+                        title: 'Əsas Sözlər',
+                        words: [
+                            { w: 'Wasser', t: 'Su', opts: ['Süd', 'Su', 'Çörək', 'Qəhvə'] },
+                            { w: 'Freund', t: 'Dost', opts: ['Dost', 'Məktəb', 'Kitab', 'Yol'] },
+                            { w: 'Ja', t: 'Bəli', opts: ['Xeyr', 'Bəli', 'Sonra', 'İndi'] }
+                        ]
+                    }
+                ]
+            },
+            fr: {
+                name: 'Fransız dili', flag: '🇫🇷', code: 'fr-FR',
+                lessons: [
+                    {
+                        title: 'Salamlaşma',
+                        words: [
+                            { w: 'Bonjour', t: 'Salam', opts: ['Salam', 'Sağ ol', 'Bəli', 'Su'] },
+                            { w: 'Merci', t: 'Təşəkkür edirəm', opts: ['Bağışla', 'Təşəkkür edirəm', 'Xeyr', 'Çörək'] },
+                            { w: 'Au revoir', t: 'Sağ ol', opts: ['Sabahınız xeyir', 'Sağ ol', 'Bəli', 'Dost'] }
+                        ]
+                    }
+                ]
+            },
+            es: {
+                name: 'İspan dili', flag: '🇪🇸', code: 'es-ES',
+                lessons: [
+                    {
+                        title: 'Salamlaşma',
+                        words: [
+                            { w: 'Hola', t: 'Salam', opts: ['Salam', 'Su', 'Bəli', 'Dost'] },
+                            { w: 'Gracias', t: 'Təşəkkür edirəm', opts: ['Təşəkkür edirəm', 'Xeyr', 'Ev', 'Kitab'] },
+                            { w: 'Buenos días', t: 'Sabahınız xeyir', opts: ['Gecən xeyrə', 'Sabahınız xeyir', 'Bəli', 'Çörək'] }
+                        ]
+                    }
+                ]
+            },
+            tr: {
+                name: 'Türk dili', flag: '🇹🇷', code: 'tr-TR',
+                lessons: [
+                    {
+                        title: 'Salamlaşma',
+                        words: [
+                            { w: 'Merhaba', t: 'Salam', opts: ['Salam', 'Sağ ol', 'Su', 'Kitab'] },
+                            { w: 'Teşekkür ederim', t: 'Təşəkkür edirəm', opts: ['Xahiş edirəm', 'Təşəkkür edirəm', 'Bəli', 'Dost'] },
+                            { w: 'Günaydın', t: 'Sabahınız xeyir', opts: ['Sabahınız xeyir', 'Gecən xeyrə', 'Xeyr', 'Ev'] }
+                        ]
+                    }
+                ]
+            },
+            ru: {
+                name: 'Rus dili', flag: '🇷🇺', code: 'ru-RU',
+                lessons: [
+                    {
+                        title: 'Salamlaşma',
+                        words: [
+                            { w: 'Привет', t: 'Salam', opts: ['Salam', 'Sağ ol', 'Su', 'Bəli'] },
+                            { w: 'Спасибо', t: 'Təşəkkür edirəm', opts: ['Bağışla', 'Təşəkkür edirəm', 'Xeyr', 'Dost'] },
+                            { w: 'Доброе утро', t: 'Sabahınız xeyir', opts: ['Axşamınız xeyir', 'Sabahınız xeyir', 'Ev', 'Kitab'] }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // --- HESAB VƏ VƏZİYYƏT İDARƏETMƏSİ ---
+        let accounts = JSON.parse(localStorage.getItem('lingo_accounts')) || {};
+        let currentEmail = localStorage.getItem('lingo_active_email') || null;
+        let state = null;
+
+        let activeLesson = null;
+        let qIndex = 0;
+        let selectedOpt = null;
+        let isChecked = false;
+
+        function createDefaultState(username, email) {
+            return {
+                username: username || 'LİNGO Tələbəsi',
+                email: email,
+                lang: 'en',
+                xp: 0,
+                streak: 1,
+                hearts: 5,
+                completedLessons: {},
+                dailyXp: 0,
+                dailyLessons: 0
+            };
+        }
+
+        function saveState() {
+            if (!currentEmail || !state) return;
+            accounts[currentEmail] = state;
+            localStorage.setItem('lingo_accounts', JSON.stringify(accounts));
+            localStorage.setItem('lingo_active_email', currentEmail);
+            updateUI();
+        }
+
+        function renderSavedAccounts() {
+            const box = document.getElementById('saved-accounts-box');
+            const list = document.getElementById('saved-accounts-list');
+            const keys = Object.keys(accounts);
+            if (keys.length === 0) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            list.innerHTML = keys.map(email => {
+                const acc = accounts[email];
+                return `
+                    <button onclick="quickSelectAccount('${email}')" class="w-full flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 transition text-left">
+                        <div>
+                            <p class="text-sm font-extrabold text-slate-700">${acc.username}</p>
+                            <p class="text-xs font-bold text-slate-400">${email}</p>
+                        </div>
+                        <span class="text-xs font-black text-amber-500 bg-amber-50 px-2 py-1 rounded-lg">${acc.xp} XP</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function quickSelectAccount(email) {
+            currentEmail = email;
+            state = accounts[email];
+            localStorage.setItem('lingo_active_email', currentEmail);
+            document.getElementById('auth-screen').classList.add('hidden');
+            updateUI();
+        }
+
+        function loginWithGoogle() {
+            const nameInput = document.getElementById('auth-username').value.trim();
+            const emailInput = document.getElementById('auth-email').value.trim().toLowerCase();
+            const err = document.getElementById('auth-error');
+
+            if (!emailInput || !emailInput.includes('@')) {
+                err.innerText = 'Zəhmət olmasa düzgün bir Google hesabı (e-poçt) daxil edin.';
+                err.classList.remove('hidden');
+                return;
+            }
+            err.classList.add('hidden');
+
+            // Əgər bu Google hesabı əvvəldən varsa, qaldığı səviyyə avtomatik geri qayıdır
+            if (accounts[emailInput]) {
+                state = accounts[emailInput];
+                if (nameInput) state.username = nameInput;
+            } else {
+                state = createDefaultState(nameInput || 'LİNGO Tələbəsi', emailInput);
+            }
+
+            currentEmail = emailInput;
+            saveState();
+            document.getElementById('auth-screen').classList.add('hidden');
+        }
+
+        function initAuth() {
+            renderSavedAccounts();
+            if (currentEmail && accounts[currentEmail]) {
+                state = accounts[currentEmail];
+                document.getElementById('auth-screen').classList.add('hidden');
+                updateUI();
+            } else {
+                document.getElementById('auth-screen').classList.remove('hidden');
+            }
+        }
+
+        function updateUI() {
+            if (!state) return;
+            const langObj = LANGUAGES[state.lang];
+            document.getElementById('header-flag').innerText = langObj.flag;
+            document.getElementById('header-lang').innerText = langObj.name;
+            document.getElementById('profile-lang').innerText = langObj.name;
+            document.getElementById('profile-username').innerText = state.username;
+            document.getElementById('profile-email').innerText = state.email;
+            document.getElementById('stat-streak').innerText = state.streak;
+            document.getElementById('prof-streak').innerText = state.streak;
+            document.getElementById('stat-xp').innerText = state.xp;
+            document.getElementById('prof-xp').innerText = state.xp;
+            document.getElementById('stat-hearts').innerText = state.hearts;
+            document.getElementById('lesson-hearts').innerText = state.hearts;
+
+            renderLessonPath();
+            renderQuests();
+        }
+
+        // --- PROFİL 3 XƏTT MENYUSU ---
+        function toggleProfileMenu(e) {
+            e.stopPropagation();
+            document.getElementById('profile-menu').classList.toggle('hidden');
+        }
+
+        document.addEventListener('click', () => {
+            const menu = document.getElementById('profile-menu');
+            if (menu && !menu.classList.contains('hidden')) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        function openEditNameModal() {
+            document.getElementById('profile-menu').classList.add('hidden');
+            document.getElementById('edit-name-input').value = state.username;
+            document.getElementById('edit-name-modal').classList.remove('hidden');
+            document.getElementById('edit-name-modal').classList.add('flex');
+        }
+
+        function closeEditNameModal() {
+            document.getElementById('edit-name-modal').classList.add('hidden');
+            document.getElementById('edit-name-modal').classList.remove('flex');
+        }
+
+        function saveEditedName() {
+            const newName = document.getElementById('edit-name-input').value.trim();
+            if (newName) {
+                state.username = newName;
+                saveState();
+            }
+            closeEditNameModal();
+        }
+
+        function getShareText() {
+            const langName = LANGUAGES[state.lang].name;
+            return `Mən LİNGO-da ${langName} öyrənirəm! İstifadəçi: ${state.username} | ${state.xp} XP | ${state.streak} gün seriya 🚀`;
+        }
+
+        function openShareSheet() {
+            document.getElementById('profile-menu').classList.add('hidden');
+            document.getElementById('share-preview-text').innerText = getShareText();
+            document.getElementById('share-sheet').classList.remove('hidden');
+            document.getElementById('share-sheet').classList.add('flex');
+        }
+
+        function closeShareSheet() {
+            document.getElementById('share-sheet').classList.add('hidden');
+            document.getElementById('share-sheet').classList.remove('flex');
+        }
+
+        function shareTo(platform) {
+            const text = encodeURIComponent(getShareText());
+            let url = '';
+            if (platform === 'whatsapp') url = `https://wa.me/?text=${text}`;
+            if (platform === 'telegram') url = `https://t.me/share/url?text=${text}`;
+            if (platform === 'twitter') url = `https://twitter.com/intent/tweet?text=${text}`;
+            if (url) window.open(url, '_blank');
+        }
+
+        function copyProfileLink() {
+            const text = getShareText();
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Profil məlumatın kopyalandı!');
+            }).catch(() => {
+                alert(text);
+            });
+        }
+
+        function logoutAccount() {
+            document.getElementById('profile-menu').classList.add('hidden');
+            localStorage.removeItem('lingo_active_email');
+            currentEmail = null;
+            state = null;
+            document.getElementById('auth-username').value = '';
+            document.getElementById('auth-email').value = '';
+            renderSavedAccounts();
+            document.getElementById('auth-screen').classList.remove('hidden');
+        }
+
+        function deleteAccount() {
+            document.getElementById('profile-menu').classList.add('hidden');
+            if (!confirm('Bu hesabı və bütün irəliləyişini silmək istədiyinə əminsən?')) return;
+            delete accounts[currentEmail];
+            localStorage.setItem('lingo_accounts', JSON.stringify(accounts));
+            logoutAccount();
+        }
+
+        // --- DƏRS XƏRİTƏSİ VƏ GÖREVLƏR ---
+        function renderLessonPath() {
+            const container = document.getElementById('lesson-path');
+            const lessons = LANGUAGES[state.lang].lessons;
+            container.innerHTML = '';
+
+            lessons.forEach((lesson, idx) => {
+                const key = `${state.lang}_${idx}`;
+                const done = state.completedLessons[key];
+                const offset = idx % 2 === 0 ? '' : 'translate-x-10';
+
+                const div = document.createElement('div');
+                div.className = `flex flex-col items-center ${offset}`;
+                div.innerHTML = `
+                    <button onclick="startLesson(${idx})" class="w-20 h-20 rounded-full flex items-center justify-center text-3xl text-white node-shadow transition ${done ? 'bg-amber-400 hover:bg-amber-300' : 'bg-emerald-500 hover:bg-emerald-400'}">
+                        <i class="fa-solid ${done ? 'fa-check' : 'fa-star'}"></i>
+                    </button>
+                    <span class="mt-2 font-extrabold text-sm text-slate-700 bg-white px-3 py-1 rounded-xl border border-slate-200">${lesson.title}</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderQuests() {
+            const quests = [
+                { title: 'Bu gün 30 XP qazan', current: Math.min(state.dailyXp, 30), target: 30, icon: 'fa-bolt text-amber-500' },
+                { title: 'Bu gün 1 dərs tamamla', current: Math.min(state.dailyLessons, 1), target: 1, icon: 'fa-book-open text-emerald-500' }
+            ];
+
+            const html = quests.map(q => {
+                const pct = Math.round((q.current / q.target) * 100);
+                return `
+                    <div class="bg-white p-4 rounded-2xl border-2 border-slate-200">
+                        <div class="flex items-center gap-3 mb-2">
+                            <i class="fa-solid ${q.icon} text-xl"></i>
+                            <div class="flex-1">
+                                <p class="font-extrabold text-slate-800 text-sm">${q.title}</p>
+                                <p class="text-xs font-bold text-slate-500">${q.current} / ${q.target}</p>
+                            </div>
+                        </div>
+                        <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+                            <div class="bg-amber-400 h-full transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('quests-list').innerHTML = html;
+            document.getElementById('mini-quests').innerHTML = html;
+        }
+
+        // --- TAB VƏ MODAL İDARƏETMƏSİ ---
+        function switchTab(tab) {
+            ['learn', 'quests', 'profile'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`nav-${t}`);
+                if (btn) {
+                    if (t === tab) {
+                        btn.className = 'nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-sky-600 bg-sky-50 border-2 border-sky-200 transition';
+                    } else {
+                        btn.className = 'nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-slate-500 hover:bg-slate-100 border-2 border-transparent transition';
+                    }
+                }
+            });
+        }
+
+        function openLangModal() {
+            const grid = document.getElementById('lang-grid');
+            grid.innerHTML = Object.keys(LANGUAGES).map(key => {
+                const l = LANGUAGES[key];
+                const active = state.lang === key ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 hover:bg-slate-50';
+                return `
+                    <button onclick="selectLang('${key}')" class="p-4 rounded-2xl border-2 ${active} flex flex-col items-center gap-2 transition">
+                        <span class="text-4xl">${l.flag}</span>
+                        <span class="font-extrabold text-sm text-slate-700">${l.name}</span>
+                    </button>
+                `;
+            }).join('');
+            document.getElementById('lang-modal').classList.remove('hidden');
+            document.getElementById('lang-modal').classList.add('flex');
+        }
+
+        function closeLangModal() {
+            document.getElementById('lang-modal').classList.add('hidden');
+            document.getElementById('lang-modal').classList.remove('flex');
+        }
+
+        function selectLang(key) {
+            state.lang = key;
+            saveState();
+            closeLangModal();
+        }
+
+        // --- DƏRS MƏNTİQİ ---
+        function startLesson(idx) {
+            if (state.hearts <= 0) {
+                state.hearts = 5;
+            }
+            activeLesson = { idx, words: LANGUAGES[state.lang].lessons[idx].words };
+            qIndex = 0;
+            document.getElementById('lesson-modal').classList.remove('hidden');
+            document.getElementById('lesson-modal').classList.add('flex');
+            showQuestion();
+        }
+
+        function closeLesson() {
+            document.getElementById('lesson-modal').classList.add('hidden');
+            document.getElementById('lesson-modal').classList.remove('flex');
+            activeLesson = null;
+        }
+
+        function showQuestion() {
+            const q = activeLesson.words[qIndex];
+            selectedOpt = null;
+            isChecked = false;
+
+            const pct = (qIndex / activeLesson.words.length) * 100;
+            document.getElementById('lesson-progress').style.width = `${pct}%`;
+            document.getElementById('question-title').innerText = `"${q.w}" sözünün tərcüməsi nədir?`;
+            document.getElementById('question-word').innerText = q.w;
+            document.getElementById('audio-box').classList.remove('hidden');
+
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = q.opts.map(opt => `
+                <button onclick="selectOption(this, '${opt}')" class="opt-btn p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition">
+                    ${opt}
+                </button>
+            `).join('');
+
+            const footer = document.getElementById('lesson-footer');
+            footer.className = 'border-t-2 border-slate-200 p-4 sm:p-6 bg-white';
+            document.getElementById('feedback-msg').classList.add('hidden');
+
+            const checkBtn = document.getElementById('check-btn');
+            checkBtn.innerText = 'Yoxla';
+            checkBtn.disabled = true;
+            checkBtn.className = 'ml-auto btn-3d bg-slate-200 text-slate-400 border-slate-300 font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-not-allowed transition';
+
+            speakCurrentWord();
+        }
+
+        function speakCurrentWord() {
+            if (!('speechSynthesis' in window) || !activeLesson) return;
+            const q = activeLesson.words[qIndex];
+            const utter = new SpeechSynthesisUtterance(q.w);
+            utter.lang = LANGUAGES[state.lang].code;
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utter);
+        }
+
+        function selectOption(btn, val) {
+            if (isChecked) return;
+            selectedOpt = val;
+            document.querySelectorAll('.opt-btn').forEach(b => {
+                b.className = 'opt-btn p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition';
+            });
+            btn.className = 'opt-btn p-4 rounded-2xl border-2 border-sky-400 border-b-4 bg-sky-50 text-sky-600 font-extrabold text-lg text-left transition';
+
+            const checkBtn = document.getElementById('check-btn');
+            checkBtn.disabled = false;
+            checkBtn.className = 'ml-auto btn-3d bg-emerald-500 hover:bg-emerald-400 text-white border-emerald-700 font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-pointer transition';
+        }
+
+        function checkAnswer() {
+            if (!selectedOpt) return;
+            const q = activeLesson.words[qIndex];
+            const footer = document.getElementById('lesson-footer');
+            const msg = document.getElementById('feedback-msg');
+            const checkBtn = document.getElementById('check-btn');
+
+            if (!isChecked) {
+                isChecked = true;
+                msg.classList.remove('hidden');
+
+                if (selectedOpt === q.t) {
+                    footer.className = 'border-t-2 border-emerald-200 p-4 sm:p-6 bg-emerald-100';
+                    msg.className = 'font-black text-lg text-emerald-700';
+                    msg.innerHTML = '<i class="fa-solid fa-circle-check mr-2"></i> Əla! Doğru cavabdır.';
+                    checkBtn.className = 'ml-auto btn-3d bg-emerald-500 hover:bg-emerald-400 text-white border-emerald-700 font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-pointer transition';
+                } else {
+                    state.hearts = Math.max(0, state.hearts - 1);
+                    saveState();
+                    footer.className = 'border-t-2 border-rose-200 p-4 sm:p-6 bg-rose-100';
+                    msg.className = 'font-black text-lg text-rose-700';
+                    msg.innerHTML = `<i class="fa-solid fa-circle-xmark mr-2"></i> Səhvdir. Doğru cavab: ${q.t}`;
+                    checkBtn.className = 'ml-auto btn-3d bg-rose-500 hover:bg-rose-400 text-white border-rose-700 font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-pointer transition';
+                }
+                checkBtn.innerText = 'Davam et';
+            } else {
+                qIndex++;
+                if (qIndex < activeLesson.words.length) {
+                    showQuestion();
+                } else {
+                    state.xp += 15;
+                    state.dailyXp += 15;
+                    state.dailyLessons += 1;
+                    state.completedLessons[`${state.lang}_${activeLesson.idx}`] = true;
+                    saveState();
+                    closeLesson();
+                    alert('Təbriklər! Dərsi tamamladın və +15 XP qazandın!');
+                }
+            }
+        }
+
+        // Başlanğıc
+        initAuth();
+    </script>
+</body>
+</html>
