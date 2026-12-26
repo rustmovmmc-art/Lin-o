@@ -39,45 +39,128 @@
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
 
-    <!-- QEYDİYYAT / GİRİŞ EKRANI (İlk Girişdə Açılır) -->
-    <div id="auth-screen" class="fixed inset-0 bg-gradient-to-br from-emerald-500 to-sky-600 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-6">
-            <div class="text-center">
-                <div class="w-16 h-16 bg-emerald-500 rounded-2xl flex items-center justify-center text-white font-black text-3xl shadow-md mx-auto mb-3">
-                    L
-                </div>
-                <h1 class="text-3xl font-black text-slate-800">LİNGO-ya Xoş Gəldin!</h1>
-                <p class="text-slate-500 font-bold text-sm mt-1">İstifadəçi adını yaz və Google hesabını seçərək başla</p>
-            </div>
+    <!-- QEYDİYYAT AXINI EKRANI (Google girişi aradan qaldırıldı) -->
+    <div id="auth-screen" class="fixed inset-0 bg-gradient-to-br from-emerald-500 to-sky-600 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-6 my-auto">
 
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-xs font-black uppercase text-slate-500 mb-1.5">İstifadəçi Adı</label>
-                    <input id="auth-username" type="text" placeholder="Məsələn: Əli" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-slate-700">
+            <!-- ADDIM 1: AD, CİNS, YAŞ -->
+            <div id="reg-step-1" class="space-y-5">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-emerald-500 rounded-2xl flex items-center justify-center text-white font-black text-3xl shadow-md mx-auto mb-3">
+                        L
+                    </div>
+                    <h1 class="text-3xl font-black text-slate-800">LİNGO Qeydiyyat</h1>
+                    <p class="text-slate-500 font-bold text-sm mt-1">Addım 1/3: Adını, cinsini və yaşını daxil et</p>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-black uppercase text-slate-500 mb-1.5">Google Hesabı (E-poçt)</label>
-                    <input id="auth-email" type="email" placeholder="meselen@gmail.com" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-slate-700">
+                    <label class="block text-xs font-black uppercase text-slate-500 mb-1.5">Adın</label>
+                    <input id="reg-name" type="text" placeholder="Adını yaz..." class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-slate-700">
                 </div>
 
-                <!-- Əvvəl istifadə edilmiş hesablar (Sürətli seçim) -->
-                <div id="saved-accounts-box" class="hidden">
-                    <p class="text-xs font-black uppercase text-slate-400 mb-2">Yaddaşdakı Google Hesabların (Geri qayıt):</p>
-                    <div id="saved-accounts-list" class="space-y-2 max-h-32 overflow-y-auto"></div>
+                <div>
+                    <label class="block text-xs font-black uppercase text-slate-500 mb-1.5">Cinsin</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="selectGender('Kişi', this)" class="gender-btn p-3 rounded-2xl border-2 border-slate-200 font-extrabold text-sm text-slate-700 hover:bg-slate-50 transition cursor-pointer">Kişi</button>
+                        <button type="button" onclick="selectGender('Qadın', this)" class="gender-btn p-3 rounded-2xl border-2 border-slate-200 font-extrabold text-sm text-slate-700 hover:bg-slate-50 transition cursor-pointer">Qadın</button>
+                        <button type="button" onclick="selectGender('Digər', this)" class="gender-btn p-3 rounded-2xl border-2 border-slate-200 font-extrabold text-sm text-slate-700 hover:bg-slate-50 transition cursor-pointer">Digər</button>
+                    </div>
                 </div>
 
-                <button id="google-login-btn" type="button" onclick="loginWithGoogle()" class="w-full btn-3d bg-white hover:bg-slate-50 border-2 border-slate-300 border-b-4 text-slate-700 font-black py-3.5 px-4 rounded-2xl flex items-center justify-center gap-3 transition cursor-pointer">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24">
-                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                    </svg>
-                    Google hesabı ilə daxil ol
+                <div>
+                    <label class="block text-xs font-black uppercase text-slate-500 mb-1.5">Yaşın</label>
+                    <input id="reg-age" type="number" min="4" max="120" placeholder="Məsələn: 16" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-slate-700">
+                </div>
+
+                <p id="reg-err-1" class="text-rose-500 text-xs font-extrabold text-center hidden"></p>
+
+                <button type="button" onclick="goToRegStep2()" class="w-full btn-3d bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white font-black py-3.5 px-4 rounded-2xl transition cursor-pointer">
+                    Davam et
                 </button>
-                <p id="auth-error" class="text-rose-500 text-xs font-extrabold text-center hidden"></p>
             </div>
+
+            <!-- ADDIM 2: DİLLƏR ALT-ALTA -->
+            <div id="reg-step-2" class="hidden space-y-4">
+                <div class="flex items-center justify-between">
+                    <button type="button" onclick="backToRegStep1()" class="text-slate-400 hover:text-slate-600 font-extrabold text-sm flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-arrow-left"></i> Geri
+                    </button>
+                    <span class="text-xs font-black uppercase text-emerald-600">Addım 2/3</span>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-black text-slate-800">Hansı dili öyrənmək istəyirsən?</h2>
+                    <p class="text-xs font-bold text-slate-500 mt-1">Aşağıdakı dillərdən birini seç</p>
+                </div>
+
+                <div id="reg-lang-list" class="flex flex-col gap-2 max-h-72 overflow-y-auto pr-1"></div>
+
+                <p id="reg-err-2" class="text-rose-500 text-xs font-extrabold text-center hidden"></p>
+
+                <button type="button" onclick="goToRegStep3()" class="w-full btn-3d bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white font-black py-3.5 px-4 rounded-2xl transition cursor-pointer">
+                    Davam et
+                </button>
+            </div>
+
+            <!-- ADDIM 3: NİYƏ ÖYRƏNİRSƏN, SƏVİYYƏSİ VƏ 2 ƏLAVƏ SUAL -->
+            <div id="reg-step-3" class="hidden space-y-4 max-h-[82vh] overflow-y-auto pr-1">
+                <div class="flex items-center justify-between">
+                    <button type="button" onclick="backToRegStep2()" class="text-slate-400 hover:text-slate-600 font-extrabold text-sm flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-arrow-left"></i> Geri
+                    </button>
+                    <span class="text-xs font-black uppercase text-emerald-600">Addım 3/3</span>
+                </div>
+
+                <h2 id="reg-step3-title" class="text-xl font-black text-slate-800">Dil haqqında suallar</h2>
+
+                <!-- Sual 1: Niyə öyrənirsən? -->
+                <div>
+                    <label class="block text-xs font-black uppercase text-slate-500 mb-1.5">1. Bu dili niyə öyrənmək istəyirsən?</label>
+                    <select id="reg-reason" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-sm text-slate-700">
+                        <option value="Səyahət və ünsiyyət">Səyahət və yeni insanlarla ünsiyyət</option>
+                        <option value="Təhsil və imtahan">Təhsil, məktəb və ya universitet</option>
+                        <option value="Karyera və iş">Karyera və iş imkanları</option>
+                        <option value="Şəxsi maraq">Şəxsi maraq və beyin məşqi</option>
+                    </select>
+                </div>
+
+                <!-- Sual 2: Hazırkı səviyyən? -->
+                <div>
+                    <label class="block text-xs font-black uppercase text-slate-500 mb-1.5">2. Bu dildə hazırda hansı səviyyədəsən?</label>
+                    <select id="reg-level" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-sm text-slate-700">
+                        <option value="Sıfırdan / Başlanğıc">Sıfırdan / Heç bilmirəm</option>
+                        <option value="Əsas sözlər">Əsas sözləri və salamlaşmanı bilirəm</option>
+                        <option value="Orta səviyyə">Sadə cümlələr qura bilirəm</option>
+                        <option value="Yaxşı səviyyə">Sərbəst danışığa yaxınam</option>
+                    </select>
+                </div>
+
+                <!-- Əlavə Sual 3: Gündəlik nə qədər vaxt ayıracaqsan? -->
+                <div>
+                    <label class="block text-xs font-black uppercase text-slate-500 mb-1.5">3. Gündə nə qədər vaxt ayıracaqsan?</label>
+                    <select id="reg-time" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-sm text-slate-700">
+                        <option value="5 dəqiqə / gün">5 dəqiqə / gün (Rahat)</option>
+                        <option value="10 dəqiqə / gün">10 dəqiqə / gün (Normal)</option>
+                        <option value="15 dəqiqə / gün">15 dəqiqə / gün (Ciddi)</option>
+                        <option value="20+ dəqiqə / gün">20+ dəqiqə / gün (İntensiv)</option>
+                    </select>
+                </div>
+
+                <!-- Əlavə Sual 4: Səni ən çox hansı bacarıq maraqlandırır? -->
+                <div>
+                    <label class="block text-xs font-black uppercase text-slate-500 mb-1.5">4. Hansı bacarığı gücləndirmək istəyirsən?</label>
+                    <select id="reg-skill" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-sm text-slate-700">
+                        <option value="Söz ehtiyatı və tərcümə">Söz ehtiyatı və tərcümə</option>
+                        <option value="Dinləmə və tələffüz">Dinləmə və düzgün tələffüz</option>
+                        <option value="Gündəlik ifadələr">Gündəlik ifadələr və dialoqlar</option>
+                    </select>
+                </div>
+
+                <button type="button" onclick="finishRegistration()" class="w-full btn-3d bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white font-black py-3.5 px-4 rounded-2xl transition cursor-pointer">
+                    Qeydiyyatı Tamamla və Başla
+                </button>
+            </div>
+
         </div>
     </div>
 
@@ -199,7 +282,7 @@
                     </div>
                     <div class="pr-8">
                         <h2 id="profile-username" class="text-2xl font-black text-slate-800">LİNGO Tələbəsi</h2>
-                        <p id="profile-email" class="text-xs font-bold text-slate-400 break-all"></p>
+                        <p id="profile-meta" class="text-xs font-bold text-slate-400 mt-0.5"></p>
                         <p class="text-slate-500 font-bold text-sm mt-1">Öyrənilən dil: <span id="profile-lang" class="text-emerald-600">İngilis dili</span></p>
                     </div>
                 </div>
@@ -636,52 +719,37 @@
             }
         };
 
-        // --- HESAB VƏ VƏZİYYƏT İDARƏETMƏSİ ---
-        let accounts = safeParseJSON(safeGetItem('lingo_accounts'), {});
-        let currentEmail = safeGetItem('lingo_active_email') || null;
-        let state = null;
+        // --- VƏZİYYƏT İDARƏETMƏSİ ---
+        let state = safeParseJSON(safeGetItem('lingo_user_profile'), null);
+
+        let regData = {
+            username: '',
+            gender: '',
+            age: '',
+            lang: 'en'
+        };
 
         let activeLesson = null;
         let qIndex = 0;
         let selectedOpt = null;
         let isChecked = false;
 
-        // Yeni dil və bilik ölçmə vəziyyəti
         let pendingLangKey = null;
         let placementIndex = 0;
         let placementScore = 0;
         let placementSelected = null;
 
-        // PWA / Tətbiqi endir hadisəsi
         let deferredInstallPrompt = null;
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
         });
 
-        function createDefaultState(username, email) {
-            return {
-                username: username || 'LİNGO Tələbəsi',
-                email: email,
-                lang: 'en',
-                enrolledLangs: ['en'],
-                langLevels: { en: 'Başlanğıc' },
-                xp: 0,
-                streak: 1,
-                hearts: 5,
-                completedLessons: {},
-                dailyXp: 0,
-                dailyLessons: 0
-            };
-        }
-
         function saveState() {
-            if (!currentEmail || !state) return;
+            if (!state) return;
             if (!state.enrolledLangs) state.enrolledLangs = [state.lang || 'en'];
             if (!state.langLevels) state.langLevels = {};
-            accounts[currentEmail] = state;
-            safeSetItem('lingo_accounts', JSON.stringify(accounts));
-            safeSetItem('lingo_active_email', currentEmail);
+            safeSetItem('lingo_user_profile', JSON.stringify(state));
             updateUI();
         }
 
@@ -699,75 +767,124 @@
                 screen.classList.remove('hidden');
                 screen.style.display = 'flex';
             }
+            document.getElementById('reg-step-1').classList.remove('hidden');
+            document.getElementById('reg-step-2').classList.add('hidden');
+            document.getElementById('reg-step-3').classList.add('hidden');
+            renderRegLangList();
         }
 
-        function renderSavedAccounts() {
-            const box = document.getElementById('saved-accounts-box');
-            const list = document.getElementById('saved-accounts-list');
-            const keys = Object.keys(accounts || {});
-            if (!box || !list) return;
-            if (keys.length === 0) {
-                box.classList.add('hidden');
+        function selectGender(g, btn) {
+            regData.gender = g;
+            document.querySelectorAll('.gender-btn').forEach(b => {
+                b.className = 'gender-btn p-3 rounded-2xl border-2 border-slate-200 font-extrabold text-sm text-slate-700 hover:bg-slate-50 transition cursor-pointer';
+            });
+            if (btn) {
+                btn.className = 'gender-btn p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-extrabold text-sm text-emerald-700 transition cursor-pointer';
+            }
+        }
+
+        function goToRegStep2() {
+            const nameVal = (document.getElementById('reg-name').value || '').trim();
+            const ageVal = (document.getElementById('reg-age').value || '').trim();
+            const err = document.getElementById('reg-err-1');
+
+            if (!nameVal) {
+                err.innerText = 'Zəhmət olmasa adını daxil et.';
+                err.classList.remove('hidden');
                 return;
             }
-            box.classList.remove('hidden');
-            list.innerHTML = keys.map(email => {
-                const acc = accounts[email];
+            if (!regData.gender) {
+                err.innerText = 'Zəhmət olmasa cinsini seç.';
+                err.classList.remove('hidden');
+                return;
+            }
+            if (!ageVal || Number(ageVal) < 3) {
+                err.innerText = 'Zəhmət olmasa düzgün yaşını daxil et.';
+                err.classList.remove('hidden');
+                return;
+            }
+
+            err.classList.add('hidden');
+            regData.username = nameVal;
+            regData.age = ageVal;
+
+            renderRegLangList();
+            document.getElementById('reg-step-1').classList.add('hidden');
+            document.getElementById('reg-step-2').classList.remove('hidden');
+        }
+
+        function backToRegStep1() {
+            document.getElementById('reg-step-2').classList.add('hidden');
+            document.getElementById('reg-step-1').classList.remove('hidden');
+        }
+
+        function renderRegLangList() {
+            const list = document.getElementById('reg-lang-list');
+            if (!list) return;
+            list.innerHTML = Object.keys(LANGUAGES).map(key => {
+                const l = LANGUAGES[key];
+                const active = regData.lang === key;
                 return `
-                    <button type="button" onclick="quickSelectAccount('${email.replace(/'/g, "\\'")}')" class="w-full flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 transition text-left cursor-pointer">
-                        <div>
-                            <p class="text-sm font-extrabold text-slate-700">${acc.username || 'LİNGO Tələbəsi'}</p>
-                            <p class="text-xs font-bold text-slate-400">${email}</p>
-                        </div>
-                        <span class="text-xs font-black text-amber-500 bg-amber-50 px-2 py-1 rounded-lg">${acc.xp || 0} XP</span>
+                    <button type="button" onclick="pickRegLang('${key}')" class="w-full p-3.5 rounded-2xl border-2 flex items-center justify-between transition text-left cursor-pointer ${active ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-slate-200 hover:bg-slate-50 text-slate-700'}">
+                        <span class="font-extrabold text-sm">${l.name}</span>
+                        <i class="fa-solid ${active ? 'fa-circle-check text-emerald-500' : 'fa-circle text-slate-200'}"></i>
                     </button>
                 `;
             }).join('');
         }
 
-        function quickSelectAccount(email) {
-            if (!accounts[email]) return;
-            currentEmail = email;
-            state = accounts[email];
-            safeSetItem('lingo_active_email', currentEmail);
-            hideAuthScreen();
-            updateUI();
+        function pickRegLang(key) {
+            regData.lang = key;
+            renderRegLangList();
         }
 
-        function loginWithGoogle() {
-            const nameEl = document.getElementById('auth-username');
-            const emailEl = document.getElementById('auth-email');
-            const err = document.getElementById('auth-error');
-
-            const nameInput = nameEl ? (nameEl.value || '').trim() : '';
-            const emailInput = emailEl ? (emailEl.value || '').trim().toLowerCase() : '';
-
-            if (!emailInput || emailInput.indexOf('@') === -1) {
-                if (err) {
-                    err.innerText = 'Zəhmət olmasa düzgün bir Google hesabı (e-poçt) daxil edin.';
-                    err.classList.remove('hidden');
-                }
+        function goToRegStep3() {
+            const err = document.getElementById('reg-err-2');
+            if (!regData.lang || !LANGUAGES[regData.lang]) {
+                err.innerText = 'Zəhmət olmasa bir dil seç.';
+                err.classList.remove('hidden');
                 return;
             }
-            if (err) err.classList.add('hidden');
+            err.classList.add('hidden');
+            document.getElementById('reg-step3-title').innerText = `${LANGUAGES[regData.lang].name} üzrə suallar`;
+            document.getElementById('reg-step-2').classList.add('hidden');
+            document.getElementById('reg-step-3').classList.remove('hidden');
+        }
 
-            if (accounts && accounts[emailInput]) {
-                state = accounts[emailInput];
-                if (nameInput) state.username = nameInput;
-            } else {
-                state = createDefaultState(nameInput || 'LİNGO Tələbəsi', emailInput);
-            }
+        function backToRegStep2() {
+            document.getElementById('reg-step-3').classList.add('hidden');
+            document.getElementById('reg-step-2').classList.remove('hidden');
+        }
 
-            currentEmail = emailInput;
+        function finishRegistration() {
+            const reason = document.getElementById('reg-reason').value;
+            const level = document.getElementById('reg-level').value;
+            const time = document.getElementById('reg-time').value;
+            const skill = document.getElementById('reg-skill').value;
+
+            state = {
+                username: regData.username || 'LİNGO Tələbəsi',
+                gender: regData.gender || 'Digər',
+                age: regData.age || '',
+                lang: regData.lang || 'en',
+                enrolledLangs: [regData.lang || 'en'],
+                langLevels: { [regData.lang || 'en']: level },
+                survey: { reason, level, time, skill },
+                xp: 0,
+                streak: 1,
+                hearts: 5,
+                completedLessons: {},
+                dailyXp: 0,
+                dailyLessons: 0
+            };
+
             saveState();
             hideAuthScreen();
             switchTab('learn');
         }
 
         function initAuth() {
-            renderSavedAccounts();
-            if (currentEmail && accounts && accounts[currentEmail]) {
-                state = accounts[currentEmail];
+            if (state && state.username) {
                 hideAuthScreen();
                 updateUI();
             } else {
@@ -787,7 +904,12 @@
             document.getElementById('active-lang-badge').innerText = `Aktiv dil: ${langObj.name} (${lvl})`;
             document.getElementById('profile-lang').innerText = `${langObj.name} (${lvl})`;
             document.getElementById('profile-username').innerText = state.username;
-            document.getElementById('profile-email').innerText = state.email;
+
+            const metaParts = [];
+            if (state.gender) metaParts.push(state.gender);
+            if (state.age) metaParts.push(`${state.age} yaş`);
+            document.getElementById('profile-meta').innerText = metaParts.join(' • ');
+
             document.getElementById('stat-streak').innerText = state.streak;
             document.getElementById('prof-streak').innerText = state.streak;
             document.getElementById('stat-xp').innerText = state.xp;
@@ -946,7 +1068,7 @@
                 return;
             }
 
-            const appInfo = `LİNGO Dil Öyrənmə Tətbiqi\nİstifadəçi: ${state ? state.username : 'LİNGO Tələbəsi'}\nHesab: ${state ? state.email : ''}\nXP: ${state ? state.xp : 0}\nSeriya: ${state ? state.streak : 1} gün`;
+            const appInfo = `LİNGO Dil Öyrənmə Tətbiqi\nİstifadəçi: ${state ? state.username : 'LİNGO Tələbəsi'}\nXP: ${state ? state.xp : 0}\nSeriya: ${state ? state.streak : 1} gün`;
             const blob = new Blob([appInfo], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -1035,22 +1157,20 @@
 
         function logoutAccount() {
             document.getElementById('profile-menu').classList.add('hidden');
-            safeRemoveItem('lingo_active_email');
-            currentEmail = null;
+            safeRemoveItem('lingo_user_profile');
             state = null;
-            document.getElementById('auth-username').value = '';
-            document.getElementById('auth-email').value = '';
-            renderSavedAccounts();
+            regData = { username: '', gender: '', age: '', lang: 'en' };
+            document.getElementById('reg-name').value = '';
+            document.getElementById('reg-age').value = '';
+            document.querySelectorAll('.gender-btn').forEach(b => {
+                b.className = 'gender-btn p-3 rounded-2xl border-2 border-slate-200 font-extrabold text-sm text-slate-700 hover:bg-slate-50 transition cursor-pointer';
+            });
             showAuthScreen();
         }
 
         function deleteAccount() {
             document.getElementById('profile-menu').classList.add('hidden');
             if (!confirm('Bu hesabı və bütün irəliləyişini silmək istədiyinə əminsən?')) return;
-            if (currentEmail && accounts) {
-                delete accounts[currentEmail];
-                safeSetItem('lingo_accounts', JSON.stringify(accounts));
-            }
             logoutAccount();
         }
 
