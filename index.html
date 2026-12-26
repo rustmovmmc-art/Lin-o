@@ -55,6 +55,14 @@
         .bird-pop-enter {
             animation: birdPopIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
+        @keyframes birdWiggle {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-6deg) scale(1.04); }
+            75% { transform: rotate(6deg) scale(1.04); }
+        }
+        .bird-wiggle {
+            animation: birdWiggle 1.1s ease-in-out infinite;
+        }
     </style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
@@ -477,10 +485,10 @@
         </div>
 
         <div class="flex-1 max-w-2xl w-full mx-auto px-4 flex flex-col justify-center pb-10 relative">
-            <!-- 5-6-cı Hissədə Qəfil Ortaya Çıxan Quş və "Əhsan az qaldı" -->
+            <!-- 5-6-cı Hissədə Qəfil Ortaya Çıxan Quş, Mimika, Səsli Təşviq və "Əhsan az qaldı" -->
             <div id="bird-milestone-popup" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="hideBirdMilestone()">
                 <div id="bird-milestone-card" class="bg-white border-4 border-emerald-400 rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl bird-pop-enter" onclick="event.stopPropagation()">
-                    <div class="w-28 h-28 mx-auto mb-3 bg-emerald-50 rounded-full flex items-center justify-center border-2 border-emerald-200 p-2">
+                    <div id="bird-avatar-wrap" class="w-28 h-28 mx-auto mb-3 bg-emerald-50 rounded-full flex items-center justify-center border-2 border-emerald-200 p-2 bird-wiggle">
                         <svg viewBox="0 0 120 120" class="w-full h-full">
                             <circle cx="60" cy="64" r="38" fill="#22c55e"/>
                             <circle cx="66" cy="70" r="24" fill="#bbf7d0"/>
@@ -492,18 +500,29 @@
                             <circle cx="70" cy="54" r="10" fill="#ffffff"/>
                             <circle cx="50" cy="54" r="5" fill="#0f172a"/>
                             <circle cx="72" cy="54" r="5" fill="#0f172a"/>
-                            <circle cx="51.5" cy="52" r="1.8" fill="#ffffff"/>
-                            <circle cx="73.5" cy="52" r="1.8" fill="#ffffff"/>
+                            <circle cx="51.5" cy="52" r="2" fill="#ffffff"/>
+                            <circle cx="73.5" cy="52" r="2" fill="#ffffff"/>
                             <polygon points="55,61 65,61 60,72" fill="#f97316"/>
-                            <ellipse cx="41" cy="65" rx="5" ry="3" fill="#fda4af" opacity="0.7"/>
-                            <ellipse cx="79" cy="65" rx="5" ry="3" fill="#fda4af" opacity="0.7"/>
+                            <path id="bird-mouth-path" d="M53 75 Q60 81 67 75" stroke="#15803d" stroke-width="3" fill="none" stroke-linecap="round"/>
+                            <ellipse cx="41" cy="65" rx="5.5" ry="3.5" fill="#fb7185" opacity="0.75"/>
+                            <ellipse cx="79" cy="65" rx="5.5" ry="3.5" fill="#fb7185" opacity="0.75"/>
                         </svg>
                     </div>
                     <p class="text-2xl font-black text-emerald-600">Əhsan az qaldı</p>
-                    <button type="button" onclick="hideBirdMilestone()" class="mt-4 btn-3d bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white font-black text-sm px-6 py-2 rounded-2xl cursor-pointer">
-                        Davam et
-                    </button>
+                    <p id="bird-encouragement-text" class="text-sm font-extrabold text-slate-600 mt-1">Super gedirsən!</p>
+                    <div class="mt-4 flex items-center justify-center gap-2">
+                        <button type="button" onclick="speakBirdCheer()" class="btn-3d bg-sky-500 hover:bg-sky-400 border-sky-700 text-white font-black text-xs px-3.5 py-2 rounded-2xl cursor-pointer flex items-center gap-1.5">
+                            <i class="fa-solid fa-volume-high"></i> Səs
+                        </button>
+                        <button type="button" onclick="hideBirdMilestone()" class="btn-3d bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white font-black text-sm px-5 py-2 rounded-2xl cursor-pointer">
+                            Davam et
+                        </button>
+                    </div>
                 </div>
+            </div>
+
+            <div id="review-banner" class="hidden mb-3 px-4 py-2 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-800 text-xs font-black flex items-center gap-2">
+                <i class="fa-solid fa-rotate-left"></i> Səhv cavab verdiyin sualın təkrarı — düz cavabı tap!
             </div>
 
             <h2 id="question-title" class="text-2xl sm:text-3xl font-black text-slate-800 mb-6"></h2>
@@ -579,6 +598,7 @@
                 const shift = i % opts.length;
                 const rotated = opts.slice(shift).concat(opts.slice(0, shift));
                 pool.push({
+                    id: `q_${i}`,
                     w: item.w,
                     t: item.t,
                     opts: rotated
@@ -943,6 +963,7 @@
         let selectedOpt = null;
         let isChecked = false;
         let birdShownForIndices = {};
+        let lastBirdCheerText = 'Əhsan az qaldı! Super gedirsən!';
 
         let pendingLangKey = null;
         let placementIndex = 0;
@@ -1501,15 +1522,39 @@
             beginPlacementTest(key);
         }
 
-        function showBirdMilestone() {
+        function speakBirdCheer(customText) {
+            if (!('speechSynthesis' in window)) return;
+            try {
+                const utter = new SpeechSynthesisUtterance(customText || lastBirdCheerText);
+                utter.lang = 'az-AZ';
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(utter);
+            } catch (e) {}
+        }
+
+        function showBirdMilestone(stepIdx) {
             const popup = document.getElementById('bird-milestone-popup');
             const card = document.getElementById('bird-milestone-card');
+            const cheerEl = document.getElementById('bird-encouragement-text');
+            const mouthEl = document.getElementById('bird-mouth-path');
             if (!popup || !card) return;
+
+            const isFifth = stepIdx === 4;
+            const cheer = isFifth ? 'Super gedirsən!' : 'Son bir neçə sual!';
+            lastBirdCheerText = `Əhsan az qaldı! ${cheer}`;
+
+            if (cheerEl) cheerEl.innerText = cheer;
+            if (mouthEl) {
+                mouthEl.setAttribute('d', isFifth ? 'M52 74 Q60 83 68 74' : 'M54 76 Q60 80 66 76');
+            }
+
             popup.classList.remove('hidden');
             popup.classList.add('flex');
             card.classList.remove('bird-pop-enter');
             void card.offsetWidth;
             card.classList.add('bird-pop-enter');
+
+            speakBirdCheer(lastBirdCheerText);
         }
 
         function hideBirdMilestone() {
@@ -1526,7 +1571,13 @@
                 state.hearts = 5;
             }
             const lessonWords = LANGUAGES[state.lang].lessons[idx].words.slice(0, 10);
-            activeLesson = { idx, words: lessonWords };
+            activeLesson = {
+                idx,
+                mainWords: lessonWords,
+                retryQueue: [],
+                isRetryPhase: false,
+                currentItem: null
+            };
             qIndex = 0;
             birdShownForIndices = {};
             hideBirdMilestone();
@@ -1543,13 +1594,28 @@
         }
 
         function showQuestion() {
-            const q = activeLesson.words[qIndex];
             selectedOpt = null;
             isChecked = false;
 
-            const pct = (qIndex / activeLesson.words.length) * 100;
-            document.getElementById('lesson-progress').style.width = `${pct}%`;
-            document.getElementById('lesson-q-counter').innerText = `${qIndex + 1}/${activeLesson.words.length}`;
+            const totalMain = activeLesson.mainWords.length;
+            let q;
+
+            if (qIndex < totalMain) {
+                activeLesson.isRetryPhase = false;
+                q = activeLesson.mainWords[qIndex];
+                const pct = (qIndex / totalMain) * 100;
+                document.getElementById('lesson-progress').style.width = `${pct}%`;
+                document.getElementById('lesson-q-counter').innerText = `${qIndex + 1}/${totalMain}`;
+                document.getElementById('review-banner').classList.add('hidden');
+            } else {
+                activeLesson.isRetryPhase = true;
+                q = activeLesson.retryQueue[0];
+                document.getElementById('lesson-progress').style.width = '100%';
+                document.getElementById('lesson-q-counter').innerText = `Təkrar (${activeLesson.retryQueue.length})`;
+                document.getElementById('review-banner').classList.remove('hidden');
+            }
+
+            activeLesson.currentItem = q;
             document.getElementById('question-title').innerText = `"${q.w}" sözünün tərcüməsi nədir?`;
             document.getElementById('question-word').innerText = q.w;
             document.getElementById('audio-box').classList.remove('hidden');
@@ -1570,18 +1636,18 @@
             checkBtn.disabled = true;
             checkBtn.className = 'ml-auto btn-3d bg-slate-200 text-slate-400 border-slate-300 font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-not-allowed transition';
 
-            if ((qIndex === 4 || qIndex === 5) && !birdShownForIndices[qIndex]) {
+            if (!activeLesson.isRetryPhase && (qIndex === 4 || qIndex === 5) && !birdShownForIndices[qIndex]) {
                 birdShownForIndices[qIndex] = true;
-                showBirdMilestone();
+                showBirdMilestone(qIndex);
             }
 
             speakCurrentWord();
         }
 
         function speakCurrentWord() {
-            if (!('speechSynthesis' in window) || !activeLesson) return;
+            if (!('speechSynthesis' in window) || !activeLesson || !activeLesson.currentItem) return;
             try {
-                const q = activeLesson.words[qIndex];
+                const q = activeLesson.currentItem;
                 const utter = new SpeechSynthesisUtterance(q.w);
                 utter.lang = LANGUAGES[state.lang].code;
                 window.speechSynthesis.cancel();
@@ -1603,8 +1669,8 @@
         }
 
         function checkAnswer() {
-            if (!selectedOpt) return;
-            const q = activeLesson.words[qIndex];
+            if (!selectedOpt || !activeLesson || !activeLesson.currentItem) return;
+            const q = activeLesson.currentItem;
             const footer = document.getElementById('lesson-footer');
             const msg = document.getElementById('feedback-msg');
             const checkBtn = document.getElementById('check-btn');
@@ -1614,6 +1680,9 @@
                 msg.classList.remove('hidden');
 
                 if (selectedOpt === q.t) {
+                    if (activeLesson.isRetryPhase) {
+                        activeLesson.retryQueue.shift();
+                    }
                     footer.className = 'border-t-2 border-emerald-200 p-4 sm:p-6 bg-emerald-100';
                     msg.className = 'font-black text-lg text-emerald-700';
                     msg.innerHTML = '<i class="fa-solid fa-circle-check mr-2"></i> Əla! Doğru cavabdır.';
@@ -1621,15 +1690,29 @@
                 } else {
                     state.hearts = Math.max(0, state.hearts - 1);
                     saveState();
+
+                    if (activeLesson.isRetryPhase) {
+                        const wrongItem = activeLesson.retryQueue.shift();
+                        activeLesson.retryQueue.push(wrongItem);
+                    } else {
+                        const alreadyQueued = activeLesson.retryQueue.some(item => item.id === q.id);
+                        if (!alreadyQueued) {
+                            activeLesson.retryQueue.push(q);
+                        }
+                    }
+
                     footer.className = 'border-t-2 border-rose-200 p-4 sm:p-6 bg-rose-100';
                     msg.className = 'font-black text-lg text-rose-700';
-                    msg.innerHTML = `<i class="fa-solid fa-circle-xmark mr-2"></i> Səhvdir. Doğru cavab: ${q.t}`;
+                    msg.innerHTML = `<i class="fa-solid fa-circle-xmark mr-2"></i> Səhv cavabdır. Sonda yenidən sınanacaq!`;
                     checkBtn.className = 'ml-auto btn-3d bg-rose-500 hover:bg-rose-400 text-white border-rose-700 font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-pointer transition';
                 }
                 checkBtn.innerText = 'Davam et';
             } else {
-                qIndex++;
-                if (qIndex < activeLesson.words.length) {
+                if (!activeLesson.isRetryPhase) {
+                    qIndex++;
+                }
+
+                if (qIndex < activeLesson.mainWords.length || activeLesson.retryQueue.length > 0) {
                     showQuestion();
                 } else {
                     state.xp += 15;
@@ -1638,7 +1721,7 @@
                     state.completedLessons[`${state.lang}_${activeLesson.idx}`] = true;
                     saveState();
                     closeLesson();
-                    alert('Təbriklər! 10 suallıq bölməni tamamladın və +15 XP qazandın! Növbəti bölmə açıldı.');
+                    alert('Təbriklər! Bölməni və səhv sualların təkrarını tamamladın, +15 XP qazandın!');
                 }
             }
         }
