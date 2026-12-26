@@ -81,7 +81,7 @@
         </div>
     </div>
 
-    <!-- Yuxarı Panel (Header) -->
+    <!-- Yuxarı Panel (Header - Bayraq və dil seçimi aradan qaldırıldı) -->
     <header class="bg-white border-b-2 border-slate-200 sticky top-0 z-30">
         <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
             <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('learn')">
@@ -91,14 +91,7 @@
                 <span class="text-2xl font-black tracking-tight text-emerald-600">LİNGO</span>
             </div>
 
-            <div class="flex items-center gap-3 md:gap-6">
-                <!-- Dil Seçimi -->
-                <button onclick="openLangModal()" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl font-bold text-sm transition">
-                    <span id="header-flag" class="text-xl">🇬🇧</span>
-                    <span id="header-lang" class="hidden sm:inline">İngilis dili</span>
-                    <i class="fa-solid fa-chevron-down text-xs text-slate-500"></i>
-                </button>
-
+            <div class="flex items-center gap-4 md:gap-6">
                 <!-- Günlük Seriya (Streak) -->
                 <div class="flex items-center gap-1.5 font-extrabold text-orange-500" title="Günlük Seriya">
                     <i class="fa-solid fa-fire text-lg"></i>
@@ -139,17 +132,21 @@
         <!-- Mərkəzi Sahə -->
         <section class="md:col-span-6 pb-24 md:pb-6">
             
-            <!-- ÖYRƏN (Dərs Xəritəsi) -->
+            <!-- ÖYRƏN (Dərs Xəritəsi və Seçilmiş Dillər) -->
             <div id="tab-learn" class="space-y-6">
-                <div class="bg-emerald-500 text-white p-5 rounded-3xl shadow-md flex items-center justify-between">
+                <div class="bg-emerald-500 text-white p-5 rounded-3xl shadow-md flex items-center justify-between gap-3">
                     <div>
-                        <p class="text-emerald-100 font-bold text-sm uppercase tracking-wider">Bölmə 1</p>
+                        <p class="text-emerald-100 font-bold text-xs uppercase tracking-wider">Bölmə 1</p>
                         <h2 id="unit-title" class="text-2xl font-black">Salamlaşma və Əsaslar</h2>
+                        <p id="active-lang-badge" class="text-xs font-extrabold text-emerald-100 mt-1">Aktiv dil: İngilis dili</p>
                     </div>
-                    <button onclick="openLangModal()" class="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-xl font-bold text-sm transition">
-                        Dili Dəyiş
+                    <button onclick="openNewLangPanel()" class="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-xl font-bold text-sm transition shrink-0">
+                        Yeni Dil
                     </button>
                 </div>
+
+                <!-- İstifadəçinin Başladığı Dillər Arasında Sürətli Keçid -->
+                <div id="enrolled-langs-bar" class="flex flex-wrap gap-2"></div>
 
                 <!-- Səviyyə Düymələri -->
                 <div id="lesson-path" class="flex flex-col items-center gap-6 py-4">
@@ -177,12 +174,15 @@
                         </button>
 
                         <!-- Açılan Balaca Panel -->
-                        <div id="profile-menu" class="hidden absolute right-0 mt-2 w-52 bg-white rounded-2xl border-2 border-slate-200 shadow-xl py-2 z-40">
+                        <div id="profile-menu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl border-2 border-slate-200 shadow-xl py-2 z-40">
                             <button onclick="openEditNameModal()" class="w-full text-left px-4 py-2.5 text-sm font-extrabold text-slate-700 hover:bg-slate-50 flex items-center gap-3">
                                 <i class="fa-solid fa-pen text-sky-500 w-4"></i> Adı Redaktə Et
                             </button>
                             <button onclick="openShareSheet()" class="w-full text-left px-4 py-2.5 text-sm font-extrabold text-slate-700 hover:bg-slate-50 flex items-center gap-3">
                                 <i class="fa-solid fa-share-nodes text-emerald-500 w-4"></i> Profili Paylaş
+                            </button>
+                            <button onclick="openNewLangPanel()" class="w-full text-left px-4 py-2.5 text-sm font-extrabold text-indigo-600 hover:bg-indigo-50 flex items-center gap-3">
+                                <i class="fa-solid fa-language w-4"></i> Yeni dil seç
                             </button>
                             <div class="my-1 border-t border-slate-100"></div>
                             <button onclick="logoutAccount()" class="w-full text-left px-4 py-2.5 text-sm font-extrabold text-amber-600 hover:bg-amber-50 flex items-center gap-3">
@@ -218,6 +218,13 @@
                         <p class="text-slate-500 font-bold text-sm mt-1">Ümumi XP</p>
                     </div>
                 </div>
+
+                <!-- Profil Bölməsində Küncdə "Tətbiqi Endir" Düyməsi -->
+                <div class="flex justify-end pt-2">
+                    <button onclick="downloadAppToPhone()" class="btn-3d bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white font-black text-sm px-5 py-3 rounded-2xl flex items-center gap-2 shadow-md">
+                        <i class="fa-solid fa-download"></i> Tətbiqi Endir
+                    </button>
+                </div>
             </div>
 
         </section>
@@ -249,17 +256,46 @@
         </button>
     </nav>
 
-    <!-- Dil Seçim Modalı -->
-    <div id="lang-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 max-h-[85vh] overflow-y-auto shadow-2xl">
-            <div class="flex items-center justify-between mb-5">
-                <h3 class="text-2xl font-black text-slate-800">Hansı dili öyrənmək istəyirsən?</h3>
-                <button onclick="closeLangModal()" class="text-slate-400 hover:text-slate-600 text-2xl">
+    <!-- YENİ DİL SEÇ PANELİ (Ölkə dilləri alt-alta) -->
+    <div id="new-lang-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 max-h-[85vh] overflow-y-auto shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-black text-slate-800">Yeni dil seç</h3>
+                <button onclick="closeNewLangModal()" class="text-slate-400 hover:text-slate-600 text-2xl">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div id="lang-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                <!-- JS ilə doldurulacaq -->
+            <p class="text-xs font-bold text-slate-500">Öyrənmək istədiyin dili seç, bilik səviyyəni ölçən sualları cavabla və həmin dilin panelini aç:</p>
+            <div id="new-lang-list" class="flex flex-col gap-2.5">
+                <!-- JS ilə alt-alta doldurulacaq -->
+            </div>
+        </div>
+    </div>
+
+    <!-- BİLİK ÖLÇMƏ TESTİ MODALI (2-3 Sual) -->
+    <div id="placement-modal" class="fixed inset-0 bg-white hidden flex-col z-50">
+        <div class="max-w-3xl w-full mx-auto px-4 py-6 flex items-center gap-4">
+            <button onclick="closePlacementModal()" class="text-slate-400 hover:text-slate-600 text-2xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="flex-1 bg-slate-200 h-4 rounded-full overflow-hidden">
+                <div id="placement-progress" class="bg-indigo-500 h-full w-0 transition-all duration-300 rounded-full"></div>
+            </div>
+            <span id="placement-step-label" class="text-xs font-black text-indigo-600 uppercase">Sual 1/3</span>
+        </div>
+
+        <div class="flex-1 max-w-2xl w-full mx-auto px-4 flex flex-col justify-center pb-10">
+            <p class="text-xs font-black uppercase tracking-wider text-indigo-500 mb-2">Bilik Səviyyəsi Ölçülür</p>
+            <h2 id="placement-question" class="text-2xl sm:text-3xl font-black text-slate-800 mb-6"></h2>
+            <div id="placement-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="border-t-2 border-slate-200 p-4 sm:p-6 bg-white">
+            <div class="max-w-3xl mx-auto flex items-center justify-between gap-4">
+                <span id="placement-info" class="text-sm font-bold text-slate-500">Cavabını seç və davam et</span>
+                <button id="placement-next-btn" onclick="nextPlacementStep()" disabled class="ml-auto btn-3d bg-slate-200 text-slate-400 border-slate-300 font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-not-allowed transition">
+                    Davam et
+                </button>
             </div>
         </div>
     </div>
@@ -368,6 +404,11 @@
         const LANGUAGES = {
             en: {
                 name: 'İngilis dili', flag: '🇬🇧', code: 'en-US',
+                placement: [
+                    { q: '"Hello" sözü nə deməkdir?', opts: ['Salam', 'Sağ ol', 'Su', 'Ev'], ans: 'Salam' },
+                    { q: '"Good morning" nə vaxt deyilir?', opts: ['Səhər', 'Gecə', 'Heç vaxt', 'Yeməkdə'], ans: 'Səhər' },
+                    { q: '"Water" sözünün mənası nədir?', opts: ['Su', 'Çay', 'Dost', 'Kitab'], ans: 'Su' }
+                ],
                 lessons: [
                     {
                         title: 'Salamlaşma',
@@ -397,6 +438,11 @@
             },
             de: {
                 name: 'Alman dili', flag: '🇩🇪', code: 'de-DE',
+                placement: [
+                    { q: '"Hallo" nə deməkdir?', opts: ['Salam', 'Xeyr', 'Su', 'Bir'], ans: 'Salam' },
+                    { q: '"Danke" sözünün tərcüməsi nədir?', opts: ['Təşəkkür edirəm', 'Bağışla', 'Sabah', 'Dost'], ans: 'Təşəkkür edirəm' },
+                    { q: '"Wasser" nədir?', opts: ['Su', 'Çörək', 'Süd', 'Kitab'], ans: 'Su' }
+                ],
                 lessons: [
                     {
                         title: 'Salamlaşma',
@@ -418,6 +464,11 @@
             },
             fr: {
                 name: 'Fransız dili', flag: '🇫🇷', code: 'fr-FR',
+                placement: [
+                    { q: '"Bonjour" nə deməkdir?', opts: ['Salam', 'Sağ ol', 'Su', 'Xeyr'], ans: 'Salam' },
+                    { q: '"Merci" nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Ev', 'Dost'], ans: 'Təşəkkür edirəm' },
+                    { q: '"Au revoir" nə mənaya gəlir?', opts: ['Sağ ol', 'Salam', 'Su', 'Bir'], ans: 'Sağ ol' }
+                ],
                 lessons: [
                     {
                         title: 'Salamlaşma',
@@ -431,6 +482,11 @@
             },
             es: {
                 name: 'İspan dili', flag: '🇪🇸', code: 'es-ES',
+                placement: [
+                    { q: '"Hola" nə deməkdir?', opts: ['Salam', 'Su', 'Xeyr', 'Ev'], ans: 'Salam' },
+                    { q: '"Gracias" nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Dost', 'Bir'], ans: 'Təşəkkür edirəm' },
+                    { q: '"Buenos días" nə mənaya gəlir?', opts: ['Sabahınız xeyir', 'Gecən xeyrə', 'Sağ ol', 'Su'], ans: 'Sabahınız xeyir' }
+                ],
                 lessons: [
                     {
                         title: 'Salamlaşma',
@@ -444,6 +500,11 @@
             },
             tr: {
                 name: 'Türk dili', flag: '🇹🇷', code: 'tr-TR',
+                placement: [
+                    { q: '"Merhaba" nə deməkdir?', opts: ['Salam', 'Su', 'Xeyr', 'Ev'], ans: 'Salam' },
+                    { q: '"Teşekkür ederim" nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Dost', 'Bir'], ans: 'Təşəkkür edirəm' },
+                    { q: '"Günaydın" nə mənaya gəlir?', opts: ['Sabahınız xeyir', 'Gecən xeyrə', 'Sağ ol', 'Su'], ans: 'Sabahınız xeyir' }
+                ],
                 lessons: [
                     {
                         title: 'Salamlaşma',
@@ -457,6 +518,11 @@
             },
             ru: {
                 name: 'Rus dili', flag: '🇷🇺', code: 'ru-RU',
+                placement: [
+                    { q: '"Привет" nə deməkdir?', opts: ['Salam', 'Su', 'Xeyr', 'Ev'], ans: 'Salam' },
+                    { q: '"Спасибо" nədir?', opts: ['Təşəkkür edirəm', 'Bəli', 'Dost', 'Bir'], ans: 'Təşəkkür edirəm' },
+                    { q: '"Доброе утро" nə mənaya gəlir?', opts: ['Sabahınız xeyir', 'Gecən xeyrə', 'Sağ ol', 'Su'], ans: 'Sabahınız xeyir' }
+                ],
                 lessons: [
                     {
                         title: 'Salamlaşma',
@@ -480,11 +546,26 @@
         let selectedOpt = null;
         let isChecked = false;
 
+        // Yeni dil və bilik ölçmə vəziyyəti
+        let pendingLangKey = null;
+        let placementIndex = 0;
+        let placementScore = 0;
+        let placementSelected = null;
+
+        // PWA / Tətbiqi endir hadisəsi
+        let deferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+        });
+
         function createDefaultState(username, email) {
             return {
                 username: username || 'LİNGO Tələbəsi',
                 email: email,
                 lang: 'en',
+                enrolledLangs: ['en'],
+                langLevels: { en: 'Başlanğıc' },
                 xp: 0,
                 streak: 1,
                 hearts: 5,
@@ -496,6 +577,8 @@
 
         function saveState() {
             if (!currentEmail || !state) return;
+            if (!state.enrolledLangs) state.enrolledLangs = [state.lang || 'en'];
+            if (!state.langLevels) state.langLevels = {};
             accounts[currentEmail] = state;
             localStorage.setItem('lingo_accounts', JSON.stringify(accounts));
             localStorage.setItem('lingo_active_email', currentEmail);
@@ -545,7 +628,6 @@
             }
             err.classList.add('hidden');
 
-            // Əgər bu Google hesabı əvvəldən varsa, qaldığı səviyyə avtomatik geri qayıdır
             if (accounts[emailInput]) {
                 state = accounts[emailInput];
                 if (nameInput) state.username = nameInput;
@@ -571,10 +653,14 @@
 
         function updateUI() {
             if (!state) return;
-            const langObj = LANGUAGES[state.lang];
-            document.getElementById('header-flag').innerText = langObj.flag;
-            document.getElementById('header-lang').innerText = langObj.name;
-            document.getElementById('profile-lang').innerText = langObj.name;
+            if (!state.enrolledLangs) state.enrolledLangs = [state.lang || 'en'];
+            if (!state.langLevels) state.langLevels = {};
+
+            const langObj = LANGUAGES[state.lang] || LANGUAGES.en;
+            const lvl = state.langLevels[state.lang] || 'Başlanğıc';
+
+            document.getElementById('active-lang-badge').innerText = `Aktiv dil: ${langObj.name} (${lvl})`;
+            document.getElementById('profile-lang').innerText = `${langObj.name} (${lvl})`;
             document.getElementById('profile-username').innerText = state.username;
             document.getElementById('profile-email').innerText = state.email;
             document.getElementById('stat-streak').innerText = state.streak;
@@ -584,8 +670,168 @@
             document.getElementById('stat-hearts').innerText = state.hearts;
             document.getElementById('lesson-hearts').innerText = state.hearts;
 
+            renderEnrolledLangsBar();
             renderLessonPath();
             renderQuests();
+        }
+
+        function renderEnrolledLangsBar() {
+            const bar = document.getElementById('enrolled-langs-bar');
+            if (!state || !state.enrolledLangs) return;
+            bar.innerHTML = state.enrolledLangs.map(key => {
+                const l = LANGUAGES[key];
+                if (!l) return '';
+                const isActive = state.lang === key;
+                return `
+                    <button onclick="switchActiveEnrolledLang('${key}')" class="px-3.5 py-1.5 rounded-xl font-extrabold text-xs border-2 transition ${isActive ? 'bg-sky-500 text-white border-sky-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+                        ${l.name}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function switchActiveEnrolledLang(key) {
+            state.lang = key;
+            saveState();
+        }
+
+        // --- YENİ DİL SEÇ VƏ BİLİK ÖLÇMƏ ---
+        function openNewLangPanel() {
+            const menu = document.getElementById('profile-menu');
+            if (menu) menu.classList.add('hidden');
+
+            const list = document.getElementById('new-lang-list');
+            list.innerHTML = Object.keys(LANGUAGES).map(key => {
+                const l = LANGUAGES[key];
+                const already = state && state.enrolledLangs && state.enrolledLangs.includes(key);
+                return `
+                    <button onclick="beginPlacementTest('${key}')" class="w-full p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 flex items-center justify-between transition text-left">
+                        <span class="font-extrabold text-slate-700">${l.name}</span>
+                        <span class="text-xs font-black px-2.5 py-1 rounded-lg ${already ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'}">
+                            ${already ? 'Aç / Test et' : 'Seç və Ölç'}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('new-lang-modal').classList.remove('hidden');
+            document.getElementById('new-lang-modal').classList.add('flex');
+        }
+
+        function closeNewLangModal() {
+            document.getElementById('new-lang-modal').classList.add('hidden');
+            document.getElementById('new-lang-modal').classList.remove('flex');
+        }
+
+        function beginPlacementTest(langKey) {
+            pendingLangKey = langKey;
+            placementIndex = 0;
+            placementScore = 0;
+            placementSelected = null;
+
+            closeNewLangModal();
+            document.getElementById('placement-modal').classList.remove('hidden');
+            document.getElementById('placement-modal').classList.add('flex');
+            renderPlacementQuestion();
+        }
+
+        function closePlacementModal() {
+            document.getElementById('placement-modal').classList.add('hidden');
+            document.getElementById('placement-modal').classList.remove('flex');
+            pendingLangKey = null;
+        }
+
+        function renderPlacementQuestion() {
+            const langData = LANGUAGES[pendingLangKey];
+            const questions = langData.placement;
+            const q = questions[placementIndex];
+            placementSelected = null;
+
+            const pct = ((placementIndex) / questions.length) * 100;
+            document.getElementById('placement-progress').style.width = `${pct}%`;
+            document.getElementById('placement-step-label').innerText = `${langData.name} • Sual ${placementIndex + 1}/${questions.length}`;
+            document.getElementById('placement-question').innerText = q.q;
+
+            document.getElementById('placement-options').innerHTML = q.opts.map(opt => `
+                <button onclick="selectPlacementOpt(this, '${opt}')" class="p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition">
+                    ${opt}
+                </button>
+            `).join('');
+
+            const btn = document.getElementById('placement-next-btn');
+            btn.disabled = true;
+            btn.innerText = placementIndex === questions.length - 1 ? 'Tamamla' : 'Davam et';
+            btn.className = 'ml-auto btn-3d bg-slate-200 text-slate-400 border-slate-300 font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-not-allowed transition';
+        }
+
+        function selectPlacementOpt(btn, val) {
+            placementSelected = val;
+            const container = document.getElementById('placement-options');
+            Array.from(container.children).forEach(b => {
+                b.className = 'p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition';
+            });
+            btn.className = 'p-4 rounded-2xl border-2 border-indigo-500 border-b-4 bg-indigo-50 text-indigo-700 font-extrabold text-lg text-left transition';
+
+            const btn = document.getElementById('placement-next-btn');
+            btn.disabled = false;
+            btn.className = 'ml-auto btn-3d bg-indigo-500 hover:bg-indigo-400 border-indigo-700 text-white font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-pointer transition';
+        }
+
+        function nextPlacementStep() {
+            if (!placementSelected || !pendingLangKey) return;
+            const questions = LANGUAGES[pendingLangKey].placement;
+            if (placementSelected === questions[placementIndex].ans) {
+                placementScore++;
+            }
+
+            placementIndex++;
+            if (placementIndex < questions.length) {
+                renderPlacementQuestion();
+            } else {
+                // Bilik səviyyəsi müəyyən edilir və dil əlavə olunur
+                let measuredLevel = 'Başlanğıc';
+                if (placementScore === 3) measuredLevel = 'Orta-Üst';
+                else if (placementScore === 2) measuredLevel = 'Orta';
+                else if (placementScore === 1) measuredLevel = 'Əsas';
+
+                if (!state.enrolledLangs.includes(pendingLangKey)) {
+                    state.enrolledLangs.push(pendingLangKey);
+                }
+                state.langLevels[pendingLangKey] = measuredLevel;
+                state.lang = pendingLangKey;
+                state.xp += placementScore * 5;
+                state.dailyXp += placementScore * 5;
+                saveState();
+
+                const langTitle = LANGUAGES[pendingLangKey].name;
+                closePlacementModal();
+                switchTab('learn');
+                alert(`${langTitle} üzrə bilik testin bitdi! Nəticə: ${placementScore}/${questions.length} (${measuredLevel}). Öyrənmə paneli açıldı!`);
+            }
+        }
+
+        // --- TƏTBİQİ ENDİR ---
+        function downloadAppToPhone() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                deferredInstallPrompt.userChoice.then(() => {
+                    deferredInstallPrompt = null;
+                });
+                return;
+            }
+
+            // Brauzerdə birbaşa tətbiq faylı kimi endirmə (HTML/Web App paketi)
+            const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'LINGO.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            alert('LİNGO tətbiqi cihazınıza endirildi! İstəsəniz brauzer menyusundan "Ana ekrana əlavə et" ilə tətbiq ikonu kimi də saxlaya bilərsiniz.');
         }
 
         // --- PROFİL 3 XƏTT MENYUSU ---
@@ -743,30 +989,15 @@
         }
 
         function openLangModal() {
-            const grid = document.getElementById('lang-grid');
-            grid.innerHTML = Object.keys(LANGUAGES).map(key => {
-                const l = LANGUAGES[key];
-                const active = state.lang === key ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 hover:bg-slate-50';
-                return `
-                    <button onclick="selectLang('${key}')" class="p-4 rounded-2xl border-2 ${active} flex flex-col items-center gap-2 transition">
-                        <span class="text-4xl">${l.flag}</span>
-                        <span class="font-extrabold text-sm text-slate-700">${l.name}</span>
-                    </button>
-                `;
-            }).join('');
-            document.getElementById('lang-modal').classList.remove('hidden');
-            document.getElementById('lang-modal').classList.add('flex');
+            openNewLangPanel();
         }
 
         function closeLangModal() {
-            document.getElementById('lang-modal').classList.add('hidden');
-            document.getElementById('lang-modal').classList.remove('flex');
+            closeNewLangModal();
         }
 
         function selectLang(key) {
-            state.lang = key;
-            saveState();
-            closeLangModal();
+            beginPlacementTest(key);
         }
 
         // --- DƏRS MƏNTİQİ ---
