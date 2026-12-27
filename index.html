@@ -314,6 +314,9 @@
             <button onclick="switchTab('words')" id="nav-words" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-slate-500 hover:bg-slate-100 border-2 border-transparent transition">
                 <i class="fa-solid fa-book text-xl w-6"></i> Sözlərim
             </button>
+            <button onclick="switchTab('games')" id="nav-games" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-slate-500 hover:bg-slate-100 border-2 border-transparent transition">
+                <i class="fa-solid fa-gamepad text-xl w-6"></i> Oyunlar
+            </button>
             <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-slate-500 hover:bg-slate-100 border-2 border-transparent transition">
                 <i class="fa-solid fa-user text-xl w-6"></i> Profil
             </button>
@@ -325,7 +328,7 @@
                 <div class="bg-emerald-500 text-white p-5 rounded-3xl shadow-md flex items-center justify-between gap-3">
                     <div>
                         <p class="text-emerald-100 font-bold text-xs uppercase tracking-wider">Öyrənmə Yolu</p>
-                        <h2 id="unit-title" class="text-2xl font-black">30 Bölmə • Hər Bölmədə 15 Sual</h2>
+                        <h2 id="unit-title" class="text-2xl font-black">50 Bölmə • Hər Bölmədə 15 Sual</h2>
                         <p id="active-lang-badge" class="text-xs font-extrabold text-emerald-100 mt-1">Aktiv dil: İngilis dili</p>
                         <p id="regen-status-banner" class="text-[11px] font-extrabold text-emerald-50 mt-1 hidden"></p>
                     </div>
@@ -342,6 +345,73 @@
             <div id="tab-quests" class="hidden space-y-4">
                 <h2 class="text-2xl font-black text-slate-800 mb-4">Günlük Görəvlər</h2>
                 <div id="quests-list" class="space-y-4"></div>
+            </div>
+
+            <!-- OYUNLAR PANELİ -->
+            <div id="tab-games" class="hidden space-y-4">
+                <div class="bg-gradient-to-r from-indigo-500 to-violet-600 text-white p-5 rounded-3xl shadow-md">
+                    <p class="text-indigo-100 font-bold text-xs uppercase tracking-wider">Əyləncəli Məşq</p>
+                    <h2 class="text-2xl font-black mt-0.5">Oyunlar</h2>
+                    <p class="text-xs font-bold text-indigo-100 mt-1">4 mini oyun ilə söz bazanı və sürətini sına</p>
+                </div>
+
+                <div class="grid grid-cols-1 gap-3.5">
+                    <button type="button" onclick="openPayizGame()" class="bg-white p-5 rounded-3xl border-2 border-amber-200 hover:border-amber-400 hover:bg-amber-50/40 transition text-left flex items-center justify-between gap-4 shadow-sm cursor-pointer">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl shrink-0">
+                                <i class="fa-solid fa-leaf"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-black uppercase text-amber-600 bg-amber-100 px-2.5 py-0.5 rounded-lg">1-ci Oyun</span>
+                                <h3 class="text-lg font-black text-slate-800 mt-1">PAYIZ OYUNU</h3>
+                                <p class="text-xs font-bold text-slate-500">Yuxarıdan düşən İngiliscə sözün Azərbaycanca tərcüməsini tap</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-slate-400 text-lg"></i>
+                    </button>
+
+                    <button type="button" onclick="openCompleteWordGame()" class="bg-white p-5 rounded-3xl border-2 border-sky-200 hover:border-sky-400 hover:bg-sky-50/40 transition text-left flex items-center justify-between gap-4 shadow-sm cursor-pointer">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl shrink-0">
+                                <i class="fa-solid fa-spell-check"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-black uppercase text-sky-600 bg-sky-100 px-2.5 py-0.5 rounded-lg">2-ci Oyun</span>
+                                <h3 class="text-lg font-black text-slate-800 mt-1">SÖZÜ TAMAMLA</h3>
+                                <p class="text-xs font-bold text-slate-500">10 təsadüfi İngiliscə cümləni tamamla və sonda nəticə cədvəlinə bax</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-slate-400 text-lg"></i>
+                    </button>
+
+                    <button type="button" onclick="openSpeedMatchGame()" class="bg-white p-5 rounded-3xl border-2 border-emerald-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition text-left flex items-center justify-between gap-4 shadow-sm cursor-pointer">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl shrink-0">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-black uppercase text-emerald-600 bg-emerald-100 px-2.5 py-0.5 rounded-lg">3-cü Oyun</span>
+                                <h3 class="text-lg font-black text-slate-800 mt-1">SÜRƏTLİ CÜTLƏŞDİRMƏ</h3>
+                                <p class="text-xs font-bold text-slate-500">İngiliscə sözləri Azərbaycanca mənaları ilə sürətli cütləşdir</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-slate-400 text-lg"></i>
+                    </button>
+
+                    <button type="button" onclick="openMemoryFlashGame()" class="bg-white p-5 rounded-3xl border-2 border-purple-200 hover:border-purple-400 hover:bg-purple-50/40 transition text-left flex items-center justify-between gap-4 shadow-sm cursor-pointer">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-2xl shrink-0">
+                                <i class="fa-solid fa-brain"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-black uppercase text-purple-600 bg-purple-100 px-2.5 py-0.5 rounded-lg">4-cü Oyun</span>
+                                <h3 class="text-lg font-black text-slate-800 mt-1">YADDAŞ İŞIĞI</h3>
+                                <p class="text-xs font-bold text-slate-500">Ekranda göstərilən sözü yadda saxla və düzgün tərcüməsini seç</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-slate-400 text-lg"></i>
+                    </button>
+                </div>
             </div>
 
             <!-- SÖZLƏRİM BÖLMƏSİ -->
@@ -444,10 +514,151 @@
         <button onclick="switchTab('words')" id="mob-nav-words" class="mob-nav flex flex-col items-center p-2 text-slate-400 font-bold text-xs">
             <i class="fa-solid fa-book text-xl mb-1"></i> Sözlərim
         </button>
+        <button onclick="switchTab('games')" id="mob-nav-games" class="mob-nav flex flex-col items-center p-2 text-slate-400 font-bold text-xs">
+            <i class="fa-solid fa-gamepad text-xl mb-1"></i> Oyunlar
+        </button>
         <button onclick="switchTab('profile')" id="mob-nav-profile" class="mob-nav flex flex-col items-center p-2 text-slate-400 font-bold text-xs">
             <i class="fa-solid fa-user text-xl mb-1"></i> Profil
         </button>
     </nav>
+
+    <!-- 1-Cİ OYUN: PAYIZ OYUNU TAM EKRAN -->
+    <div id="payiz-game-modal" class="fixed inset-0 bg-gradient-to-b from-amber-50 via-orange-50 to-amber-100 hidden flex-col z-50">
+        <div class="max-w-3xl w-full mx-auto px-4 py-4 flex items-center justify-between gap-3">
+            <button type="button" onclick="closePayizGame()" class="text-slate-600 hover:text-slate-900 font-black text-sm flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border-2 border-amber-200 cursor-pointer">
+                <i class="fa-solid fa-xmark text-lg"></i> Çıx
+            </button>
+            <span class="font-black text-amber-800 text-lg">PAYIZ OYUNU</span>
+            <span id="payiz-score-badge" class="font-black text-sm bg-white text-emerald-700 px-3.5 py-2 rounded-xl border-2 border-emerald-200">Xal: 0</span>
+        </div>
+
+        <div class="flex-1 max-w-2xl w-full mx-auto px-4 flex flex-col justify-between pb-4 gap-3 min-h-0">
+            <!-- Düşən Söz Sahəsi -->
+            <div id="payiz-fall-arena" class="relative flex-1 min-h-[220px] bg-white/85 rounded-3xl border-2 border-amber-200 overflow-hidden shadow-inner">
+                <div id="payiz-falling-word" style="top: 12px; left: 50%; transform: translateX(-50%);" class="absolute bg-amber-500 text-white font-black text-xl sm:text-2xl px-6 py-3 rounded-2xl shadow-lg border-b-4 border-amber-700 whitespace-nowrap">
+                    Hello
+                </div>
+            </div>
+
+            <!-- 3 Azərbaycanca Cavab Seçimi -->
+            <div id="payiz-options-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+
+            <!-- Ekranın Altına Düşüb Orda Qalan Səhv Sözlər (Həm Mənası, Həm İngiliscə Sözü) -->
+            <div class="bg-rose-50/95 border-2 border-rose-200 rounded-2xl p-3 max-h-36 overflow-y-auto">
+                <p class="text-xs font-black uppercase text-rose-700 mb-2">Düşən / Səhv Sözlər (İngiliscə və Mənası)</p>
+                <div id="payiz-dropped-list" class="flex flex-wrap gap-2">
+                    <span id="payiz-dropped-empty" class="text-xs font-bold text-rose-400">Hələ səhv söz yoxdur</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2-Cİ OYUN: SÖZÜ TAMAMLA TAM EKRAN -->
+    <div id="complete-word-modal" class="fixed inset-0 bg-slate-50 hidden flex-col z-50">
+        <div class="max-w-3xl w-full mx-auto px-4 py-5 flex items-center justify-between gap-3 bg-white border-b-2 border-slate-200">
+            <button type="button" onclick="closeCompleteWordGame()" class="text-slate-500 hover:text-slate-800 font-black text-sm flex items-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-xmark text-xl"></i> Bağla
+            </button>
+            <span class="font-black text-sky-600 text-lg">SÖZÜ TAMAMLA</span>
+            <span id="cw-progress-badge" class="font-black text-xs bg-sky-50 text-sky-700 px-3 py-1.5 rounded-xl border border-sky-200">Cümlə 1 / 10</span>
+        </div>
+
+        <div id="cw-play-stage" class="flex-1 max-w-2xl w-full mx-auto px-4 flex flex-col justify-center gap-6 py-6">
+            <div class="bg-white p-6 rounded-3xl border-2 border-slate-200 shadow-sm space-y-2">
+                <p class="text-xs font-black uppercase text-sky-500">İngiliscə Cümləni Tamamla</p>
+                <h2 id="cw-sentence-display" class="text-2xl sm:text-3xl font-black text-slate-800 leading-snug"></h2>
+                <p id="cw-az-hint" class="text-sm font-bold text-slate-500"></p>
+            </div>
+
+            <div class="space-y-3">
+                <input id="cw-word-input" type="text" placeholder="Tamamlayan sözü yaz və ya aşağıdakı düz/səhv sözlərdən seç..." class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-300 focus:border-sky-500 focus:outline-none font-extrabold text-base text-slate-800 bg-white">
+                <div id="cw-word-chips" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <button type="button" onclick="submitCompleteWordAnswer()" class="btn-3d bg-sky-500 hover:bg-sky-400 border-sky-700 text-white font-black py-3.5 px-6 rounded-2xl cursor-pointer transition">
+                Təsdiqlə və Növbətiyə Keç
+            </button>
+        </div>
+
+        <!-- Sonda Ekranın Ortasında Nəticə Cədvəli -->
+        <div id="cw-result-stage" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-slate-200 space-y-5 text-center">
+                <h3 class="text-2xl font-black text-slate-800">Nəticə Cədvəli</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">
+                        <p class="text-xs font-black uppercase text-emerald-700">Düz</p>
+                        <p id="cw-correct-count" class="text-3xl font-black text-emerald-600 mt-1">0</p>
+                    </div>
+                    <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4">
+                        <p class="text-xs font-black uppercase text-rose-700">Səhv</p>
+                        <p id="cw-wrong-count" class="text-3xl font-black text-rose-600 mt-1">0</p>
+                    </div>
+                </div>
+                <div class="max-h-52 overflow-y-auto border border-slate-200 rounded-2xl text-left">
+                    <table class="w-full text-xs">
+                        <thead class="bg-slate-100 text-slate-600 font-black uppercase">
+                            <tr>
+                                <th class="p-2.5">#</th>
+                                <th class="p-2.5">Yazılan</th>
+                                <th class="p-2.5">Düz söz</th>
+                                <th class="p-2.5">Durum</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cw-result-table-body" class="divide-y divide-slate-100 font-bold"></tbody>
+                    </table>
+                </div>
+                <div class="flex gap-2.5">
+                    <button type="button" onclick="openCompleteWordGame()" class="flex-1 btn-3d bg-sky-500 hover:bg-sky-400 border-sky-700 text-white font-black py-3 rounded-2xl cursor-pointer">
+                        Yenidən Oyna
+                    </button>
+                    <button type="button" onclick="closeCompleteWordGame()" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 font-black text-slate-700 cursor-pointer">
+                        Bağla
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3-CÜ OYUN: SÜRƏTLİ CÜTLƏŞDİRMƏ -->
+    <div id="speed-match-modal" class="fixed inset-0 bg-emerald-50 hidden flex-col z-50">
+        <div class="max-w-3xl w-full mx-auto px-4 py-5 flex items-center justify-between gap-3 bg-white border-b-2 border-emerald-200">
+            <button type="button" onclick="closeSpeedMatchGame()" class="text-slate-500 hover:text-slate-800 font-black text-sm flex items-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-xmark text-xl"></i> Bağla
+            </button>
+            <span class="font-black text-emerald-600 text-lg">SÜRƏTLİ CÜTLƏŞDİRMƏ</span>
+            <span id="sm-score-badge" class="font-black text-xs bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-xl border border-emerald-200">Cüt: 0 / 5</span>
+        </div>
+
+        <div class="flex-1 max-w-2xl w-full mx-auto px-4 flex flex-col justify-center gap-5 py-6">
+            <p class="text-center text-sm font-extrabold text-slate-600">İngiliscə sözü seç, sonra Azərbaycanca qarşılığına bas:</p>
+            <div class="grid grid-cols-2 gap-4">
+                <div id="sm-left-col" class="flex flex-col gap-2.5"></div>
+                <div id="sm-right-col" class="flex flex-col gap-2.5"></div>
+            </div>
+            <p id="sm-status-msg" class="text-center font-black text-sm text-emerald-700 min-h-[24px]"></p>
+        </div>
+    </div>
+
+    <!-- 4-CÜ OYUN: YADDAŞ İŞIĞI -->
+    <div id="memory-flash-modal" class="fixed inset-0 bg-purple-50 hidden flex-col z-50">
+        <div class="max-w-3xl w-full mx-auto px-4 py-5 flex items-center justify-between gap-3 bg-white border-b-2 border-purple-200">
+            <button type="button" onclick="closeMemoryFlashGame()" class="text-slate-500 hover:text-slate-800 font-black text-sm flex items-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-xmark text-xl"></i> Bağla
+            </button>
+            <span class="font-black text-purple-600 text-lg">YADDAŞ İŞIĞI</span>
+            <span id="mf-round-badge" class="font-black text-xs bg-purple-50 text-purple-700 px-3 py-1.5 rounded-xl border border-purple-200">Raund 1 / 6</span>
+        </div>
+
+        <div class="flex-1 max-w-2xl w-full mx-auto px-4 flex flex-col justify-center gap-6 py-6 text-center">
+            <div id="mf-flash-card" class="bg-white p-8 rounded-3xl border-2 border-purple-200 shadow-sm">
+                <p id="mf-flash-label" class="text-xs font-black uppercase text-purple-500 mb-2">Yadda saxla</p>
+                <h2 id="mf-flash-word" class="text-3xl sm:text-4xl font-black text-slate-800"></h2>
+            </div>
+
+            <div id="mf-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <p id="mf-feedback" class="font-black text-base text-purple-700 min-h-[24px]"></p>
+        </div>
+    </div>
 
     <!-- HƏDİYYƏ SANDIĞI TAM EKRAN MODAL -->
     <div id="chest-modal" class="fixed inset-0 z-50 hidden flex-col items-center justify-center p-6 text-white transition-colors duration-300" style="background: linear-gradient(135deg, #4f46e5, #0ea5e9);">
@@ -1170,14 +1381,18 @@
                 'Restoran və Sifariş', 'Nəqliyyat və Yol', 'Ailə və Yaxınlar', 'Rənglər və Formalar',
                 'Rəqəmlər və Hesab', 'İdman və Hərəkət', 'Musiqi və İncəsənət', 'Texnologiya və İnternet',
                 'Şəhər Həyatı', 'Tətil və İstirahət', 'Peşələr və Bacarıqlar', 'Hisslər və Seçimlər',
-                'Təcili Kömək', 'Mədəniyyət və Adətlər', 'Yekun Səlis Danışıq'
+                'Təcili Kömək', 'Mədəniyyət və Adətlər', 'Yekun Səlis Danışıq',
+                'Səhər Rutini', 'Kitabxana və Oxu', 'Bazar və Meyvələr', 'İdman Zalı', 'Səyahət Qeydləri',
+                'Kino və Teatr', 'Texniki Dəstək', 'Sağlam Vərdişlər', 'Yeni Dostlar', 'Təbiət Gəzintisi',
+                'Gündəlik Söhbət', 'İş Müsahibəsi', 'Ev Təsərrüfatı', 'Bayram Hazırlığı', 'Usta Danışıq',
+                'Qabaqcıl İfadələr', 'Sürətli Anlama', 'Müzakirə və Fikir', 'Planlaşdırma', 'Yekun Sınaq'
             ];
 
-            const allThirtySections = baseFifteenSections.slice();
-            for (let i = 0; i < 15; i++) {
+            const allFiftySections = baseFifteenSections.slice();
+            for (let i = 0; i < 35; i++) {
                 const template = baseFifteenSections[i % baseFifteenSections.length];
-                allThirtySections.push({
-                    title: extraTitles[i],
+                allFiftySections.push({
+                    title: extraTitles[i] || `Əlavə Bölmə ${i + 16}`,
                     items: template.items
                 });
             }
@@ -1298,7 +1513,7 @@
 
             const mapObj = Object.prototype.hasOwnProperty.call(langWordMaps, langKey) ? langWordMaps[langKey] : null;
 
-            return allThirtySections.map(sec => {
+            return allFiftySections.map(sec => {
                 const mappedItems = sec.items.map(it => {
                     if (!mapObj) return it;
                     const newW = it.w && mapObj[it.w] ? mapObj[it.w] : it.w;
@@ -1510,6 +1725,67 @@
         let placementIndex = 0;
         let placementScore = 0;
         let placementSelected = null;
+
+        // 1-ci Oyun (PAYIZ OYUNU) vəziyyəti
+        const PAYIZ_BANK = [
+            { en: 'Hello', az: 'Salam', wrongAz: ['Sağ ol', 'Su'] },
+            { en: 'Water', az: 'Su', wrongAz: ['Çörək', 'Dost'] },
+            { en: 'Friend', az: 'Dost', wrongAz: ['Bilet', 'Küçə'] },
+            { en: 'Coffee', az: 'Qəhvə', wrongAz: ['Saat', 'Açar'] },
+            { en: 'Book', az: 'Kitab', wrongAz: ['Yağış', 'Masa'] },
+            { en: 'Sun', az: 'Günəş', wrongAz: ['Qatar', 'Dükkan'] },
+            { en: 'Teacher', az: 'Müəllim', wrongAz: ['Bilet', 'Külək'] },
+            { en: 'Happy', az: 'Xoşbəxt', wrongAz: ['Yorğun', 'Açıq'] },
+            { en: 'Ticket', az: 'Bilet', wrongAz: ['Çörək', 'Gül'] },
+            { en: 'Today', az: 'Bu gün', wrongAz: ['Dünən', 'Xəritə'] }
+        ];
+        let payizTimer = null;
+        let payizTopPx = 12;
+        let payizCurrent = null;
+        let payizScore = 0;
+        let payizIdx = 0;
+        let payizDroppedWords = [];
+
+        // 2-ci Oyun (SÖZÜ TAMAMLA) vəziyyəti
+        const COMPLETE_WORD_SENTENCES = [
+            { before: 'I drink', after: 'every morning.', ans: 'water', az: 'Mən hər səhər su içirəm.', choices: ['water', 'train', 'street'] },
+            { before: 'She reads a good', after: 'at night.', ans: 'book', az: 'O, gecələr yaxşı kitab oxuyur.', choices: ['book', 'coffee', 'bag'] },
+            { before: 'We want one', after: 'to London.', ans: 'ticket', az: 'Biz Londona bir bilet istəyirik.', choices: ['ticket', 'apple', 'chair'] },
+            { before: 'My', after: 'is very kind.', ans: 'friend', az: 'Mənim dostum çox mehribandır.', choices: ['friend', 'door', 'rain'] },
+            { before: 'Please open the', after: 'now.', ans: 'window', az: 'Zəhmət olmasa pəncərəni indi aç.', choices: ['window', 'bread', 'key'] },
+            { before: 'The', after: 'is warm today.', ans: 'sun', az: 'Bu gün günəş istidir.', choices: ['sun', 'menu', 'card'] },
+            { before: 'They eat fresh', after: 'for breakfast.', ans: 'bread', az: 'Onlar səhər yeməyinə təzə çörək yeyirlər.', choices: ['bread', 'map', 'bus'] },
+            { before: 'Our', after: 'starts at nine.', ans: 'lesson', az: 'Dərsimiz doqquzda başlayır.', choices: ['lesson', 'shoe', 'cloud'] },
+            { before: 'I need a cup of', after: 'please.', ans: 'coffee', az: 'Mənə bir fincan qəhvə lazımdır, zəhmət olmasa.', choices: ['coffee', 'tree', 'shoe'] },
+            { before: 'He lives in a big', after: '.', ans: 'city', az: 'O, böyük şəhərdə yaşayır.', choices: ['city', 'spoon', 'leaf'] }
+        ];
+        let cwQueue = [];
+        let cwIndex = 0;
+        let cwResults = [];
+
+        // 3-cü Oyun (SÜRƏTLİ CÜTLƏŞDİRMƏ) vəziyyəti
+        const SPEED_PAIRS = [
+            { en: 'Apple', az: 'Alma' },
+            { en: 'House', az: 'Ev' },
+            { en: 'School', az: 'Məktəb' },
+            { en: 'Night', az: 'Gecə' },
+            { en: 'Star', az: 'Ulduz' }
+        ];
+        let smSelectedEn = null;
+        let smMatchedCount = 0;
+
+        // 4-cü Oyun (YADDAŞ İŞIĞI) vəziyyəti
+        const MEMORY_ITEMS = [
+            { en: 'Moon', az: 'Ay', opts: ['Ay', 'Günəş', 'Yol', 'Pul'] },
+            { en: 'Key', az: 'Açar', opts: ['Açar', 'Çanta', 'Səhər', 'Dəniz'] },
+            { en: 'Rain', az: 'Yağış', opts: ['Yağış', 'Dağ', 'Bilet', 'Saat'] },
+            { en: 'Smile', az: 'Gülümsəmək', opts: ['Gülümsəmək', 'Yazmaq', 'Gözləmək', 'Almaq'] },
+            { en: 'City', az: 'Şəhər', opts: ['Şəhər', 'Meşə', 'Ad', 'Gün'] },
+            { en: 'Dream', az: 'Arzu', opts: ['Arzu', 'Qapı', 'Çay', 'Dost'] }
+        ];
+        let mfIndex = 0;
+        let mfScore = 0;
+        let mfHiddenPhase = false;
 
         let deferredInstallPrompt = null;
         window.addEventListener('beforeinstallprompt', (e) => {
@@ -2360,7 +2636,6 @@
                 `;
                 container.appendChild(div);
 
-                // Hər 5 bölmədən bir hədiyyə sandığı (5-6 arası, 10-11 arası, ... 30-dan sonra)
                 if ((idx + 1) % 5 === 0) {
                     const chestId = `${state.lang}_chest_${idx + 1}`;
                     const claimedXp = state.claimedChests && state.claimedChests[chestId];
@@ -2410,7 +2685,7 @@
         }
 
         function switchTab(tab) {
-            ['learn', 'quests', 'words', 'profile'].forEach(t => {
+            ['learn', 'quests', 'games', 'words', 'profile'].forEach(t => {
                 const tabEl = document.getElementById(`tab-${t}`);
                 if (tabEl) tabEl.classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`nav-${t}`);
@@ -2429,6 +2704,381 @@
             if (tab === 'words') {
                 renderSavedWordsTab();
             }
+        }
+
+        // 1-Cİ OYUN: PAYIZ OYUNU FUNKSİYALARI
+        function renderPayizDroppedList() {
+            const box = document.getElementById('payiz-dropped-list');
+            if (!box) return;
+            if (payizDroppedWords.length === 0) {
+                box.innerHTML = `<span id="payiz-dropped-empty" class="text-xs font-bold text-rose-400">Hələ səhv söz yoxdur</span>`;
+                return;
+            }
+            box.innerHTML = payizDroppedWords.map(item => `
+                <div class="bg-white border border-rose-200 rounded-xl px-3 py-1.5 text-xs font-extrabold text-rose-700 shadow-2xs">
+                    ${item.en} — <span class="text-slate-700">${item.az}</span>
+                </div>
+            `).join('');
+        }
+
+        function recordPayizWrongWord(wordObj) {
+            if (!wordObj) return;
+            const exists = payizDroppedWords.some(x => x.en === wordObj.en && x.az === wordObj.az);
+            if (!exists) {
+                payizDroppedWords.push({ en: wordObj.en, az: wordObj.az });
+            }
+            renderPayizDroppedList();
+        }
+
+        function spawnPayizWord() {
+            clearInterval(payizTimer);
+            payizCurrent = PAYIZ_BANK[payizIdx % PAYIZ_BANK.length];
+            payizIdx++;
+            payizTopPx = 12;
+
+            const wordEl = document.getElementById('payiz-falling-word');
+            const arenaEl = document.getElementById('payiz-fall-arena');
+            if (wordEl) {
+                wordEl.innerText = payizCurrent.en;
+                wordEl.style.top = `${payizTopPx}px`;
+            }
+
+            const opts = [payizCurrent.az, ...payizCurrent.wrongAz].sort(() => Math.random() - 0.5);
+            const gridEl = document.getElementById('payiz-options-grid');
+            if (gridEl) {
+                gridEl.innerHTML = opts.map(opt => `
+                    <button type="button" onclick="choosePayizAnswer('${opt.replace(/'/g, "\\'")}')" class="btn-3d bg-white hover:bg-amber-50 border-amber-300 text-slate-800 font-black py-3.5 px-4 rounded-2xl text-sm cursor-pointer transition">
+                        ${opt}
+                    </button>
+                `).join('');
+            }
+
+            payizTimer = setInterval(() => {
+                if (!payizCurrent || !arenaEl || !wordEl) return;
+                payizTopPx += 3.2;
+                wordEl.style.top = `${payizTopPx}px`;
+                const maxBottom = Math.max(40, arenaEl.clientHeight - wordEl.offsetHeight - 8);
+                if (payizTopPx >= maxBottom) {
+                    const missed = payizCurrent;
+                    recordPayizWrongWord(missed);
+                    playEffectSound('wrong');
+                    spawnPayizWord();
+                }
+            }, 60);
+        }
+
+        function choosePayizAnswer(chosenAz) {
+            if (!payizCurrent) return;
+            if (chosenAz === payizCurrent.az) {
+                payizScore += 10;
+                const badge = document.getElementById('payiz-score-badge');
+                if (badge) badge.innerText = `Xal: ${payizScore}`;
+                if (state) {
+                    state.xp += 2;
+                    state.dailyXp += 2;
+                    saveState();
+                }
+                playEffectSound('correct');
+                spawnPayizWord();
+            } else {
+                recordPayizWrongWord(payizCurrent);
+                playEffectSound('wrong');
+                spawnPayizWord();
+            }
+        }
+
+        function openPayizGame() {
+            clearInterval(payizTimer);
+            payizScore = 0;
+            payizIdx = 0;
+            payizDroppedWords = [];
+            const badge = document.getElementById('payiz-score-badge');
+            if (badge) badge.innerText = 'Xal: 0';
+            renderPayizDroppedList();
+
+            const modal = document.getElementById('payiz-game-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            spawnPayizWord();
+        }
+
+        function closePayizGame() {
+            clearInterval(payizTimer);
+            payizCurrent = null;
+            const modal = document.getElementById('payiz-game-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 2-Cİ OYUN: SÖZÜ TAMAMLA FUNKSİYALARI
+        function openCompleteWordGame() {
+            cwQueue = COMPLETE_WORD_SENTENCES.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+            cwIndex = 0;
+            cwResults = [];
+
+            const resStage = document.getElementById('cw-result-stage');
+            if (resStage) {
+                resStage.classList.add('hidden');
+                resStage.classList.remove('flex');
+            }
+            const playStage = document.getElementById('cw-play-stage');
+            if (playStage) playStage.classList.remove('hidden');
+
+            const modal = document.getElementById('complete-word-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderCompleteWordStep();
+        }
+
+        function renderCompleteWordStep() {
+            const item = cwQueue[cwIndex];
+            if (!item) return;
+
+            document.getElementById('cw-progress-badge').innerText = `Cümlə ${cwIndex + 1} / ${cwQueue.length}`;
+            document.getElementById('cw-sentence-display').innerHTML =
+                `${item.before} <span class="underline decoration-sky-500 text-sky-600 px-1">____</span> ${item.after}`;
+            document.getElementById('cw-az-hint').innerText = item.az;
+
+            const inp = document.getElementById('cw-word-input');
+            if (inp) {
+                inp.value = '';
+                inp.focus();
+            }
+
+            const chips = document.getElementById('cw-word-chips');
+            if (chips) {
+                const shuffled = item.choices.slice().sort(() => Math.random() - 0.5);
+                chips.innerHTML = shuffled.map(w => `
+                    <button type="button" onclick="pickCompleteWordChip('${w}')" class="px-3.5 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-sky-400 font-extrabold text-xs text-slate-700 cursor-pointer transition">
+                        ${w}
+                    </button>
+                `).join('');
+            }
+        }
+
+        function pickCompleteWordChip(word) {
+            const inp = document.getElementById('cw-word-input');
+            if (inp) inp.value = word;
+        }
+
+        function submitCompleteWordAnswer() {
+            const item = cwQueue[cwIndex];
+            if (!item) return;
+
+            const inp = document.getElementById('cw-word-input');
+            const typed = (inp ? inp.value : '').trim();
+            const isCorrect = typed.toLowerCase() === item.ans.toLowerCase();
+
+            cwResults.push({
+                num: cwIndex + 1,
+                typed: typed || '(boş)',
+                ans: item.ans,
+                isCorrect
+            });
+
+            playEffectSound(isCorrect ? 'correct' : 'wrong');
+            cwIndex++;
+
+            if (cwIndex < cwQueue.length) {
+                renderCompleteWordStep();
+            } else {
+                showCompleteWordResultTable();
+            }
+        }
+
+        function showCompleteWordResultTable() {
+            const correctCount = cwResults.filter(r => r.isCorrect).length;
+            const wrongCount = cwResults.length - correctCount;
+
+            document.getElementById('cw-correct-count').innerText = correctCount;
+            document.getElementById('cw-wrong-count').innerText = wrongCount;
+
+            const tbody = document.getElementById('cw-result-table-body');
+            if (tbody) {
+                tbody.innerHTML = cwResults.map(r => `
+                    <tr>
+                        <td class="p-2.5">${r.num}</td>
+                        <td class="p-2.5 ${r.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${r.typed}</td>
+                        <td class="p-2.5 text-slate-800">${r.ans}</td>
+                        <td class="p-2.5">${r.isCorrect ? '<span class="text-emerald-600 font-black">Düz</span>' : '<span class="text-rose-600 font-black">Səhv</span>'}</td>
+                    </tr>
+                `).join('');
+            }
+
+            if (state && correctCount > 0) {
+                state.xp += correctCount * 2;
+                state.dailyXp += correctCount * 2;
+                saveState();
+            }
+
+            const resStage = document.getElementById('cw-result-stage');
+            if (resStage) {
+                resStage.classList.remove('hidden');
+                resStage.classList.add('flex');
+            }
+        }
+
+        function closeCompleteWordGame() {
+            const resStage = document.getElementById('cw-result-stage');
+            if (resStage) {
+                resStage.classList.add('hidden');
+                resStage.classList.remove('flex');
+            }
+            const modal = document.getElementById('complete-word-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 3-CÜ OYUN: SÜRƏTLİ CÜTLƏŞDİRMƏ
+        function openSpeedMatchGame() {
+            smSelectedEn = null;
+            smMatchedCount = 0;
+            document.getElementById('sm-score-badge').innerText = `Cüt: 0 / ${SPEED_PAIRS.length}`;
+            document.getElementById('sm-status-msg').innerText = '';
+
+            const leftCol = document.getElementById('sm-left-col');
+            const rightCol = document.getElementById('sm-right-col');
+
+            leftCol.innerHTML = SPEED_PAIRS.map(p => `
+                <button type="button" data-en="${p.en}" onclick="selectSpeedEn(this, '${p.en}')" class="sm-en-btn btn-3d bg-white hover:bg-emerald-50 border-slate-200 text-slate-800 font-black py-3.5 px-4 rounded-2xl text-sm cursor-pointer transition">
+                    ${p.en}
+                </button>
+            `).join('');
+
+            const shuffledRight = SPEED_PAIRS.slice().sort(() => Math.random() - 0.5);
+            rightCol.innerHTML = shuffledRight.map(p => `
+                <button type="button" data-az="${p.az}" onclick="selectSpeedAz(this, '${p.az}')" class="sm-az-btn btn-3d bg-white hover:bg-sky-50 border-slate-200 text-slate-800 font-black py-3.5 px-4 rounded-2xl text-sm cursor-pointer transition">
+                    ${p.az}
+                </button>
+            `).join('');
+
+            const modal = document.getElementById('speed-match-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function selectSpeedEn(btn, enWord) {
+            if (btn.disabled) return;
+            smSelectedEn = enWord;
+            document.querySelectorAll('.sm-en-btn').forEach(b => {
+                if (!b.disabled) b.classList.remove('border-emerald-500', 'bg-emerald-50');
+            });
+            btn.classList.add('border-emerald-500', 'bg-emerald-50');
+        }
+
+        function selectSpeedAz(btn, azWord) {
+            if (btn.disabled || !smSelectedEn) return;
+            const pair = SPEED_PAIRS.find(x => x.en === smSelectedEn);
+            const msgEl = document.getElementById('sm-status-msg');
+
+            if (pair && pair.az === azWord) {
+                btn.disabled = true;
+                btn.className = 'sm-az-btn bg-emerald-500 text-white border-emerald-700 font-black py-3.5 px-4 rounded-2xl text-sm opacity-75';
+
+                const enBtn = document.querySelector(`.sm-en-btn[data-en="${smSelectedEn}"]`);
+                if (enBtn) {
+                    enBtn.disabled = true;
+                    enBtn.className = 'sm-en-btn bg-emerald-500 text-white border-emerald-700 font-black py-3.5 px-4 rounded-2xl text-sm opacity-75';
+                }
+
+                smSelectedEn = null;
+                smMatchedCount++;
+                document.getElementById('sm-score-badge').innerText = `Cüt: ${smMatchedCount} / ${SPEED_PAIRS.length}`;
+                playEffectSound('correct');
+
+                if (smMatchedCount === SPEED_PAIRS.length) {
+                    msgEl.innerText = 'Əla! Bütün cütləri tapdın (+10 XP)!';
+                    if (state) {
+                        state.xp += 10;
+                        state.dailyXp += 10;
+                        saveState();
+                    }
+                } else {
+                    msgEl.innerText = 'Düzgün cüt!';
+                }
+            } else {
+                msgEl.innerText = 'Uyğun gəlmədi, yenidən cəhd et!';
+                playEffectSound('wrong');
+            }
+        }
+
+        function closeSpeedMatchGame() {
+            const modal = document.getElementById('speed-match-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 4-CÜ OYUN: YADDAŞ İŞIĞI
+        function openMemoryFlashGame() {
+            mfIndex = 0;
+            mfScore = 0;
+            document.getElementById('mf-feedback').innerText = '';
+            const modal = document.getElementById('memory-flash-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderMemoryFlashRound();
+        }
+
+        function renderMemoryFlashRound() {
+            const item = MEMORY_ITEMS[mfIndex];
+            if (!item) return;
+
+            mfHiddenPhase = false;
+            document.getElementById('mf-round-badge').innerText = `Raund ${mfIndex + 1} / ${MEMORY_ITEMS.length}`;
+            document.getElementById('mf-flash-label').innerText = 'Yadda saxla';
+            document.getElementById('mf-flash-word').innerText = item.en;
+
+            const grid = document.getElementById('mf-options-grid');
+            grid.innerHTML = item.opts.map(opt => `
+                <button type="button" onclick="answerMemoryFlash('${opt.replace(/'/g, "\\'")}')" class="btn-3d bg-white hover:bg-purple-50 border-purple-200 text-slate-800 font-black py-3.5 px-4 rounded-2xl text-sm cursor-pointer transition">
+                    ${opt}
+                </button>
+            `).join('');
+
+            setTimeout(() => {
+                if (mfHiddenPhase) return;
+                const wordEl = document.getElementById('mf-flash-word');
+                const labelEl = document.getElementById('mf-flash-label');
+                if (wordEl && labelEl) {
+                    labelEl.innerText = 'İndi tərcüməsini seç';
+                    wordEl.innerText = '???';
+                }
+            }, 1500);
+        }
+
+        function answerMemoryFlash(chosenAz) {
+            mfHiddenPhase = true;
+            const item = MEMORY_ITEMS[mfIndex];
+            const fb = document.getElementById('mf-feedback');
+            const isRight = chosenAz === item.az;
+
+            if (isRight) {
+                mfScore++;
+                fb.innerText = `Düzgün! (${item.en} = ${item.az})`;
+                playEffectSound('correct');
+            } else {
+                fb.innerText = `Səhv! (${item.en} = ${item.az})`;
+                playEffectSound('wrong');
+            }
+
+            mfIndex++;
+            if (mfIndex < MEMORY_ITEMS.length) {
+                setTimeout(renderMemoryFlashRound, 700);
+            } else {
+                if (state && mfScore > 0) {
+                    state.xp += mfScore * 2;
+                    state.dailyXp += mfScore * 2;
+                    saveState();
+                }
+                fb.innerText = `Oyun bitdi! Nəticə: ${mfScore} / ${MEMORY_ITEMS.length}`;
+            }
+        }
+
+        function closeMemoryFlashGame() {
+            mfHiddenPhase = true;
+            const modal = document.getElementById('memory-flash-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
         }
 
         function openLangModal() {
@@ -2683,7 +3333,6 @@
             checkBtn.disabled = true;
             checkBtn.className = 'ml-auto btn-3d bg-slate-200 text-slate-400 border-slate-300 font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-not-allowed transition';
 
-            // Yalnız 6-cı suala keçəndə (qIndex === 5) quş çıxsın
             if (!activeLesson.isRetryPhase && qIndex === 5 && !birdShownForSixth) {
                 birdShownForSixth = true;
                 showBirdMilestone();
