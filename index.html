@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>LİNGO - İnteraktiv Dil Öyrənmə Tətbiqi</title>
     <link rel="icon" type="image/jpeg" href="icon.jpg">
     <link rel="apple-touch-icon" href="icon.jpg">
@@ -15,6 +17,44 @@
             font-family: 'Nunito', sans-serif;
             background-color: #f0f4f8;
             user-select: none;
+        }
+        body.dark-mode {
+            background-color: #0b1120 !important;
+            color: #f1f5f9 !important;
+        }
+        body.dark-mode header,
+        body.dark-mode nav,
+        body.dark-mode #lesson-footer,
+        body.dark-mode #lesson-modal,
+        body.dark-mode #complete-word-modal,
+        body.dark-mode #speed-match-modal,
+        body.dark-mode #memory-flash-modal,
+        body.dark-mode #placement-modal {
+            background-color: #111827 !important;
+            border-color: #1f2937 !important;
+            color: #f1f5f9 !important;
+        }
+        body.dark-mode .bg-white {
+            background-color: #1e293b !important;
+            color: #f1f5f9 !important;
+        }
+        body.dark-mode .bg-slate-50,
+        body.dark-mode .bg-slate-100 {
+            background-color: #0f172a !important;
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .border-slate-200,
+        body.dark-mode .border-slate-300 {
+            border-color: #334155 !important;
+        }
+        body.dark-mode .text-slate-800,
+        body.dark-mode .text-slate-700 {
+            color: #f8fafc !important;
+        }
+        body.dark-mode .text-slate-600,
+        body.dark-mode .text-slate-500,
+        body.dark-mode .text-slate-400 {
+            color: #94a3b8 !important;
         }
         .btn-3d {
             transition: all 0.1s ease;
@@ -116,6 +156,25 @@
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
 
+    <!-- EKRAN PANELİ / YENƏ GƏL UZUN XANASI -->
+    <div id="come-back-banner" class="hidden fixed top-20 right-4 left-4 sm:left-auto sm:w-[370px] z-50 bg-slate-900 text-white border-2 border-emerald-400 rounded-2xl px-4 py-3.5 shadow-2xl items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-400 text-xl shrink-0">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                    <span id="come-back-streak" class="text-base font-black text-orange-400">1</span>
+                    <span class="text-xs font-black uppercase tracking-wider text-emerald-300">Günlük Seri</span>
+                </div>
+                <p class="text-sm font-black text-white truncate">Yenə gəl</p>
+            </div>
+        </div>
+        <button type="button" onclick="hideComeBackBanner()" class="text-slate-300 hover:text-white px-2 py-1 rounded-lg cursor-pointer shrink-0">
+            <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+    </div>
+
     <!-- QEYDİYYAT AXINI EKRANI -->
     <div id="auth-screen" class="fixed inset-0 bg-gradient-to-br from-emerald-500 to-sky-600 z-50 flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-6 my-auto">
@@ -148,7 +207,7 @@
 
                 <div>
                     <label class="block text-xs font-black uppercase text-slate-500 mb-1.5">Adın</label>
-                    <input id="reg-name" type="text" placeholder="Adını yaz..." class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-slate-700">
+                    <input id="reg-name" type="text" maxlength="40" placeholder="Adını yaz..." class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-slate-700">
                 </div>
 
                 <div>
@@ -340,6 +399,20 @@
                     </button>
                 </div>
 
+                <!-- ANA EKRAN GÜNLÜK SERİ KARTI -->
+                <div id="home-streak-card" class="bg-white border-2 border-orange-200 rounded-3xl p-4 shadow-sm flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-500 flex items-center justify-center text-2xl shrink-0">
+                            <i class="fa-solid fa-fire"></i>
+                        </div>
+                        <div>
+                            <p class="text-[11px] font-black uppercase text-orange-500">Ana Ekran Kartı</p>
+                            <h3 class="text-base font-black text-slate-800">Günlük Seri: <span id="home-streak-value" class="text-orange-500">1</span> gün</h3>
+                        </div>
+                    </div>
+                    <span class="text-xs font-black bg-orange-50 text-orange-600 border border-orange-200 px-3 py-1 rounded-xl">Aktiv</span>
+                </div>
+
                 <div id="enrolled-langs-bar" class="flex flex-wrap gap-2"></div>
 
                 <div id="lesson-path" class="flex flex-col items-center gap-6 py-4"></div>
@@ -441,7 +514,7 @@
                             <span class="w-5 h-0.5 bg-slate-600 rounded-full"></span>
                         </button>
 
-                        <div id="profile-menu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl border-2 border-slate-200 shadow-xl py-2 z-40">
+                        <div id="profile-menu" onclick="event.stopPropagation()" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl border-2 border-slate-200 shadow-xl py-2 z-40">
                             <button onclick="openEditNameModal()" class="w-full text-left px-4 py-2.5 text-sm font-extrabold text-slate-700 hover:bg-slate-50 flex items-center gap-3">
                                 <i class="fa-solid fa-pen text-sky-500 w-4"></i> Adı Redaktə Et
                             </button>
@@ -451,6 +524,33 @@
                             <button onclick="openNewLangPanel()" class="w-full text-left px-4 py-2.5 text-sm font-extrabold text-indigo-600 hover:bg-indigo-50 flex items-center gap-3">
                                 <i class="fa-solid fa-language w-4"></i> Yeni dil seç
                             </button>
+                            <button onclick="triggerScreenPanel()" class="w-full text-left px-4 py-2.5 text-sm font-extrabold text-slate-700 hover:bg-slate-50 flex items-center gap-3">
+                                <i class="fa-solid fa-tv text-purple-500 w-4"></i> Ekran paneli
+                            </button>
+
+                            <!-- GÜNLÜK SERİ KARTI İDARƏETMƏSİ -->
+                            <div id="streak-card-menu-row" class="px-4 py-2.5 text-sm font-extrabold text-slate-700 hover:bg-slate-50 flex items-center justify-between gap-2">
+                                <span class="flex items-center gap-2 truncate">
+                                    <i class="fa-solid fa-fire text-orange-500 w-4"></i> Günlük Seri kartı
+                                </span>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button id="streak-toggle-btn" type="button" onclick="toggleStreakCardActive()" class="px-2 py-1 rounded-lg text-[11px] font-black bg-emerald-100 text-emerald-700 hover:bg-emerald-200 cursor-pointer">
+                                        Aktiv
+                                    </button>
+                                    <button type="button" onclick="deleteStreakCard()" class="px-2 py-1 rounded-lg text-[11px] font-black bg-rose-100 text-rose-700 hover:bg-rose-200 cursor-pointer" title="Sil">
+                                        Sil
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- GECƏ REJİMİ KEÇİDİ (HESABDAN ÇIX ÜZƏRİNDƏ) -->
+                            <button type="button" onclick="toggleDarkMode()" class="w-full text-left px-4 py-2.5 text-sm font-extrabold text-slate-700 hover:bg-slate-50 flex items-center justify-between gap-2">
+                                <span class="flex items-center gap-3">
+                                    <i class="fa-solid fa-moon text-indigo-500 w-4"></i> Gecə rejimi
+                                </span>
+                                <span id="dark-mode-badge" class="px-2 py-0.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600">Deaktiv</span>
+                            </button>
+
                             <div class="my-1 border-t border-slate-100"></div>
                             <button onclick="logoutAccount()" class="w-full text-left px-4 py-2.5 text-sm font-extrabold text-amber-600 hover:bg-amber-50 flex items-center gap-3">
                                 <i class="fa-solid fa-right-from-bracket w-4"></i> Hesabdan Çıx
@@ -536,17 +636,14 @@
         </div>
 
         <div class="flex-1 max-w-2xl w-full mx-auto px-4 flex flex-col justify-between pb-4 gap-3 min-h-0">
-            <!-- Düşən Söz Sahəsi -->
             <div id="payiz-fall-arena" class="relative flex-1 min-h-[220px] bg-white/85 rounded-3xl border-2 border-amber-200 overflow-hidden shadow-inner">
                 <div id="payiz-falling-word" style="top: 12px; left: 50%; transform: translateX(-50%);" class="absolute bg-amber-500 text-white font-black text-xl sm:text-2xl px-6 py-3 rounded-2xl shadow-lg border-b-4 border-amber-700 whitespace-nowrap">
                     Hello
                 </div>
             </div>
 
-            <!-- 3 Azərbaycanca Cavab Seçimi -->
             <div id="payiz-options-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
 
-            <!-- Ekranın Altına Düşüb Orda Qalan Səhv Sözlər (Həm Mənası, Həm İngiliscə Sözü) -->
             <div class="bg-rose-50/95 border-2 border-rose-200 rounded-2xl p-3 max-h-36 overflow-y-auto">
                 <p class="text-xs font-black uppercase text-rose-700 mb-2">Düşən / Səhv Sözlər (İngiliscə və Mənası)</p>
                 <div id="payiz-dropped-list" class="flex flex-wrap gap-2">
@@ -574,7 +671,7 @@
             </div>
 
             <div class="space-y-3">
-                <input id="cw-word-input" type="text" placeholder="Tamamlayan sözü yaz və ya aşağıdakı düz/səhv sözlərdən seç..." class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-300 focus:border-sky-500 focus:outline-none font-extrabold text-base text-slate-800 bg-white">
+                <input id="cw-word-input" type="text" maxlength="40" placeholder="Tamamlayan sözü yaz və ya aşağıdakı düz/səhv sözlərdən seç..." class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-300 focus:border-sky-500 focus:outline-none font-extrabold text-base text-slate-800 bg-white">
                 <div id="cw-word-chips" class="flex flex-wrap gap-2"></div>
             </div>
 
@@ -583,7 +680,6 @@
             </button>
         </div>
 
-        <!-- Sonda Ekranın Ortasında Nəticə Cədvəli -->
         <div id="cw-result-stage" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
             <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-slate-200 space-y-5 text-center">
                 <h3 class="text-2xl font-black text-slate-800">Nəticə Cədvəli</h3>
@@ -747,7 +843,7 @@
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <input id="edit-name-input" type="text" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none font-bold text-slate-700" placeholder="Yeni istifadəçi adı">
+            <input id="edit-name-input" type="text" maxlength="40" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none font-bold text-slate-700" placeholder="Yeni istifadəçi adı">
             <button onclick="saveEditedName()" class="w-full btn-3d bg-sky-500 hover:bg-sky-400 border-sky-700 text-white font-black py-3 rounded-2xl">
                 Yadda Saxla
             </button>
@@ -811,7 +907,6 @@
         </div>
 
         <div id="lesson-stage" class="flex-1 max-w-2xl w-full mx-auto px-4 flex flex-col justify-center pb-10 relative">
-            <!-- 6-cı Suala Keçəndə Qəfil Ortaya Çıxan Quş -->
             <div id="bird-milestone-popup" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="hideBirdMilestone()">
                 <div id="bird-milestone-card" class="bg-white border-4 border-emerald-400 rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl bird-pop-enter" onclick="event.stopPropagation()">
                     <div id="bird-avatar-wrap" class="w-28 h-28 mx-auto mb-3 bg-emerald-50 rounded-full flex items-center justify-center border-2 border-emerald-200 p-2 bird-wiggle">
@@ -847,7 +942,6 @@
                 </div>
             </div>
 
-            <!-- Bütün Suallar və Səhv Təkrarları Bitəndə Qələbə Sevinci -->
             <div id="victory-celebration-popup" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 flex items-center justify-center p-4">
                 <div class="bg-white border-4 border-amber-400 rounded-3xl p-7 max-w-xs w-full text-center shadow-2xl bird-pop-enter">
                     <div class="w-32 h-32 mx-auto mb-3 bg-amber-50 rounded-full flex items-center justify-center border-2 border-amber-200 p-2 victory-jump">
@@ -908,7 +1002,6 @@
                 <div class="bg-white border-2 border-slate-200 px-5 py-3 rounded-2xl text-xl font-black text-slate-700" id="question-word"></div>
             </div>
 
-            <!-- Cümlə qurma sahəsi -->
             <div id="sentence-builder-box" class="hidden space-y-4 mb-4">
                 <div id="built-sentence-area" class="min-h-[64px] p-3.5 rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50/60 flex flex-wrap gap-2 items-center">
                     <span id="built-placeholder" class="text-xs font-extrabold text-slate-400">Aşağıdakı sözlərdən cümləni qur...</span>
@@ -942,6 +1035,29 @@
             { bg: 'linear-gradient(135deg, #2563eb, #f59e0b)', label: 'Kral Sandığı' }
         ];
 
+        // TƏHLÜKƏSİZLİK VƏ MƏLUMAT QORUNMASI FUNKSİYALARI
+        function escapeHtml(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function sanitizeText(val, maxLen = 40) {
+            const cleaned = String(val ?? '')
+                .replace(/[\u0000-\u001F\u007F<>]/g, '')
+                .trim();
+            return cleaned.slice(0, maxLen);
+        }
+
+        function sanitizeNonNegativeInt(val, fallback = 0, maxVal = 9999999) {
+            const num = Number(val);
+            if (!Number.isFinite(num) || num < 0) return fallback;
+            return Math.min(maxVal, Math.floor(num));
+        }
+
         const memoryStorage = {};
         function safeGetItem(key) {
             try {
@@ -965,9 +1081,12 @@
             }
         }
         function safeParseJSON(raw, fallback) {
-            if (!raw) return fallback;
+            if (!raw || typeof raw !== 'string' || raw.length > 500000) return fallback;
             try {
-                return JSON.parse(raw);
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return fallback;
+                if ('__proto__' in parsed || 'constructor' in parsed || 'prototype' in parsed) return fallback;
+                return parsed;
             } catch (e) {
                 return fallback;
             }
@@ -1729,6 +1848,8 @@
         let placementScore = 0;
         let placementSelected = null;
 
+        let comeBackTimeout = null;
+
         // 1-ci Oyun (PAYIZ OYUNU) vəziyyəti
         const PAYIZ_BANK = [
             { en: 'Hello', az: 'Salam', wrongAz: ['Sağ ol', 'Su'] },
@@ -1795,6 +1916,106 @@
             e.preventDefault();
             deferredInstallPrompt = e;
         });
+
+        // GECƏ REJİMİ VƏ EKRAN PANELİ / GÜNLÜK SERİ KARTI FUNKSİYALARI
+        function applyDarkModeUI() {
+            const isDark = Boolean(state && state.darkMode);
+            document.body.classList.toggle('dark-mode', isDark);
+            const badge = document.getElementById('dark-mode-badge');
+            if (badge) {
+                badge.innerText = isDark ? 'Aktiv' : 'Deaktiv';
+                badge.className = isDark
+                    ? 'px-2 py-0.5 rounded-lg text-[11px] font-black bg-indigo-500 text-white'
+                    : 'px-2 py-0.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600';
+            }
+        }
+
+        function toggleDarkMode() {
+            if (!state) return;
+            state.darkMode = !Boolean(state.darkMode);
+            saveState();
+            applyDarkModeUI();
+        }
+
+        function showComeBackBanner() {
+            const banner = document.getElementById('come-back-banner');
+            const streakEl = document.getElementById('come-back-streak');
+            if (!banner) return;
+            const streakNum = state ? sanitizeNonNegativeInt(state.streak, 1, 99999) : 1;
+            if (streakEl) streakEl.innerText = String(streakNum);
+            banner.classList.remove('hidden');
+            banner.classList.add('flex');
+            clearTimeout(comeBackTimeout);
+            comeBackTimeout = setTimeout(() => {
+                hideComeBackBanner();
+            }, 6000);
+        }
+
+        function hideComeBackBanner() {
+            const banner = document.getElementById('come-back-banner');
+            if (banner) {
+                banner.classList.add('hidden');
+                banner.classList.remove('flex');
+            }
+        }
+
+        function triggerScreenPanel() {
+            const menu = document.getElementById('profile-menu');
+            if (menu) menu.classList.add('hidden');
+            showComeBackBanner();
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && state) {
+                showComeBackBanner();
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            if (state) {
+                showComeBackBanner();
+            }
+        });
+
+        function updateStreakCardUI() {
+            const card = document.getElementById('home-streak-card');
+            const valEl = document.getElementById('home-streak-value');
+            const menuRow = document.getElementById('streak-card-menu-row');
+            const toggleBtn = document.getElementById('streak-toggle-btn');
+
+            if (!state) return;
+            const streakVal = sanitizeNonNegativeInt(state.streak, 1, 99999);
+            if (valEl) valEl.innerText = String(streakVal);
+
+            const deleted = Boolean(state.streakCardDeleted);
+            const active = !deleted && (state.streakCardActive !== false);
+
+            if (card) {
+                card.classList.toggle('hidden', !active);
+            }
+            if (menuRow) {
+                menuRow.classList.toggle('hidden', deleted);
+            }
+            if (toggleBtn) {
+                toggleBtn.innerText = active ? 'Aktiv' : 'Deaktiv';
+                toggleBtn.className = active
+                    ? 'px-2 py-1 rounded-lg text-[11px] font-black bg-emerald-100 text-emerald-700 hover:bg-emerald-200 cursor-pointer'
+                    : 'px-2 py-1 rounded-lg text-[11px] font-black bg-slate-200 text-slate-600 hover:bg-slate-300 cursor-pointer';
+            }
+        }
+
+        function toggleStreakCardActive() {
+            if (!state || state.streakCardDeleted) return;
+            state.streakCardActive = !(state.streakCardActive !== false);
+            saveState();
+        }
+
+        function deleteStreakCard() {
+            if (!state) return;
+            state.streakCardDeleted = true;
+            state.streakCardActive = false;
+            saveState();
+        }
 
         function tickHeartsRegen(shouldSave = true) {
             if (!state) return;
@@ -1883,11 +2104,16 @@
 
         function saveState() {
             if (!state) return;
-            if (!state.enrolledLangs) state.enrolledLangs = [state.lang || 'en'];
-            if (!state.langLevels) state.langLevels = {};
-            if (!state.completedLessons) state.completedLessons = {};
-            if (!state.learnedWords) state.learnedWords = {};
-            if (!state.claimedChests) state.claimedChests = {};
+            if (!Array.isArray(state.enrolledLangs)) state.enrolledLangs = [state.lang || 'en'];
+            if (!state.langLevels || typeof state.langLevels !== 'object') state.langLevels = {};
+            if (!state.completedLessons || typeof state.completedLessons !== 'object') state.completedLessons = {};
+            if (!state.learnedWords || typeof state.learnedWords !== 'object') state.learnedWords = {};
+            if (!state.claimedChests || typeof state.claimedChests !== 'object') state.claimedChests = {};
+            state.username = sanitizeText(state.username, 40) || 'LİNGO Tələbəsi';
+            state.xp = sanitizeNonNegativeInt(state.xp, 0, 9999999);
+            state.streak = sanitizeNonNegativeInt(state.streak, 1, 99999);
+            state.dailyXp = sanitizeNonNegativeInt(state.dailyXp, 0, 999999);
+            state.dailyLessons = sanitizeNonNegativeInt(state.dailyLessons, 0, 99999);
             safeSetItem('lingo_user_profile', JSON.stringify(state));
             updateUI();
         }
@@ -1969,15 +2195,15 @@
             }
 
             container.innerHTML = words.map(item => {
-                const safeTarget = item.target.replace(/'/g, "\\'");
+                const safeTargetJs = encodeURIComponent(String(item.target || ''));
                 return `
                     <div class="bg-white p-4 rounded-2xl border-2 border-slate-200 flex items-center justify-between gap-3">
                         <div>
-                            <p class="font-black text-slate-800 text-base">${item.target}</p>
-                            <p class="font-bold text-emerald-600 text-sm">${item.az}</p>
-                            <span class="inline-block mt-1 text-[11px] font-extrabold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-lg">${item.topic}</span>
+                            <p class="font-black text-slate-800 text-base">${escapeHtml(item.target)}</p>
+                            <p class="font-bold text-emerald-600 text-sm">${escapeHtml(item.az)}</p>
+                            <span class="inline-block mt-1 text-[11px] font-extrabold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-lg">${escapeHtml(item.topic)}</span>
                         </div>
-                        <button type="button" onclick="speakWordText('${safeTarget}')" class="btn-3d bg-sky-500 hover:bg-sky-400 border-sky-700 text-white w-11 h-11 rounded-xl flex items-center justify-center shrink-0 cursor-pointer" title="Səsləndir">
+                        <button type="button" onclick="speakWordText(decodeURIComponent('${safeTargetJs}'))" class="btn-3d bg-sky-500 hover:bg-sky-400 border-sky-700 text-white w-11 h-11 rounded-xl flex items-center justify-center shrink-0 cursor-pointer" title="Səsləndir">
                             <i class="fa-solid fa-volume-high"></i>
                         </button>
                     </div>
@@ -2058,13 +2284,14 @@
         }
 
         function selectGender(g, btn) {
-            regData.gender = g;
+            const allowed = ['Kişi', 'Qadın', 'Digər'];
+            regData.gender = allowed.includes(g) ? g : 'Digər';
             const err = document.getElementById('reg-err-1');
             if (err) err.classList.add('hidden');
             document.querySelectorAll('.gender-btn').forEach(b => {
                 b.className = 'gender-btn p-3 rounded-2xl border-2 border-slate-200 font-extrabold text-sm text-slate-700 hover:bg-slate-50 transition cursor-pointer';
             });
-            const targetBtn = btn || document.querySelector(`.gender-btn[data-gender="${g}"]`);
+            const targetBtn = btn || document.querySelector(`.gender-btn[data-gender="${regData.gender}"]`);
             if (targetBtn) {
                 targetBtn.className = 'gender-btn p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-extrabold text-sm text-emerald-700 transition cursor-pointer';
             }
@@ -2075,8 +2302,8 @@
             const ageEl = document.getElementById('reg-age');
             const err = document.getElementById('reg-err-1');
 
-            const nameVal = nameEl ? nameEl.value.trim() : '';
-            const ageVal = ageEl ? ageEl.value.trim() : '';
+            const nameVal = sanitizeText(nameEl ? nameEl.value : '', 40);
+            const ageNum = Number(ageEl ? ageEl.value : '');
 
             if (!regData.gender) {
                 const activeGenderBtn = document.querySelector('.gender-btn.border-emerald-500');
@@ -2099,9 +2326,9 @@
                 }
                 return;
             }
-            if (!ageVal || Number(ageVal) < 1) {
+            if (!Number.isFinite(ageNum) || ageNum < 3 || ageNum > 120) {
                 if (err) {
-                    err.innerText = 'Zəhmət olmasa yaşını daxil et.';
+                    err.innerText = 'Zəhmət olmasa 3 ilə 120 arasında yaşını daxil et.';
                     err.classList.remove('hidden');
                 }
                 return;
@@ -2109,7 +2336,7 @@
 
             if (err) err.classList.add('hidden');
             regData.username = nameVal;
-            regData.age = ageVal;
+            regData.age = String(Math.floor(ageNum));
 
             const searchInput = document.getElementById('reg-lang-search');
             if (searchInput) searchInput.value = '';
@@ -2127,7 +2354,7 @@
             const list = document.getElementById('reg-lang-list');
             if (!list) return;
             const searchEl = document.getElementById('reg-lang-search');
-            const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+            const q = sanitizeText(searchEl ? searchEl.value : '', 40).toLowerCase();
 
             const filteredKeys = Object.keys(LANGUAGES).filter(key => {
                 const l = LANGUAGES[key];
@@ -2144,7 +2371,7 @@
                 const active = regData.lang === key;
                 return `
                     <button type="button" onclick="pickRegLang('${key}')" class="w-full p-3.5 rounded-2xl border-2 flex items-center justify-between transition text-left cursor-pointer ${active ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-slate-200 hover:bg-slate-50 text-slate-700'}">
-                        <span class="font-extrabold text-sm">${l.flag} ${l.name}</span>
+                        <span class="font-extrabold text-sm">${escapeHtml(l.flag)} ${escapeHtml(l.name)}</span>
                         <i class="fa-solid ${active ? 'fa-circle-check text-emerald-500' : 'fa-circle text-slate-200'}"></i>
                     </button>
                 `;
@@ -2152,6 +2379,7 @@
         }
 
         function pickRegLang(key) {
+            if (!Object.prototype.hasOwnProperty.call(LANGUAGES, key)) return;
             regData.lang = key;
             renderRegLangList();
         }
@@ -2177,18 +2405,19 @@
         }
 
         function finishRegistration() {
-            const reason = document.getElementById('reg-reason').value;
-            const level = document.getElementById('reg-level').value;
-            const time = document.getElementById('reg-time').value;
-            const skill = document.getElementById('reg-skill').value;
+            const reason = sanitizeText(document.getElementById('reg-reason').value, 80);
+            const level = sanitizeText(document.getElementById('reg-level').value, 80);
+            const time = sanitizeText(document.getElementById('reg-time').value, 80);
+            const skill = sanitizeText(document.getElementById('reg-skill').value, 80);
+            const chosenLang = Object.prototype.hasOwnProperty.call(LANGUAGES, regData.lang) ? regData.lang : 'en';
 
             state = {
-                username: regData.username || 'LİNGO Tələbəsi',
-                gender: regData.gender || 'Digər',
-                age: regData.age || '',
-                lang: regData.lang || 'en',
-                enrolledLangs: [regData.lang || 'en'],
-                langLevels: { [regData.lang || 'en']: level },
+                username: sanitizeText(regData.username, 40) || 'LİNGO Tələbəsi',
+                gender: sanitizeText(regData.gender, 20) || 'Digər',
+                age: sanitizeText(regData.age, 3) || '',
+                lang: chosenLang,
+                enrolledLangs: [chosenLang],
+                langLevels: { [chosenLang]: level },
                 survey: { reason, level, time, skill },
                 xp: 0,
                 streak: 1,
@@ -2198,10 +2427,14 @@
                 learnedWords: {},
                 claimedChests: {},
                 dailyXp: 0,
-                dailyLessons: 0
+                dailyLessons: 0,
+                darkMode: false,
+                streakCardActive: true,
+                streakCardDeleted: false
             };
 
             saveState();
+            applyDarkModeUI();
             hideAuthScreen();
             switchTab('learn');
         }
@@ -2209,6 +2442,7 @@
         function initAuth() {
             if (state && state.username) {
                 tickHeartsRegen(true);
+                applyDarkModeUI();
                 hideAuthScreen();
                 updateUI();
             } else {
@@ -2219,23 +2453,23 @@
         function updateUI() {
             if (!state) return;
             tickHeartsRegen(false);
-            if (!state.enrolledLangs) state.enrolledLangs = [state.lang || 'en'];
-            if (!state.langLevels) state.langLevels = {};
-            if (!state.completedLessons) state.completedLessons = {};
-            if (!state.learnedWords) state.learnedWords = {};
-            if (!state.claimedChests) state.claimedChests = {};
-            if (!LANGUAGES[state.lang]) state.lang = 'en';
+            if (!Array.isArray(state.enrolledLangs)) state.enrolledLangs = [state.lang || 'en'];
+            if (!state.langLevels || typeof state.langLevels !== 'object') state.langLevels = {};
+            if (!state.completedLessons || typeof state.completedLessons !== 'object') state.completedLessons = {};
+            if (!state.learnedWords || typeof state.learnedWords !== 'object') state.learnedWords = {};
+            if (!state.claimedChests || typeof state.claimedChests !== 'object') state.claimedChests = {};
+            if (!Object.prototype.hasOwnProperty.call(LANGUAGES, state.lang)) state.lang = 'en';
 
             const langObj = LANGUAGES[state.lang];
-            const lvl = state.langLevels[state.lang] || 'Başlanğıc';
+            const lvl = sanitizeText(state.langLevels[state.lang] || 'Başlanğıc', 50);
 
             document.getElementById('active-lang-badge').innerText = `Aktiv dil: ${langObj.name} (${lvl})`;
             document.getElementById('profile-lang').innerText = `${langObj.name} (${lvl})`;
-            document.getElementById('profile-username').innerText = state.username;
+            document.getElementById('profile-username').innerText = sanitizeText(state.username, 40);
 
             const metaParts = [];
-            if (state.gender) metaParts.push(state.gender);
-            if (state.age) metaParts.push(`${state.age} yaş`);
+            if (state.gender) metaParts.push(sanitizeText(state.gender, 20));
+            if (state.age) metaParts.push(`${sanitizeText(state.age, 3)} yaş`);
             document.getElementById('profile-meta').innerText = metaParts.join(' • ');
 
             document.getElementById('stat-streak').innerText = state.streak;
@@ -2245,6 +2479,8 @@
             document.getElementById('stat-hearts').innerText = state.hearts;
             document.getElementById('lesson-hearts').innerText = state.hearts;
 
+            applyDarkModeUI();
+            updateStreakCardUI();
             updateHeartTimerUI();
             renderEnrolledLangsBar();
             renderLessonPath();
@@ -2261,14 +2497,14 @@
                 const isActive = state.lang === key;
                 return `
                     <button type="button" onclick="switchActiveEnrolledLang('${key}')" class="px-3.5 py-1.5 rounded-xl font-extrabold text-xs border-2 transition cursor-pointer ${isActive ? 'bg-sky-500 text-white border-sky-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
-                        ${l.flag} ${l.name}
+                        ${escapeHtml(l.flag)} ${escapeHtml(l.name)}
                     </button>
                 `;
             }).join('');
         }
 
         function switchActiveEnrolledLang(key) {
-            if (!LANGUAGES[key]) return;
+            if (!Object.prototype.hasOwnProperty.call(LANGUAGES, key)) return;
             state.lang = key;
             saveState();
         }
@@ -2277,7 +2513,7 @@
             const list = document.getElementById('new-lang-list');
             if (!list) return;
             const searchEl = document.getElementById('new-lang-search');
-            const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+            const q = sanitizeText(searchEl ? searchEl.value : '', 40).toLowerCase();
 
             const filteredKeys = Object.keys(LANGUAGES).filter(key => {
                 const l = LANGUAGES[key];
@@ -2294,7 +2530,7 @@
                 const already = state && state.enrolledLangs && state.enrolledLangs.includes(key);
                 return `
                     <button type="button" onclick="beginPlacementTest('${key}')" class="w-full p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 flex items-center justify-between transition text-left cursor-pointer">
-                        <span class="font-extrabold text-slate-700">${l.flag} ${l.name}</span>
+                        <span class="font-extrabold text-slate-700">${escapeHtml(l.flag)} ${escapeHtml(l.name)}</span>
                         <span class="text-xs font-black px-2.5 py-1 rounded-lg ${already ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'}">
                             ${already ? 'Aç / Test et' : 'Seç və Ölç'}
                         </span>
@@ -2321,7 +2557,7 @@
         }
 
         function beginPlacementTest(langKey) {
-            if (!LANGUAGES[langKey]) return;
+            if (!Object.prototype.hasOwnProperty.call(LANGUAGES, langKey)) return;
             pendingLangKey = langKey;
             placementIndex = 0;
             placementScore = 0;
@@ -2350,11 +2586,14 @@
             document.getElementById('placement-step-label').innerText = `${langData.name} • Sual ${placementIndex + 1}/${questions.length}`;
             document.getElementById('placement-question').innerText = q.q;
 
-            document.getElementById('placement-options').innerHTML = q.opts.map(opt => `
-                <button type="button" onclick="selectPlacementOpt(this, '${opt.replace(/'/g, "\\'")}')" class="p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition cursor-pointer">
-                    ${opt}
-                </button>
-            `).join('');
+            document.getElementById('placement-options').innerHTML = q.opts.map(opt => {
+                const safeOpt = encodeURIComponent(String(opt));
+                return `
+                    <button type="button" onclick="selectPlacementOpt(this, decodeURIComponent('${safeOpt}'))" class="p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition cursor-pointer">
+                        ${escapeHtml(opt)}
+                    </button>
+                `;
+            }).join('');
 
             const nextBtn = document.getElementById('placement-next-btn');
             nextBtn.disabled = true;
@@ -2416,7 +2655,7 @@
                 return;
             }
 
-            const appInfo = `LİNGO Dil Öyrənmə Tətbiqi\nİstifadəçi: ${state ? state.username : 'LİNGO Tələbəsi'}\nXP: ${state ? state.xp : 0}\nSeriya: ${state ? state.streak : 1} gün`;
+            const appInfo = `LİNGO Dil Öyrənmə Tətbiqi\nİstifadəçi: ${state ? sanitizeText(state.username, 40) : 'LİNGO Tələbəsi'}\nXP: ${state ? state.xp : 0}\nSeriya: ${state ? state.streak : 1} gün`;
             const blob = new Blob([appInfo], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -2444,7 +2683,7 @@
 
         function openEditNameModal() {
             document.getElementById('profile-menu').classList.add('hidden');
-            document.getElementById('edit-name-input').value = state.username;
+            document.getElementById('edit-name-input').value = sanitizeText(state.username, 40);
             document.getElementById('edit-name-modal').classList.remove('hidden');
             document.getElementById('edit-name-modal').classList.add('flex');
         }
@@ -2455,7 +2694,7 @@
         }
 
         function saveEditedName() {
-            const newName = (document.getElementById('edit-name-input').value || '').trim();
+            const newName = sanitizeText(document.getElementById('edit-name-input').value, 40);
             if (newName) {
                 state.username = newName;
                 saveState();
@@ -2465,7 +2704,8 @@
 
         function getShareText() {
             const langName = LANGUAGES[state.lang].name;
-            return `Mən LİNGO-da ${langName} öyrənirəm! İstifadəçi: ${state.username} | ${state.xp} XP | ${state.streak} gün seriya 🚀`;
+            const safeUser = sanitizeText(state.username, 40);
+            return `Mən LİNGO-da ${langName} öyrənirəm! İstifadəçi: ${safeUser} | ${state.xp} XP | ${state.streak} gün seriya 🚀`;
         }
 
         function openShareSheet() {
@@ -2486,7 +2726,9 @@
             if (platform === 'whatsapp') url = `https://wa.me/?text=${text}`;
             if (platform === 'telegram') url = `https://t.me/share/url?text=${text}`;
             if (platform === 'twitter') url = `https://twitter.com/intent/tweet?text=${text}`;
-            if (url) window.open(url, '_blank');
+            if (url && (url.startsWith('https://wa.me/') || url.startsWith('https://t.me/') || url.startsWith('https://twitter.com/'))) {
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
         }
 
         function copyProfileLink() {
@@ -2506,6 +2748,8 @@
             document.getElementById('profile-menu').classList.add('hidden');
             safeRemoveItem('lingo_user_profile');
             state = null;
+            document.body.classList.remove('dark-mode');
+            hideComeBackBanner();
             regData = { username: '', gender: '', age: '', lang: 'en' };
             document.getElementById('reg-name').value = '';
             document.getElementById('reg-age').value = '';
@@ -2635,7 +2879,7 @@
                     <button type="button" onclick="${clickAction}" class="w-20 h-20 rounded-full flex items-center justify-center text-3xl text-white node-shadow transition ${btnClass}">
                         <i class="fa-solid ${iconClass}"></i>
                     </button>
-                    <span class="mt-2 font-extrabold text-sm text-slate-700 bg-white px-3 py-1 rounded-xl border border-slate-200">${idx + 1}. ${lesson.title}</span>
+                    <span class="mt-2 font-extrabold text-sm text-slate-700 bg-white px-3 py-1 rounded-xl border border-slate-200">${idx + 1}. ${escapeHtml(lesson.title)}</span>
                 `;
                 container.appendChild(div);
 
@@ -2672,7 +2916,7 @@
                         <div class="flex items-center gap-3 mb-2">
                             <i class="fa-solid ${q.icon} text-xl"></i>
                             <div class="flex-1">
-                                <p class="font-extrabold text-slate-800 text-sm">${q.title}</p>
+                                <p class="font-extrabold text-slate-800 text-sm">${escapeHtml(q.title)}</p>
                                 <p class="text-xs font-bold text-slate-500">${q.current} / ${q.target}</p>
                             </div>
                         </div>
@@ -2719,7 +2963,7 @@
             }
             box.innerHTML = payizDroppedWords.map(item => `
                 <div class="bg-white border border-rose-200 rounded-xl px-3 py-1.5 text-xs font-extrabold text-rose-700 shadow-2xs">
-                    ${item.en} — <span class="text-slate-700">${item.az}</span>
+                    ${escapeHtml(item.en)} — <span class="text-slate-700">${escapeHtml(item.az)}</span>
                 </div>
             `).join('');
         }
@@ -2749,11 +2993,14 @@
             const opts = [payizCurrent.az, ...payizCurrent.wrongAz].sort(() => Math.random() - 0.5);
             const gridEl = document.getElementById('payiz-options-grid');
             if (gridEl) {
-                gridEl.innerHTML = opts.map(opt => `
-                    <button type="button" onclick="choosePayizAnswer('${opt.replace(/'/g, "\\'")}')" class="btn-3d bg-white hover:bg-amber-50 border-amber-300 text-slate-800 font-black py-3.5 px-4 rounded-2xl text-sm cursor-pointer transition">
-                        ${opt}
-                    </button>
-                `).join('');
+                gridEl.innerHTML = opts.map(opt => {
+                    const safeOpt = encodeURIComponent(String(opt));
+                    return `
+                        <button type="button" onclick="choosePayizAnswer(decodeURIComponent('${safeOpt}'))" class="btn-3d bg-white hover:bg-amber-50 border-amber-300 text-slate-800 font-black py-3.5 px-4 rounded-2xl text-sm cursor-pointer transition">
+                            ${escapeHtml(opt)}
+                        </button>
+                    `;
+                }).join('');
             }
 
             payizTimer = setInterval(() => {
@@ -2839,7 +3086,7 @@
 
             document.getElementById('cw-progress-badge').innerText = `Cümlə ${cwIndex + 1} / ${cwQueue.length}`;
             document.getElementById('cw-sentence-display').innerHTML =
-                `${item.before} <span class="underline decoration-sky-500 text-sky-600 px-1">____</span> ${item.after}`;
+                `${escapeHtml(item.before)} <span class="underline decoration-sky-500 text-sky-600 px-1">____</span> ${escapeHtml(item.after)}`;
             document.getElementById('cw-az-hint').innerText = item.az;
 
             const inp = document.getElementById('cw-word-input');
@@ -2852,8 +3099,8 @@
             if (chips) {
                 const shuffled = item.choices.slice().sort(() => Math.random() - 0.5);
                 chips.innerHTML = shuffled.map(w => `
-                    <button type="button" onclick="pickCompleteWordChip('${w}')" class="px-3.5 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-sky-400 font-extrabold text-xs text-slate-700 cursor-pointer transition">
-                        ${w}
+                    <button type="button" onclick="pickCompleteWordChip('${escapeHtml(w)}')" class="px-3.5 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-sky-400 font-extrabold text-xs text-slate-700 cursor-pointer transition">
+                        ${escapeHtml(w)}
                     </button>
                 `).join('');
             }
@@ -2861,7 +3108,7 @@
 
         function pickCompleteWordChip(word) {
             const inp = document.getElementById('cw-word-input');
-            if (inp) inp.value = word;
+            if (inp) inp.value = sanitizeText(word, 40);
         }
 
         function submitCompleteWordAnswer() {
@@ -2869,7 +3116,7 @@
             if (!item) return;
 
             const inp = document.getElementById('cw-word-input');
-            const typed = (inp ? inp.value : '').trim();
+            const typed = sanitizeText(inp ? inp.value : '', 40);
             const isCorrect = typed.toLowerCase() === item.ans.toLowerCase();
 
             cwResults.push({
@@ -2901,8 +3148,8 @@
                 tbody.innerHTML = cwResults.map(r => `
                     <tr>
                         <td class="p-2.5">${r.num}</td>
-                        <td class="p-2.5 ${r.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${r.typed}</td>
-                        <td class="p-2.5 text-slate-800">${r.ans}</td>
+                        <td class="p-2.5 ${r.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${escapeHtml(r.typed)}</td>
+                        <td class="p-2.5 text-slate-800">${escapeHtml(r.ans)}</td>
                         <td class="p-2.5">${r.isCorrect ? '<span class="text-emerald-600 font-black">Düz</span>' : '<span class="text-rose-600 font-black">Səhv</span>'}</td>
                     </tr>
                 `).join('');
@@ -2943,15 +3190,15 @@
             const rightCol = document.getElementById('sm-right-col');
 
             leftCol.innerHTML = SPEED_PAIRS.map(p => `
-                <button type="button" data-en="${p.en}" onclick="selectSpeedEn(this, '${p.en}')" class="sm-en-btn btn-3d bg-white hover:bg-emerald-50 border-slate-200 text-slate-800 font-black py-3.5 px-4 rounded-2xl text-sm cursor-pointer transition">
-                    ${p.en}
+                <button type="button" data-en="${escapeHtml(p.en)}" onclick="selectSpeedEn(this, '${escapeHtml(p.en)}')" class="sm-en-btn btn-3d bg-white hover:bg-emerald-50 border-slate-200 text-slate-800 font-black py-3.5 px-4 rounded-2xl text-sm cursor-pointer transition">
+                    ${escapeHtml(p.en)}
                 </button>
             `).join('');
 
             const shuffledRight = SPEED_PAIRS.slice().sort(() => Math.random() - 0.5);
             rightCol.innerHTML = shuffledRight.map(p => `
-                <button type="button" data-az="${p.az}" onclick="selectSpeedAz(this, '${p.az}')" class="sm-az-btn btn-3d bg-white hover:bg-sky-50 border-slate-200 text-slate-800 font-black py-3.5 px-4 rounded-2xl text-sm cursor-pointer transition">
-                    ${p.az}
+                <button type="button" data-az="${escapeHtml(p.az)}" onclick="selectSpeedAz(this, '${escapeHtml(p.az)}')" class="sm-az-btn btn-3d bg-white hover:bg-sky-50 border-slate-200 text-slate-800 font-black py-3.5 px-4 rounded-2xl text-sm cursor-pointer transition">
+                    ${escapeHtml(p.az)}
                 </button>
             `).join('');
 
@@ -2978,7 +3225,7 @@
                 btn.disabled = true;
                 btn.className = 'sm-az-btn bg-emerald-500 text-white border-emerald-700 font-black py-3.5 px-4 rounded-2xl text-sm opacity-75';
 
-                const enBtn = document.querySelector(`.sm-en-btn[data-en="${smSelectedEn}"]`);
+                const enBtn = Array.from(document.querySelectorAll('.sm-en-btn')).find(el => el.dataset.en === smSelectedEn);
                 if (enBtn) {
                     enBtn.disabled = true;
                     enBtn.className = 'sm-en-btn bg-emerald-500 text-white border-emerald-700 font-black py-3.5 px-4 rounded-2xl text-sm opacity-75';
@@ -3032,11 +3279,14 @@
             document.getElementById('mf-flash-word').innerText = item.en;
 
             const grid = document.getElementById('mf-options-grid');
-            grid.innerHTML = item.opts.map(opt => `
-                <button type="button" onclick="answerMemoryFlash('${opt.replace(/'/g, "\\'")}')" class="btn-3d bg-white hover:bg-purple-50 border-purple-200 text-slate-800 font-black py-3.5 px-4 rounded-2xl text-sm cursor-pointer transition">
-                    ${opt}
-                </button>
-            `).join('');
+            grid.innerHTML = item.opts.map(opt => {
+                const safeOpt = encodeURIComponent(String(opt));
+                return `
+                    <button type="button" onclick="answerMemoryFlash(decodeURIComponent('${safeOpt}'))" class="btn-3d bg-white hover:bg-purple-50 border-purple-200 text-slate-800 font-black py-3.5 px-4 rounded-2xl text-sm cursor-pointer transition">
+                        ${escapeHtml(opt)}
+                    </button>
+                `;
+            }).join('');
 
             setTimeout(() => {
                 if (mfHiddenPhase) return;
@@ -3299,11 +3549,14 @@
                 document.getElementById('question-word').innerText = speakWordText;
                 audioBox.classList.remove('hidden');
                 builderBox.classList.add('hidden');
-                optsContainer.innerHTML = q.opts.map(opt => `
-                    <button type="button" onclick="selectOption(this, '${opt.replace(/'/g, "\\'")}')" class="opt-btn p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition cursor-pointer">
-                        ${opt}
-                    </button>
-                `).join('');
+                optsContainer.innerHTML = q.opts.map(opt => {
+                    const safeOpt = encodeURIComponent(String(opt));
+                    return `
+                        <button type="button" onclick="selectOption(this, decodeURIComponent('${safeOpt}'))" class="opt-btn p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition cursor-pointer">
+                            ${escapeHtml(opt)}
+                        </button>
+                    `;
+                }).join('');
             } else if (q.mode === 'build_az_to_target') {
                 document.getElementById('question-title').innerText = `Bu ifadəni ${LANGUAGES[state.lang].name} sözləri ilə qur: "${q.promptAz}"`;
                 audioBox.classList.add('hidden');
@@ -3320,11 +3573,14 @@
                 document.getElementById('question-word').innerText = speakWordText;
                 audioBox.classList.remove('hidden');
                 builderBox.classList.add('hidden');
-                optsContainer.innerHTML = q.opts.map(opt => `
-                    <button type="button" onclick="selectOption(this, '${opt.replace(/'/g, "\\'")}')" class="opt-btn p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition cursor-pointer">
-                        ${opt}
-                    </button>
-                `).join('');
+                optsContainer.innerHTML = q.opts.map(opt => {
+                    const safeOpt = encodeURIComponent(String(opt));
+                    return `
+                        <button type="button" onclick="selectOption(this, decodeURIComponent('${safeOpt}'))" class="opt-btn p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-lg text-left transition cursor-pointer">
+                            ${escapeHtml(opt)}
+                        </button>
+                    `;
+                }).join('');
             }
 
             const footer = document.getElementById('lesson-footer');
