@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LİNGO - İnteraktiv Dil Öyrənmə Tətbiqi</title>
+    <link rel="icon" type="image/jpeg" href="icon.jpg">
+    <link rel="apple-touch-icon" href="icon.jpg">
+    <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22L%C4%B0NGO%22%2C%22short_name%22%3A%22L%C4%B0NGO%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22icon.jpg%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fjpeg%22%7D%5D%7D">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -328,7 +331,7 @@
                 <div class="bg-emerald-500 text-white p-5 rounded-3xl shadow-md flex items-center justify-between gap-3">
                     <div>
                         <p class="text-emerald-100 font-bold text-xs uppercase tracking-wider">Öyrənmə Yolu</p>
-                        <h2 id="unit-title" class="text-2xl font-black">50 Bölmə • Hər Bölmədə 15 Sual</h2>
+                        <h2 id="unit-title" class="text-2xl font-black">100 Bölmə • Hər Bölmədə 15 Sual</h2>
                         <p id="active-lang-badge" class="text-xs font-extrabold text-emerald-100 mt-1">Aktiv dil: İngilis dili</p>
                         <p id="regen-status-banner" class="text-[11px] font-extrabold text-emerald-50 mt-1 hidden"></p>
                     </div>
@@ -1388,10 +1391,10 @@
                 'Qabaqcıl İfadələr', 'Sürətli Anlama', 'Müzakirə və Fikir', 'Planlaşdırma', 'Yekun Sınaq'
             ];
 
-            const allFiftySections = baseFifteenSections.slice();
-            for (let i = 0; i < 35; i++) {
+            const allHundredSections = baseFifteenSections.slice();
+            for (let i = 0; i < 85; i++) {
                 const template = baseFifteenSections[i % baseFifteenSections.length];
-                allFiftySections.push({
+                allHundredSections.push({
                     title: extraTitles[i] || `Əlavə Bölmə ${i + 16}`,
                     items: template.items
                 });
@@ -1513,7 +1516,7 @@
 
             const mapObj = Object.prototype.hasOwnProperty.call(langWordMaps, langKey) ? langWordMaps[langKey] : null;
 
-            return allFiftySections.map(sec => {
+            return allHundredSections.map(sec => {
                 const mappedItems = sec.items.map(it => {
                     if (!mapObj) return it;
                     const newW = it.w && mapObj[it.w] ? mapObj[it.w] : it.w;
