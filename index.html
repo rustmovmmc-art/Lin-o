@@ -147,48 +147,17 @@
         .wrong-shake {
             animation: wrongShake 0.42s ease-in-out;
         }
-        /* YENİ İL (31 DEKABR) QAR EFFEKTI VƏ ŞAXTA BABA PAPAĞI */
-        #new-year-snow-layer {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 45;
-            overflow: hidden;
-        }
-        .snowflake {
-            position: absolute;
-            top: -10%;
-            color: #ffffff;
-            text-shadow: 0 0 6px rgba(186, 230, 253, 0.9);
-            animation: snowFall linear infinite;
-            opacity: 0.85;
-            user-select: none;
-        }
-        @keyframes snowFall {
-            0% {
-                transform: translateY(-10vh) translateX(0) rotate(0deg);
-            }
-            100% {
-                transform: translateY(110vh) translateX(28px) rotate(360deg);
-            }
-        }
-        .santa-hat-corner {
-            position: absolute;
-            top: -14px;
-            left: -12px;
-            width: 38px;
-            height: 38px;
-            z-index: 10;
-            pointer-events: none;
-            transform: rotate(-18deg);
-            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.28));
-        }
     </style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
 
-    <!-- 31 DEKABR YENİ İL QAR EFFEKTI QATI -->
-    <div id="new-year-snow-layer" aria-hidden="true"></div>
+    <!-- TƏTBİQƏ GİRİŞ AÇILIŞ EKRANI (2-3 SANİYƏ SONRA SİLİNİR) -->
+    <div id="splash-screen" class="fixed inset-0 bg-gradient-to-br from-emerald-500 to-sky-600 z-[100] flex flex-col items-center justify-center p-6 transition-opacity duration-500">
+        <img src="icon.jpg" alt="LİNGO" class="w-32 h-32 rounded-3xl shadow-2xl border-4 border-white/80 object-cover">
+        <div class="absolute bottom-8 left-0 right-0 text-center">
+            <p class="text-white font-black text-lg tracking-wide drop-shadow">Programs Group</p>
+        </div>
+    </div>
 
     <!-- 2 GÜNLÜK BLOK QIRMIZI XƏBƏRDARLIQ PANELİ -->
     <div id="ban-overlay-modal" class="fixed inset-0 bg-rose-950/95 text-white hidden items-center justify-center z-[70] p-5">
@@ -222,152 +191,6 @@
             </button>
         </div>
         <div id="terms-15-list" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 max-w-3xl w-full mx-auto"></div>
-    </div>
-
-    <!-- TAM EKRAN KURS BÖLMƏSİ (PROFİLİN SOLUNDA) -->
-    <div id="course-fullscreen-modal" class="fixed inset-0 bg-slate-900 text-white hidden flex-col z-[60]">
-        <div class="bg-indigo-700 px-4 py-3.5 flex items-center justify-between gap-3 border-b-2 border-indigo-400 shrink-0">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <button type="button" onclick="closeCourseFullscreen()" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-lg cursor-pointer shrink-0">
-                    <i class="fa-solid fa-arrow-left"></i>
-                </button>
-                <div class="min-w-0">
-                    <h2 class="text-base sm:text-xl font-black truncate">LİNGO Kurs Bölməsi (Tam Ekran)</h2>
-                    <p class="text-[11px] font-bold text-indigo-100 truncate">100% Məlumat Qoruması • Təhlükəsiz Ödəniş və Görüntülü Dərs</p>
-                </div>
-            </div>
-            <button type="button" onclick="openTermsFullscreen()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-black shrink-0 cursor-pointer">
-                Şərtlər (15)
-            </button>
-        </div>
-
-        <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 max-w-4xl w-full mx-auto">
-            <!-- AXTARIŞ PANELİ YUXARIDA (YALNIZ REAL MÜƏLLİMLƏR) -->
-            <div class="bg-slate-800 border-2 border-indigo-400 rounded-3xl p-5 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 class="text-lg font-black text-white">Axtarış Paneli (Real Müəllimlər və Dillər)</h3>
-                    <span class="text-xs font-bold text-indigo-200">Ad yazanda o ada aid real nəticə çıxır</span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="relative">
-                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input id="course-search-input" type="text" oninput="renderCourseTeachers()" placeholder="Real müəllim adı və ya dil axtar..." class="w-full pl-9 pr-3.5 py-2.5 rounded-2xl bg-slate-900 border-2 border-slate-600 focus:border-indigo-400 focus:outline-none font-bold text-sm text-white">
-                    </div>
-                    <select id="course-lang-select" onchange="renderCourseTeachers()" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900 border-2 border-slate-600 focus:border-indigo-400 focus:outline-none font-bold text-sm text-white"></select>
-                </div>
-
-                <div id="course-teachers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-            </div>
-
-            <!-- TƏHLÜKƏSİZLİK VƏ 100% MƏLUMAT QORUMASI BANNERİ -->
-            <div class="bg-emerald-950/90 border-2 border-emerald-400 rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="space-y-1">
-                    <p class="text-xs font-black uppercase text-emerald-300"><i class="fa-solid fa-shield-halved mr-1"></i> 100% Məlumat və Ödəniş Təhlükəsizliyi</p>
-                    <p class="text-xs font-bold text-emerald-100">Ad, soyad və telefon nömrəniz şifrələnmiş profil daxilində qorunur; görüntülü dərslərdə və ödənişlərdə sərt qaydalar qüvvədədir.</p>
-                </div>
-                <span id="course-active-role-badge" class="text-xs font-black px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 shrink-0 self-start sm:self-center">
-                    Rol seçilməyib
-                </span>
-            </div>
-
-            <!-- ROL SEÇİMİ: TƏLƏBƏ VƏ YA MÜƏLLİM -->
-            <div class="bg-slate-800 border-2 border-slate-700 rounded-3xl p-5 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 class="text-lg font-black text-white">1. Qeydiyyat Rolunu Seç</h3>
-                    <span class="text-xs font-bold text-slate-300">Tələbə və Müəllim üçün ayrı qeydiyyat</span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button type="button" id="course-role-student-btn" onclick="selectCourseRole('student')" class="p-4 rounded-2xl border-2 border-sky-400 bg-sky-500/20 hover:bg-sky-500/30 text-left flex items-center gap-3 cursor-pointer transition">
-                        <div class="w-12 h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-xl shrink-0">
-                            <i class="fa-solid fa-user-graduate"></i>
-                        </div>
-                        <div>
-                            <p class="font-black text-base text-white">Tələbə Qeydiyyatı</p>
-                            <p class="text-xs font-bold text-sky-200">Ad, Soyad, Telefon Nömrəsi</p>
-                        </div>
-                    </button>
-
-                    <button type="button" id="course-role-teacher-btn" onclick="selectCourseRole('teacher')" class="p-4 rounded-2xl border-2 border-slate-600 bg-slate-900/60 hover:bg-slate-900 text-left flex items-center gap-3 cursor-pointer transition">
-                        <div class="w-12 h-12 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center text-xl shrink-0">
-                            <i class="fa-solid fa-chalkboard-user"></i>
-                        </div>
-                        <div>
-                            <p class="font-black text-base text-white">Müəllim Qeydiyyatı</p>
-                            <p class="text-xs font-bold text-amber-200">Ad, Soyad, Telefon Nömrəsi + Tədris Dili</p>
-                        </div>
-                    </button>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                    <div>
-                        <label class="block text-xs font-black uppercase text-slate-300 mb-1">Ad</label>
-                        <input id="course-reg-name" type="text" maxlength="40" placeholder="Adın..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900 border-2 border-slate-600 focus:border-indigo-400 focus:outline-none font-bold text-sm text-white">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-black uppercase text-slate-300 mb-1">Soyad</label>
-                        <input id="course-reg-surname" type="text" maxlength="40" placeholder="Soyadın..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900 border-2 border-slate-600 focus:border-indigo-400 focus:outline-none font-bold text-sm text-white">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-black uppercase text-slate-300 mb-1">Telefon Nömrəsi</label>
-                        <input id="course-reg-phone" type="tel" maxlength="25" placeholder="+994 50 000 00 00" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900 border-2 border-slate-600 focus:border-indigo-400 focus:outline-none font-bold text-sm text-white">
-                    </div>
-                </div>
-
-                <div id="course-teacher-extra" class="hidden grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-black uppercase text-amber-300 mb-1">Tədris Edəcəyi Dil</label>
-                        <select id="course-teacher-lang" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900 border-2 border-amber-500/60 focus:outline-none font-bold text-sm text-white"></select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-black uppercase text-amber-300 mb-1">Sertifikat / Bilik Təsdiq Kodu</label>
-                        <input id="course-teacher-cert" type="text" maxlength="40" placeholder="Məs: CERT-2026-AZ" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900 border-2 border-amber-500/60 focus:outline-none font-bold text-sm text-white">
-                    </div>
-                </div>
-
-                <p id="course-reg-msg" class="text-xs font-extrabold hidden"></p>
-
-                <button type="button" onclick="submitCourseRegistration()" class="w-full sm:w-auto btn-3d bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-slate-950 font-black px-6 py-3 rounded-2xl cursor-pointer transition text-sm">
-                    Qeydiyyatı Təsdiqlə
-                </button>
-            </div>
-
-            <!-- QEYDİYYATDAN SONRA ALT-ALTA 2 PAKET -->
-            <div id="course-packages-section" class="hidden space-y-3">
-                <h3 class="text-lg font-black text-white">2. Kurs Paketləri (Alt-Alta)</h3>
-                <div class="flex flex-col gap-3.5">
-                    <div class="bg-slate-800 border-2 border-sky-400 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="space-y-1">
-                            <span class="text-[11px] font-black uppercase bg-sky-500/20 text-sky-300 px-2.5 py-0.5 rounded-lg">1-ci Paket • 1 günlük</span>
-                            <h4 class="text-xl font-black text-white">1 günlük qiyməti: 15 AZN</h4>
-                            <p class="text-xs font-bold text-slate-300">Saatı / Müddəti: 1 saat 30 dəqiqə (90 dəqiqə canlı görüntülü dərs)</p>
-                        </div>
-                        <button type="button" onclick="selectCoursePackage('1 günlük (1 saat 30 dəqiqə — 15 AZN)')" class="btn-3d bg-sky-500 hover:bg-sky-400 border-sky-700 text-white font-black px-5 py-3 rounded-2xl cursor-pointer transition text-sm shrink-0">
-                            1 Günlük Paketi Seç
-                        </button>
-                    </div>
-
-                    <div class="bg-slate-800 border-2 border-amber-400 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="space-y-1">
-                            <span class="text-[11px] font-black uppercase bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded-lg">2-ci Paket • 1 aylıq</span>
-                            <h4 class="text-xl font-black text-white">1 aylıq qiyməti: 50 AZN</h4>
-                            <p class="text-xs font-bold text-slate-300">Saatı / Qrafiki: Həftədə 3 gün olduğu qeyd olunur (hər dərs 1 saat 30 dəqiqə)</p>
-                        </div>
-                        <button type="button" onclick="selectCoursePackage('1 aylıq (Həftədə 3 gün — 50 AZN)')" class="btn-3d bg-amber-400 hover:bg-amber-300 border-amber-600 text-slate-950 font-black px-5 py-3 rounded-2xl cursor-pointer transition text-sm shrink-0">
-                            1 Aylıq Paketi Seç
-                        </button>
-                    </div>
-                </div>
-                <p id="course-selected-pkg-banner" class="text-xs font-black text-emerald-300 bg-emerald-950/70 border border-emerald-500/40 rounded-2xl px-4 py-2.5 hidden"></p>
-            </div>
-
-            <!-- DƏRS CƏDVƏLİ PANELİ -->
-            <div class="bg-slate-800 border-2 border-slate-700 rounded-3xl p-5 space-y-3">
-                <h3 class="text-lg font-black text-white">3. Dərs Cədvəli</h3>
-                <div id="course-schedule-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-bold"></div>
-            </div>
-        </div>
     </div>
 
     <!-- QEYDİYYAT AXINI EKRANI -->
@@ -695,9 +518,6 @@
             <button onclick="switchTab('games')" id="nav-games" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-slate-500 hover:bg-slate-100 border-2 border-transparent transition">
                 <i class="fa-solid fa-gamepad text-xl w-6"></i> Oyunlar
             </button>
-            <button type="button" onclick="openCourseFullscreen()" id="nav-course" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-indigo-600 hover:bg-indigo-50 border-2 border-transparent transition cursor-pointer">
-                <i class="fa-solid fa-graduation-cap text-xl w-6"></i> Kurs
-            </button>
             <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-slate-500 hover:bg-slate-100 border-2 border-transparent transition">
                 <i class="fa-solid fa-user text-xl w-6"></i> Profil
             </button>
@@ -706,10 +526,9 @@
         <section class="md:col-span-6 pb-24 md:pb-6">
             
             <div id="tab-learn" class="space-y-6">
-                <div class="bg-gradient-to-r from-red-600 via-emerald-600 to-red-600 text-white p-5 rounded-3xl shadow-md flex items-center justify-between gap-3 border-2 border-amber-300/60">
+                <div class="bg-emerald-500 text-white p-5 rounded-3xl shadow-md flex items-center justify-between gap-3">
                     <div>
-                        <p class="text-amber-200 font-black text-xs uppercase tracking-wider">🎄 31 Dekabr • Yeni İliniz Mübarək!</p>
-                        <h2 id="unit-title" class="text-2xl font-black">150 Bölmə • Hər Bölmədə 15 Sual</h2>
+                        <h2 id="unit-title" class="text-2xl font-black">200 Bölmə • Hər Bölmədə 15 Sual</h2>
                         <p id="active-lang-badge" class="text-xs font-extrabold text-emerald-100 mt-1">Aktiv dil: İngilis dili</p>
                         <p id="regen-status-banner" class="text-[11px] font-extrabold text-emerald-50 mt-1 hidden"></p>
                     </div>
@@ -903,7 +722,7 @@
         </aside>
     </main>
 
-    <!-- Mobil Alt Panel (Kurs düyməsi Profilin solunda) -->
+    <!-- Mobil Alt Panel -->
     <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t-2 border-slate-200 flex justify-around py-2 z-30">
         <button onclick="switchTab('learn')" id="mob-nav-learn" class="mob-nav flex flex-col items-center p-2 text-sky-600 font-bold text-xs">
             <i class="fa-solid fa-map text-xl mb-1"></i> Öyrən
@@ -916,9 +735,6 @@
         </button>
         <button onclick="switchTab('games')" id="mob-nav-games" class="mob-nav flex flex-col items-center p-2 text-slate-400 font-bold text-xs">
             <i class="fa-solid fa-gamepad text-xl mb-1"></i> Oyunlar
-        </button>
-        <button type="button" onclick="openCourseFullscreen()" id="mob-nav-course" class="mob-nav flex flex-col items-center p-2 text-indigo-600 font-bold text-xs">
-            <i class="fa-solid fa-graduation-cap text-xl mb-1"></i> Kurs
         </button>
         <button onclick="switchTab('profile')" id="mob-nav-profile" class="mob-nav flex flex-col items-center p-2 text-slate-400 font-bold text-xs">
             <i class="fa-solid fa-user text-xl mb-1"></i> Profil
@@ -1343,7 +1159,7 @@
             "12. Müəllimlər yalnız təsdiqlənmiş bilik, sertifikat və uyğunluq yoxlamasından sonra dərslərə buraxılır.",
             "13. Bu sərt təhlükəsizlik şərtləri tətbiqin özünün daimi qaydalarıdır, söndürülə və ya deaktiv edilə bilməz.",
             "14. Təkrarlanan və ya ağır qayda pozuntularında hesab tamamilə məhdudlaşdırıla bilər.",
-            "15. LİNGO tətbiqindən və Kurs bölməsindən istifadə edən hər kəs bu 15 sərt şərti qeyd-şərtsiz qəbul etmiş sayılır."
+            "15. LİNGO tətbiqindən istifadə edən hər kəs bu 15 sərt şərti qeyd-şərtsiz qəbul etmiş sayılır."
         ];
 
         const CHEST_PALETTES = [
@@ -1484,250 +1300,6 @@
         setInterval(() => {
             checkAccountBanStatus();
         }, 1000);
-
-        // YALNIZ REAL QEYDİYYATDAN KEÇƏN MÜƏLLİMLƏR (SAXTA ADLAR SİLİNDİ)
-        function getRealTeachersList() {
-            const list = safeParseJSON(safeGetItem('lingo_real_teachers'), []);
-            return Array.isArray(list) ? list : [];
-        }
-
-        function saveRealTeacherEntry(entry) {
-            const list = getRealTeachersList();
-            const fullName = `${entry.name} ${entry.surname}`.trim();
-            const existsIdx = list.findIndex(t => t.fullName.toLowerCase() === fullName.toLowerCase() && t.langKey === entry.langKey);
-            if (existsIdx >= 0) {
-                list[existsIdx] = { ...entry, fullName };
-            } else {
-                list.push({ ...entry, fullName });
-            }
-            safeSetItem('lingo_real_teachers', JSON.stringify(list));
-        }
-
-        const COURSE_SCHEDULE_ITEMS = [
-            { day: 'Bazar ertəsi', slot: '10:00 – 11:30 (1 saat 30 dəq)', note: 'Gündəlik və aylıq paket (1-ci gün)' },
-            { day: 'Çərşənbə', slot: '14:00 – 15:30 (1 saat 30 dəq)', note: 'Gündəlik və aylıq paket (2-ci gün)' },
-            { day: 'Cümə', slot: '18:00 – 19:30 (1 saat 30 dəq)', note: 'Gündəlik və aylıq paket (3-cü gün)' },
-            { day: 'Şənbə / Bazar', slot: '11:00 – 12:30 (1 saat 30 dəq)', note: 'İstənilən gün seçimi (15 AZN)' }
-        ];
-
-        let selectedCourseRole = 'student';
-
-        function populateCourseLangDropdowns() {
-            const langSelect = document.getElementById('course-lang-select');
-            const teacherLangSelect = document.getElementById('course-teacher-lang');
-            const optionsHtml = Object.keys(LANGUAGES).map(key => {
-                const l = LANGUAGES[key];
-                return `<option value="${key}">${escapeHtml(l.flag)} ${escapeHtml(l.name)}</option>`;
-            }).join('');
-
-            if (langSelect) {
-                langSelect.innerHTML = `<option value="ALL">Bütün dillər (Axtarış / Seçim)</option>` + optionsHtml;
-            }
-            if (teacherLangSelect) {
-                teacherLangSelect.innerHTML = optionsHtml;
-            }
-        }
-
-        function selectCourseRole(role) {
-            selectedCourseRole = role === 'teacher' ? 'teacher' : 'student';
-            const stuBtn = document.getElementById('course-role-student-btn');
-            const teaBtn = document.getElementById('course-role-teacher-btn');
-            const teaExtra = document.getElementById('course-teacher-extra');
-
-            if (selectedCourseRole === 'student') {
-                stuBtn.className = 'p-4 rounded-2xl border-2 border-sky-400 bg-sky-500/20 hover:bg-sky-500/30 text-left flex items-center gap-3 cursor-pointer transition';
-                teaBtn.className = 'p-4 rounded-2xl border-2 border-slate-600 bg-slate-900/60 hover:bg-slate-900 text-left flex items-center gap-3 cursor-pointer transition';
-                if (teaExtra) teaExtra.classList.add('hidden');
-            } else {
-                teaBtn.className = 'p-4 rounded-2xl border-2 border-amber-400 bg-amber-500/20 hover:bg-amber-500/30 text-left flex items-center gap-3 cursor-pointer transition';
-                stuBtn.className = 'p-4 rounded-2xl border-2 border-slate-600 bg-slate-900/60 hover:bg-slate-900 text-left flex items-center gap-3 cursor-pointer transition';
-                if (teaExtra) {
-                    teaExtra.classList.remove('hidden');
-                    teaExtra.classList.add('grid');
-                }
-            }
-        }
-
-        function submitCourseRegistration() {
-            const nameVal = sanitizeTextInput(document.getElementById('course-reg-name').value, 40);
-            const surnameVal = sanitizeTextInput(document.getElementById('course-reg-surname').value, 40);
-            const phoneVal = sanitizeTextInput(document.getElementById('course-reg-phone').value, 25);
-            const msgEl = document.getElementById('course-reg-msg');
-
-            if (!nameVal || !surnameVal || !phoneVal) {
-                if (msgEl) {
-                    msgEl.className = 'text-xs font-extrabold text-rose-300';
-                    msgEl.innerText = 'Zəhmət olmasa Ad, Soyad və Telefon Nömrəsini tam daxil et.';
-                    msgEl.classList.remove('hidden');
-                }
-                return;
-            }
-
-            if (containsRestrictedContent(`${nameVal} ${surnameVal} ${phoneVal}`)) {
-                penalizeUserBalance('Qeydiyyatda qadağan olunmuş məlumat aşkarlandı');
-                return;
-            }
-
-            const teacherLang = selectedCourseRole === 'teacher'
-                ? sanitizeTextInput(document.getElementById('course-teacher-lang').value, 10)
-                : '';
-            const teacherCert = selectedCourseRole === 'teacher'
-                ? sanitizeTextInput(document.getElementById('course-teacher-cert').value, 40)
-                : '';
-
-            const courseRegData = {
-                role: selectedCourseRole,
-                name: nameVal,
-                surname: surnameVal,
-                phone: phoneVal,
-                teacherLang,
-                teacherCert,
-                registeredAt: Date.now()
-            };
-            safeSetItem('lingo_course_registration', JSON.stringify(courseRegData));
-
-            if (selectedCourseRole === 'teacher' && teacherLang && LANGUAGES[teacherLang]) {
-                saveRealTeacherEntry({
-                    name: nameVal,
-                    surname: surnameVal,
-                    langKey: teacherLang,
-                    cert: teacherCert
-                });
-            }
-
-            if (msgEl) {
-                msgEl.className = 'text-xs font-extrabold text-emerald-300';
-                msgEl.innerText = `${selectedCourseRole === 'teacher' ? 'Müəllim' : 'Tələbə'} qeydiyyatı tamamlandı! Aşağıda 1 günlük və 1 aylıq paketlər açıldı.`;
-                msgEl.classList.remove('hidden');
-            }
-
-            syncCourseUI();
-        }
-
-        function selectCoursePackage(pkgLabel) {
-            safeSetItem('lingo_course_selected_pkg', pkgLabel);
-            syncCourseUI();
-        }
-
-        function renderCourseTeachers() {
-            const listBox = document.getElementById('course-teachers-list');
-            if (!listBox) return;
-
-            const searchQ = sanitizeTextInput((document.getElementById('course-search-input') || {}).value, 40).toLowerCase();
-            const selLang = (document.getElementById('course-lang-select') || {}).value || 'ALL';
-            const realTeachers = getRealTeachersList();
-
-            const cards = [];
-            realTeachers.forEach(t => {
-                const langObj = LANGUAGES[t.langKey];
-                if (!langObj) return;
-                if (selLang !== 'ALL' && selLang !== t.langKey) return;
-                const fullName = t.fullName || `${t.name} ${t.surname}`.trim();
-                const matchText = `${langObj.name} ${t.langKey} ${fullName}`.toLowerCase();
-                if (searchQ && !matchText.includes(searchQ)) return;
-
-                cards.push(`
-                    <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-                        <div>
-                            <span class="text-[11px] font-black text-indigo-300 bg-indigo-500/20 px-2 py-0.5 rounded-lg">${escapeHtml(langObj.flag)} ${escapeHtml(langObj.name)}</span>
-                            <p class="font-black text-sm text-white mt-1.5">${escapeHtml(fullName)}</p>
-                            <p class="text-[11px] font-bold text-emerald-300 mt-0.5"><i class="fa-solid fa-circle-check mr-1"></i>Real qeydiyyatlı müəllim</p>
-                        </div>
-                        <button type="button" onclick="chooseCourseLangAndTeacher('${t.langKey}', '${fullName.replace(/'/g, "\\'")}')" class="px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-black shrink-0 cursor-pointer">
-                            Seç
-                        </button>
-                    </div>
-                `);
-            });
-
-            if (cards.length === 0) {
-                listBox.innerHTML = `<div class="col-span-full text-center text-xs font-bold text-slate-400 py-4">${searchQ ? 'Axtarılan ada uyğun real müəllim tapılmadı.' : 'Hələ real qeydiyyatdan keçən müəllim yoxdur.'}</div>`;
-                return;
-            }
-            listBox.innerHTML = cards.join('');
-        }
-
-        function chooseCourseLangAndTeacher(langKey, teacherName) {
-            if (!LANGUAGES[langKey]) return;
-            safeSetItem('lingo_course_chosen_teacher', `${LANGUAGES[langKey].name} — ${teacherName}`);
-            const banner = document.getElementById('course-selected-pkg-banner');
-            if (banner) {
-                const currentPkg = safeGetItem('lingo_course_selected_pkg') || 'Paket seçilməyib';
-                banner.innerText = `Seçilən müəllim: ${LANGUAGES[langKey].name} (${teacherName}) • Paket: ${currentPkg}`;
-                banner.classList.remove('hidden');
-            }
-        }
-
-        function renderCourseSchedule() {
-            const box = document.getElementById('course-schedule-list');
-            if (!box) return;
-            box.innerHTML = COURSE_SCHEDULE_ITEMS.map(item => `
-                <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-3.5 space-y-1">
-                    <p class="font-black text-sm text-amber-300">${escapeHtml(item.day)}</p>
-                    <p class="text-xs font-extrabold text-white">${escapeHtml(item.slot)}</p>
-                    <p class="text-[11px] font-bold text-slate-400">${escapeHtml(item.note)}</p>
-                </div>
-            `).join('');
-        }
-
-        function syncCourseUI() {
-            populateCourseLangDropdowns();
-            renderCourseTeachers();
-            renderCourseSchedule();
-
-            const savedReg = safeParseJSON(safeGetItem('lingo_course_registration'), null);
-            const roleBadge = document.getElementById('course-active-role-badge');
-            const pkgSection = document.getElementById('course-packages-section');
-            const pkgBanner = document.getElementById('course-selected-pkg-banner');
-
-            if (savedReg && savedReg.name) {
-                selectCourseRole(savedReg.role || 'student');
-                document.getElementById('course-reg-name').value = savedReg.name || '';
-                document.getElementById('course-reg-surname').value = savedReg.surname || '';
-                document.getElementById('course-reg-phone').value = savedReg.phone || '';
-                if (savedReg.role === 'teacher') {
-                    if (savedReg.teacherLang && LANGUAGES[savedReg.teacherLang]) {
-                        document.getElementById('course-teacher-lang').value = savedReg.teacherLang;
-                    }
-                    document.getElementById('course-teacher-cert').value = savedReg.teacherCert || '';
-                }
-                if (roleBadge) {
-                    roleBadge.innerText = `${savedReg.role === 'teacher' ? 'Müəllim' : 'Tələbə'}: ${savedReg.name} ${savedReg.surname}`;
-                }
-                if (pkgSection) pkgSection.classList.remove('hidden');
-            } else {
-                if (roleBadge) roleBadge.innerText = 'Rol seçilməyib';
-                if (pkgSection) pkgSection.classList.add('hidden');
-            }
-
-            const chosenPkg = safeGetItem('lingo_course_selected_pkg');
-            const chosenTeacher = safeGetItem('lingo_course_chosen_teacher');
-            if (pkgBanner && (chosenPkg || chosenTeacher)) {
-                const parts = [];
-                if (chosenPkg) parts.push(`Paket: ${chosenPkg}`);
-                if (chosenTeacher) parts.push(`Müəllim: ${chosenTeacher}`);
-                pkgBanner.innerText = parts.join(' • ');
-                pkgBanner.classList.remove('hidden');
-            }
-        }
-
-        function openCourseFullscreen() {
-            if (checkAccountBanStatus()) return;
-            syncCourseUI();
-            const modal = document.getElementById('course-fullscreen-modal');
-            if (modal) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            }
-        }
-
-        function closeCourseFullscreen() {
-            const modal = document.getElementById('course-fullscreen-modal');
-            if (modal) {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
-        }
 
         function applyDarkModeUI(enabled) {
             const isDark = Boolean(enabled);
@@ -2181,7 +1753,7 @@
             ];
 
             const allHundredSections = baseFifteenSections.slice();
-            for (let i = 0; i < 135; i++) {
+            for (let i = 0; i < 185; i++) {
                 const template = baseFifteenSections[i % baseFifteenSections.length];
                 allHundredSections.push({
                     title: extraTitles[i] || `Əlavə Bölmə ${i + 16}`,
@@ -3514,7 +3086,16 @@
         }
 
         function init() {
-            createSnowEffect();
+            const splash = document.getElementById('splash-screen');
+            if (splash) {
+                setTimeout(() => {
+                    splash.style.opacity = '0';
+                    setTimeout(() => {
+                        splash.remove();
+                    }, 500);
+                }, 2500);
+            }
+
             renderTerms15List();
             checkAccountBanStatus();
             applyDarkModeUI(safeGetItem('lingo_dark_mode') === '1');
@@ -3557,31 +3138,6 @@
                     chatDrop.classList.add('hidden');
                 }
             });
-        }
-
-        function createSnowEffect() {
-            const snowLayer = document.getElementById('new-year-snow-layer');
-            if (!snowLayer) return;
-            snowLayer.innerHTML = '';
-            const flakes = ['❄', '❅', '❆', '•'];
-            for (let i = 0; i < 36; i++) {
-                const el = document.createElement('span');
-                el.className = 'snowflake';
-                el.innerText = flakes[i % flakes.length];
-                el.style.left = `${Math.random() * 100}%`;
-                el.style.fontSize = `${10 + Math.random() * 14}px`;
-                el.style.animationDuration = `${6 + Math.random() * 9}s`;
-                el.style.animationDelay = `${-Math.random() * 10}s`;
-                snowLayer.appendChild(el);
-            }
-        }
-
-        function getSantaHatSvg() {
-            return `<svg viewBox="0 0 64 64" class="santa-hat-corner" aria-hidden="true">
-                <path d="M10 42 C14 14, 38 6, 54 24 C46 28, 38 30, 32 42 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2" stroke-linejoin="round"/>
-                <rect x="6" y="38" width="38" height="11" rx="5.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-                <circle cx="55" cy="24" r="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-            </svg>`;
         }
 
         function switchActiveLang(langKey) {
@@ -3740,7 +3296,6 @@
                 html += `
                     <div class="flex flex-col items-center ${offsetClass} transition-transform">
                         <button ${isLocked ? 'disabled' : `onclick="startLesson(${idx})"`} class="relative w-20 h-20 rounded-full flex items-center justify-center text-2xl font-black node-shadow transition ${btnClass}">
-                            ${getSantaHatSvg()}
                             <i class="fa-solid ${icon}"></i>
                         </button>
                         <span class="mt-2 font-extrabold text-xs sm:text-sm text-center ${isLocked ? 'text-slate-400' : 'text-slate-700'}">${idx + 1}. ${escapeHtml(lesson.title)}</span>
@@ -3960,35 +3515,31 @@
         // 2-Cİ OYUN: SÖZÜ TAMAMLA (10 CÜMLƏ + NƏTİCƏ CƏDVƏLİ)
         const COMPLETE_WORD_BANK = [
             { sentence: 'Good ______, my friend!', answer: 'morning', az: 'Sabahınız xeyir, dostum!', chips: ['morning', 'table', 'train'] },
-            { sentence: 'I want to drink cold ______.', answer: 'water', az: 'Mən sərin su içmək istəyirəm.', chips: ['water', 'street', 'happy'] },
-            { sentence: 'Thank ______ very much.', answer: 'you', az: 'Çox təşəkkür edirəm.', chips: ['you', 'bread', 'ticket'] },
-            { sentence: 'Where is the train ______?', answer: 'station', az: 'Qatar stansiyası haradadır?', chips: ['station', 'coffee', 'sunny'] },
-            { sentence: 'This coffee is very ______.', answer: 'delicious', az: 'Bu qəhvə çox dadlıdır.', chips: ['delicious', 'door', 'left'] },
-            { sentence: 'I am very ______ today.', answer: 'happy', az: 'Mən bu gün çox xoşbəxtəm.', chips: ['happy', 'key', 'bill'] },
-            { sentence: 'Open the ______ please.', answer: 'door', az: 'Zəhmət olmasa qapını aç.', chips: ['door', 'tea', 'fast'] },
-            { sentence: 'See you ______!', answer: 'tomorrow', az: 'Sabah görüşərik!', chips: ['tomorrow', 'menu', 'cold'] },
-            { sentence: 'How much is this ______?', answer: 'ticket', az: 'Bu bilet neçəyədir?', chips: ['ticket', 'sleep', 'warm'] },
-            { sentence: 'I learn English very ______.', answer: 'fast', az: 'Mən ingiliscəni çox tez öyrənirəm.', chips: ['fast', 'bag', 'night'] },
-            { sentence: 'Please pay by ______.', answer: 'card', az: 'Zəhmət olmasa kartla ödəyin.', chips: ['card', 'tree', 'brave'] },
-            { sentence: 'Look at the ______.', answer: 'map', az: 'Xəritəyə bax.', chips: ['map', 'chair', 'smile'] },
-            { sentence: 'I have a good ______.', answer: 'idea', az: 'Mənim yaxşı ideyam var.', chips: ['idea', 'rain', 'shop'] }
+            { sentence: 'I want to drink cold ______.', answer: 'water', az: 'Mən sərin su içmək istəyirəm.', chips: ['water', 'street', 'ticket'] },
+            { sentence: 'Thank you very ______.', answer: 'much', az: 'Çox təşəkkür edirəm.', chips: ['much', 'blue', 'door'] },
+            { sentence: 'Where is the train ______?', answer: 'station', az: 'Qatar stansiyası haradadır?', chips: ['station', 'bread', 'happy'] },
+            { sentence: 'I am very ______ today.', answer: 'happy', az: 'Mən bu gün çox xoşbəxtəm.', chips: ['happy', 'coffee', 'left'] },
+            { sentence: 'Please open the ______.', answer: 'door', az: 'Zəhmət olmasa qapını aç.', chips: ['door', 'sun', 'smile'] },
+            { sentence: 'Buy two ______ please.', answer: 'tickets', az: 'Zəhmət olmasa iki bilet al.', chips: ['tickets', 'sleep', 'warm'] },
+            { sentence: 'See you ______!', answer: 'tomorrow', az: 'Sabah görüşərik!', chips: ['tomorrow', 'menu', 'chair'] },
+            { sentence: 'This book is very ______.', answer: 'good', az: 'Bu kitab çox yaxşıdır.', chips: ['good', 'rain', 'cash'] },
+            { sentence: 'Let us go ______.', answer: 'together', az: 'Gəl birlikdə gedək.', chips: ['together', 'price', 'key'] }
         ];
 
-        let cwRoundList = [];
+        let cwSentences = [];
         let cwIndex = 0;
         let cwResults = [];
 
         function openCompleteWordGame() {
-            const shuffled = COMPLETE_WORD_BANK.slice().sort(() => Math.random() - 0.5);
-            cwRoundList = shuffled.slice(0, 10);
+            cwSentences = COMPLETE_WORD_BANK.slice().sort(() => Math.random() - 0.5).slice(0, 10);
             cwIndex = 0;
             cwResults = [];
-
-            document.getElementById('cw-result-stage').classList.add('hidden');
-            document.getElementById('cw-result-stage').classList.remove('flex');
             const modal = document.getElementById('complete-word-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            document.getElementById('cw-result-stage').classList.add('hidden');
+            document.getElementById('cw-result-stage').classList.remove('flex');
+            document.getElementById('cw-play-stage').classList.remove('hidden');
             renderCompleteWordQuestion();
         }
 
@@ -3996,93 +3547,105 @@
             const modal = document.getElementById('complete-word-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            document.getElementById('cw-result-stage').classList.add('hidden');
+            document.getElementById('cw-result-stage').classList.remove('flex');
         }
 
         function renderCompleteWordQuestion() {
-            const q = cwRoundList[cwIndex];
-            if (!q) return;
+            const item = cwSentences[cwIndex];
             document.getElementById('cw-progress-badge').innerText = `Cümlə ${cwIndex + 1} / 10`;
-            document.getElementById('cw-sentence-display').innerText = q.sentence;
-            document.getElementById('cw-az-hint').innerText = q.az;
-            document.getElementById('cw-word-input').value = '';
+            document.getElementById('cw-sentence-display').innerText = item.sentence;
+            document.getElementById('cw-az-hint').innerText = `Mənası: ${item.az}`;
+            const inputEl = document.getElementById('cw-word-input');
+            inputEl.value = '';
+            inputEl.focus();
 
-            const chips = q.chips.slice().sort(() => Math.random() - 0.5);
-            document.getElementById('cw-word-chips').innerHTML = chips.map(ch => {
-                const safeCh = ch.replace(/'/g, "\\'");
-                return `
-                    <button type="button" onclick="fillCompleteWordChip('${safeCh}')" class="px-4 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-extrabold text-sm text-slate-700 cursor-pointer transition">
-                        ${escapeHtml(ch)}
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function fillCompleteWordChip(word) {
-            document.getElementById('cw-word-input').value = word;
+            const shuffledChips = item.chips.slice().sort(() => Math.random() - 0.5);
+            document.getElementById('cw-word-chips').innerHTML = shuffledChips.map(ch => `
+                <button type="button" onclick="document.getElementById('cw-word-input').value='${ch}'" class="px-3.5 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-sky-400 text-sm font-extrabold text-slate-700 cursor-pointer transition">
+                    ${escapeHtml(ch)}
+                </button>
+            `).join('');
         }
 
         function submitCompleteWordAnswer() {
-            const q = cwRoundList[cwIndex];
-            if (!q) return;
-            const userVal = sanitizeTextInput(document.getElementById('cw-word-input').value, 40).toLowerCase();
-            if (!userVal) return;
+            const item = cwSentences[cwIndex];
+            const typed = sanitizeTextInput(document.getElementById('cw-word-input').value, 40);
+            const isCorrect = typed.toLowerCase() === item.answer.toLowerCase();
+            playEffectSound(isCorrect ? 'correct' : 'wrong');
 
-            const isRight = userVal === q.answer.toLowerCase();
-            playEffectSound(isRight ? 'correct' : 'wrong');
             cwResults.push({
                 num: cwIndex + 1,
-                typed: userVal,
-                correct: q.answer,
-                ok: isRight
+                typed: typed || '—',
+                answer: item.answer,
+                ok: isCorrect
             });
 
-            if (cwIndex + 1 < cwRoundList.length) {
-                cwIndex++;
-                renderCompleteWordQuestion();
+            if (isCorrect && state) {
+                state.xp += 3;
+                saveState();
+            }
+
+            cwIndex += 1;
+            if (cwIndex >= 10) {
+                showCompleteWordResults();
             } else {
-                showCompleteWordResultsTable();
+                renderCompleteWordQuestion();
             }
         }
 
-        function showCompleteWordResultsTable() {
-            const correctTotal = cwResults.filter(r => r.ok).length;
-            const wrongTotal = cwResults.length - correctTotal;
-            document.getElementById('cw-correct-count').innerText = correctTotal;
-            document.getElementById('cw-wrong-count').innerText = wrongTotal;
-
+        function showCompleteWordResults() {
+            document.getElementById('cw-play-stage').classList.add('hidden');
+            const correctCount = cwResults.filter(r => r.ok).length;
+            const wrongCount = cwResults.length - correctCount;
+            document.getElementById('cw-correct-count').innerText = correctCount;
+            document.getElementById('cw-wrong-count').innerText = wrongCount;
             document.getElementById('cw-result-table-body').innerHTML = cwResults.map(r => `
                 <tr>
                     <td class="p-2.5">${r.num}</td>
                     <td class="p-2.5">${escapeHtml(r.typed)}</td>
-                    <td class="p-2.5 text-emerald-700">${escapeHtml(r.correct)}</td>
-                    <td class="p-2.5 ${r.ok ? 'text-emerald-600' : 'text-rose-600'} font-black">${r.ok ? 'Düz' : 'Səhv'}</td>
+                    <td class="p-2.5 text-emerald-700">${escapeHtml(r.answer)}</td>
+                    <td class="p-2.5 font-black ${r.ok ? 'text-emerald-600' : 'text-rose-600'}">${r.ok ? 'Düz' : 'Səhv'}</td>
                 </tr>
             `).join('');
 
             const stage = document.getElementById('cw-result-stage');
             stage.classList.remove('hidden');
             stage.classList.add('flex');
-            if (state && correctTotal > 0) {
-                state.xp += correctTotal * 2;
-                saveState();
-            }
         }
 
         // 3-CÜ OYUN: SÜRƏTLİ CÜTLƏŞDİRMƏ
         let smPairs = [];
-        let smMatched = [];
         let smSelectedEn = null;
+        let smMatchedCount = 0;
 
         function openSpeedMatchGame() {
-            const pool = getGameWordPool().slice().sort(() => Math.random() - 0.5);
-            smPairs = pool.slice(0, 5);
-            smMatched = [];
+            const pool = getGameWordPool().sort(() => Math.random() - 0.5).slice(0, 5);
+            smPairs = pool;
             smSelectedEn = null;
+            smMatchedCount = 0;
+            document.getElementById('sm-score-badge').innerText = 'Cüt: 0 / 5';
             document.getElementById('sm-status-msg').innerText = '';
+
+            const leftCol = document.getElementById('sm-left-col');
+            const rightCol = document.getElementById('sm-right-col');
+            const shuffledAz = pool.map(p => p.az).sort(() => Math.random() - 0.5);
+
+            leftCol.innerHTML = pool.map(p => `
+                <button type="button" data-en="${escapeHtml(p.en)}" onclick="selectSmLeft(this, '${p.en.replace(/'/g, "\\'")}')" class="sm-left-btn p-3.5 rounded-2xl bg-white border-2 border-slate-200 font-black text-slate-800 cursor-pointer transition">
+                    ${escapeHtml(p.en)}
+                </button>
+            `).join('');
+
+            rightCol.innerHTML = shuffledAz.map(az => `
+                <button type="button" data-az="${escapeHtml(az)}" onclick="selectSmRight(this, '${az.replace(/'/g, "\\'")}')" class="sm-right-btn p-3.5 rounded-2xl bg-white border-2 border-slate-200 font-black text-emerald-700 cursor-pointer transition">
+                    ${escapeHtml(az)}
+                </button>
+            `).join('');
+
             const modal = document.getElementById('speed-match-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            renderSpeedMatchColumns();
         }
 
         function closeSpeedMatchGame() {
@@ -4091,141 +3654,177 @@
             modal.classList.remove('flex');
         }
 
-        function renderSpeedMatchColumns() {
-            document.getElementById('sm-score-badge').innerText = `Cüt: ${smMatched.length} / ${smPairs.length}`;
-            const leftCol = document.getElementById('sm-left-col');
-            const rightCol = document.getElementById('sm-right-col');
-
-            leftCol.innerHTML = smPairs.map(p => {
-                const done = smMatched.includes(p.en);
-                const selected = smSelectedEn === p.en;
-                const safeEn = p.en.replace(/'/g, "\\'");
-                return `
-                    <button type="button" ${done ? 'disabled' : `onclick="selectSpeedMatchLeft('${safeEn}')"`} class="p-3.5 rounded-2xl border-2 font-black text-sm transition cursor-pointer ${done ? 'bg-emerald-100 border-emerald-300 text-emerald-700 opacity-60 cursor-default' : selected ? 'bg-sky-500 border-sky-700 text-white' : 'bg-white border-slate-200 hover:border-sky-400 text-slate-800'}">
-                        ${escapeHtml(p.en)}
-                    </button>
-                `;
-            }).join('');
-
-            const shuffledRight = smPairs.slice().sort((a, b) => a.az.localeCompare(b.az));
-            rightCol.innerHTML = shuffledRight.map(p => {
-                const done = smMatched.includes(p.en);
-                const safeAz = p.az.replace(/'/g, "\\'");
-                return `
-                    <button type="button" ${done ? 'disabled' : `onclick="selectSpeedMatchRight('${safeAz}')"`} class="p-3.5 rounded-2xl border-2 font-black text-sm transition cursor-pointer ${done ? 'bg-emerald-100 border-emerald-300 text-emerald-700 opacity-60 cursor-default' : 'bg-white border-slate-200 hover:border-emerald-400 text-slate-800'}">
-                        ${escapeHtml(p.az)}
-                    </button>
-                `;
-            }).join('');
+        function selectSmLeft(btn, enWord) {
+            if (btn.disabled) return;
+            smSelectedEn = { btn, enWord };
+            document.querySelectorAll('.sm-left-btn').forEach(b => {
+                if (!b.disabled) b.className = 'sm-left-btn p-3.5 rounded-2xl bg-white border-2 border-slate-200 font-black text-slate-800 cursor-pointer transition';
+            });
+            btn.className = 'sm-left-btn p-3.5 rounded-2xl bg-emerald-100 border-2 border-emerald-500 font-black text-emerald-800 cursor-pointer transition';
         }
 
-        function selectSpeedMatchLeft(enWord) {
-            smSelectedEn = enWord;
-            renderSpeedMatchColumns();
-        }
-
-        function selectSpeedMatchRight(azWord) {
-            if (!smSelectedEn) return;
-            const pair = smPairs.find(p => p.en === smSelectedEn);
-            const statusEl = document.getElementById('sm-status-msg');
+        function selectSmRight(btn, azWord) {
+            if (btn.disabled || !smSelectedEn) return;
+            const pair = smPairs.find(p => p.en === smSelectedEn.enWord);
             if (pair && pair.az === azWord) {
-                smMatched.push(pair.en);
-                smSelectedEn = null;
                 playEffectSound('correct');
-                statusEl.innerText = 'Düzgün cüt!';
-                renderSpeedMatchColumns();
-                if (smMatched.length === smPairs.length) {
-                    statusEl.innerText = 'Təbriklər! Bütün cütləri tapdın! (+10 XP)';
+                smSelectedEn.btn.disabled = true;
+                btn.disabled = true;
+                smSelectedEn.btn.className = 'sm-left-btn p-3.5 rounded-2xl bg-emerald-500 border-2 border-emerald-600 font-black text-white opacity-60';
+                btn.className = 'sm-right-btn p-3.5 rounded-2xl bg-emerald-500 border-2 border-emerald-600 font-black text-white opacity-60';
+                smSelectedEn = null;
+                smMatchedCount += 1;
+                document.getElementById('sm-score-badge').innerText = `Cüt: ${smMatchedCount} / 5`;
+                if (smMatchedCount === 5) {
+                    document.getElementById('sm-status-msg').innerText = 'Əla! Bütün sözləri cütləşdirdin! (+10 XP)';
                     if (state) {
                         state.xp += 10;
                         saveState();
                     }
+                    setTimeout(() => openSpeedMatchGame(), 1200);
                 }
             } else {
                 playEffectSound('wrong');
-                statusEl.innerText = 'Uyğun gəlmədi, yenidən yoxla.';
+                document.getElementById('sm-status-msg').innerText = 'Səhv cütlük — yenidən sına!';
+                setTimeout(() => { document.getElementById('sm-status-msg').innerText = ''; }, 900);
             }
         }
 
         // 4-CÜ OYUN: YADDAŞ İŞIĞI
+        let mfPool = [];
         let mfRound = 0;
-        let mfTarget = null;
-        let mfScore = 0;
+        let mfTimer = null;
 
         function openMemoryFlashGame() {
+            mfPool = getGameWordPool().sort(() => Math.random() - 0.5).slice(0, 6);
             mfRound = 0;
-            mfScore = 0;
-            document.getElementById('mf-feedback').innerText = '';
             const modal = document.getElementById('memory-flash-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            nextMemoryFlashRound();
+            startMemoryFlashRound();
         }
 
         function closeMemoryFlashGame() {
+            if (mfTimer) {
+                clearTimeout(mfTimer);
+                mfTimer = null;
+            }
             const modal = document.getElementById('memory-flash-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
-        function nextMemoryFlashRound() {
-            if (mfRound >= 6) {
-                document.getElementById('mf-flash-label').innerText = 'Oyun bitdi';
-                document.getElementById('mf-flash-word').innerText = `Nəticə: ${mfScore} / 6`;
-                document.getElementById('mf-options-grid').innerHTML = `<button type="button" onclick="openMemoryFlashGame()" class="col-span-full btn-3d bg-purple-600 hover:bg-purple-500 border-purple-800 text-white font-black py-3.5 rounded-2xl cursor-pointer">Yenidən Oyna</button>`;
-                if (state && mfScore > 0) {
-                    state.xp += mfScore * 2;
-                    saveState();
-                }
-                return;
-            }
-            mfRound++;
-            document.getElementById('mf-round-badge').innerText = `Raund ${mfRound} / 6`;
-            const pool = getGameWordPool();
-            mfTarget = pool[Math.floor(Math.random() * pool.length)];
-
-            document.getElementById('mf-flash-label').innerText = 'Düzgün tərcüməni seç';
-            document.getElementById('mf-flash-word').innerText = mfTarget.en;
+        function startMemoryFlashRound() {
+            if (mfTimer) clearTimeout(mfTimer);
+            const item = mfPool[mfRound];
+            document.getElementById('mf-round-badge').innerText = `Raund ${mfRound + 1} / 6`;
+            document.getElementById('mf-flash-label').innerText = 'Yadda saxla';
+            document.getElementById('mf-flash-word').innerText = item.en;
             document.getElementById('mf-feedback').innerText = '';
+            document.getElementById('mf-options-grid').innerHTML = '';
 
-            const opts = [mfTarget.az];
-            while (opts.length < 4) {
-                const cand = pool[Math.floor(Math.random() * pool.length)].az;
-                if (!opts.includes(cand)) opts.push(cand);
-            }
-            opts.sort(() => Math.random() - 0.5);
+            mfTimer = setTimeout(() => {
+                document.getElementById('mf-flash-label').innerText = 'Hansı söz idi?';
+                document.getElementById('mf-flash-word').innerText = '???';
 
-            document.getElementById('mf-options-grid').innerHTML = opts.map(o => {
-                const safeO = o.replace(/'/g, "\\'");
-                return `
-                    <button type="button" onclick="pickMemoryFlashOption('${safeO}')" class="btn-3d bg-white hover:bg-purple-50 border-purple-300 text-slate-800 font-black py-3.5 px-4 rounded-2xl cursor-pointer transition">
-                        ${escapeHtml(o)}
-                    </button>
-                `;
-            }).join('');
+                const allPool = getGameWordPool();
+                const opts = [item.az];
+                while (opts.length < 4) {
+                    const cand = allPool[Math.floor(Math.random() * allPool.length)].az;
+                    if (!opts.includes(cand)) opts.push(cand);
+                }
+                opts.sort(() => Math.random() - 0.5);
+
+                document.getElementById('mf-options-grid').innerHTML = opts.map(opt => {
+                    const safeOpt = opt.replace(/'/g, "\\'");
+                    return `
+                        <button type="button" onclick="pickMemoryFlashOpt('${safeOpt}')" class="btn-3d bg-white hover:bg-purple-50 border-purple-200 text-slate-800 font-black py-3.5 px-4 rounded-2xl cursor-pointer transition">
+                            ${escapeHtml(opt)}
+                        </button>
+                    `;
+                }).join('');
+            }, 1400);
         }
 
-        function pickMemoryFlashOption(opt) {
-            if (!mfTarget) return;
-            const ok = opt === mfTarget.az;
+        function pickMemoryFlashOpt(chosenAz) {
+            const item = mfPool[mfRound];
+            const ok = chosenAz === item.az;
             playEffectSound(ok ? 'correct' : 'wrong');
-            if (ok) {
-                mfScore++;
-                document.getElementById('mf-feedback').innerText = 'Düzgün cavab!';
-            } else {
-                document.getElementById('mf-feedback').innerText = `Səhvdir! Düz cavab: ${mfTarget.az}`;
+            document.getElementById('mf-feedback').innerText = ok ? `Düzdür! (${item.en} = ${item.az})` : `Səhv! Düz cavab: ${item.az}`;
+            if (ok && state) {
+                state.xp += 3;
+                saveState();
             }
-            setTimeout(() => nextMemoryFlashRound(), 700);
+            setTimeout(() => {
+                mfRound += 1;
+                if (mfRound >= 6) {
+                    closeMemoryFlashGame();
+                } else {
+                    startMemoryFlashRound();
+                }
+            }, 900);
+        }
+
+        function downloadAppToPhone() {
+            const currentUrl = window.location.href;
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+            const blobUrl = URL.createObjectURL(blob);
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'LİNGO - Dil Öyrənmə Tətbiqi',
+                    text: 'LİNGO tətbiqini telefonuna endir və ya ana ekrana əlavə et!',
+                    url: currentUrl
+                }).catch(() => {});
+            }
+
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = 'LINGO.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+        }
+
+        function toggleProfileMenu(e) {
+            e.stopPropagation();
+            const menu = document.getElementById('profile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function openEditNameModal() {
+            document.getElementById('profile-menu').classList.add('hidden');
+            document.getElementById('edit-name-input').value = state.username;
+            const modal = document.getElementById('edit-name-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditNameModal() {
+            const modal = document.getElementById('edit-name-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveEditedName() {
+            const newName = sanitizeTextInput(document.getElementById('edit-name-input').value, 40);
+            if (!newName) return;
+            state.username = newName;
+            saveState();
+            closeEditNameModal();
         }
 
         function openNewLangPanel() {
             const menu = document.getElementById('profile-menu');
             if (menu) menu.classList.add('hidden');
-            const search = document.getElementById('new-lang-search');
-            if (search) search.value = '';
+            const searchEl = document.getElementById('new-lang-search');
+            if (searchEl) searchEl.value = '';
             renderNewLangList();
-            document.getElementById('new-lang-modal').classList.remove('hidden');
-            document.getElementById('new-lang-modal').classList.add('flex');
+            const modal = document.getElementById('new-lang-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
         function renderNewLangList() {
@@ -4244,12 +3843,12 @@
 
             listEl.innerHTML = keys.map(key => {
                 const l = LANGUAGES[key];
-                const isEnrolled = state.enrolledLangs && state.enrolledLangs.includes(key);
+                const enrolled = state.enrolledLangs && state.enrolledLangs.includes(key);
                 return `
-                    <button type="button" onclick="startPlacementForLang('${key}')" class="w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 flex items-center justify-between transition text-left cursor-pointer">
-                        <span class="font-black text-slate-800 text-lg">${escapeHtml(l.flag)} &nbsp; ${escapeHtml(l.name)}</span>
-                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${isEnrolled ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'}">
-                            ${isEnrolled ? 'Aktiv et / Yoxla' : 'Seç və Yoxla'}
+                    <button type="button" onclick="startPlacementTest('${key}')" class="w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 flex items-center justify-between transition text-left cursor-pointer">
+                        <span class="font-black text-base text-slate-800">${escapeHtml(l.flag)} &nbsp; ${escapeHtml(l.name)}</span>
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl ${enrolled ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'}">
+                            ${enrolled ? 'Keçid et / Test' : 'Seç və Test et'}
                         </span>
                     </button>
                 `;
@@ -4257,61 +3856,66 @@
         }
 
         function closeNewLangModal() {
-            document.getElementById('new-lang-modal').classList.add('hidden');
-            document.getElementById('new-lang-modal').classList.remove('flex');
+            const modal = document.getElementById('new-lang-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
         }
 
-        function startPlacementForLang(langKey) {
+        function startPlacementTest(langKey) {
             if (!LANGUAGES[langKey]) return;
             closeNewLangModal();
             pendingLangKey = langKey;
             placementIndex = 0;
             placementScore = 0;
             placementSelected = null;
-            document.getElementById('placement-modal').classList.remove('hidden');
-            document.getElementById('placement-modal').classList.add('flex');
-            showPlacementQuestion();
+
+            const modal = document.getElementById('placement-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderPlacementQuestion();
         }
 
         function closePlacementModal() {
-            document.getElementById('placement-modal').classList.add('hidden');
-            document.getElementById('placement-modal').classList.remove('flex');
+            const modal = document.getElementById('placement-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
             pendingLangKey = null;
         }
 
-        function showPlacementQuestion() {
+        function renderPlacementQuestion() {
             const langObj = LANGUAGES[pendingLangKey];
             const item = langObj.placement[placementIndex];
+            const total = langObj.placement.length;
             placementSelected = null;
 
-            const pct = Math.round((placementIndex / langObj.placement.length) * 100);
-            document.getElementById('placement-progress').style.width = `${pct}%`;
-            document.getElementById('placement-step-label').innerText = `Sual ${placementIndex + 1}/${langObj.placement.length}`;
+            document.getElementById('placement-progress').style.width = `${(placementIndex / total) * 100}%`;
+            document.getElementById('placement-step-label').innerText = `Sual ${placementIndex + 1}/${total}`;
             document.getElementById('placement-question').innerText = `${langObj.flag} ${item.q}`;
             document.getElementById('placement-info').innerText = 'Cavabını seç və davam et';
 
             const nextBtn = document.getElementById('placement-next-btn');
             nextBtn.disabled = true;
-            nextBtn.innerText = placementIndex + 1 === langObj.placement.length ? 'Bitir və Başla' : 'Davam et';
+            nextBtn.innerText = placementIndex === total - 1 ? 'Nəticəni Göstər' : 'Davam et';
             nextBtn.className = 'ml-auto btn-3d bg-slate-200 text-slate-400 border-slate-300 font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-not-allowed transition';
 
-            const optsDiv = document.getElementById('placement-options');
-            optsDiv.innerHTML = item.opts.map(opt => {
-                const safeOpt = opt.replace(/'/g, "\\'");
+            const optsHtml = item.opts.map(opt => {
+                const safeOpt = escapeHtml(opt);
+                const jsOpt = opt.replace(/'/g, "\\'");
                 return `
-                    <button type="button" onclick="selectPlacementOption(this, '${safeOpt}')" class="place-opt-btn p-4 rounded-2xl border-2 border-slate-200 hover:bg-slate-50 font-extrabold text-lg text-slate-700 text-left transition cursor-pointer">
-                        ${escapeHtml(opt)}
+                    <button onclick="selectPlacementOpt(this, '${jsOpt}')" class="place-opt-btn p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 font-extrabold text-slate-700 text-left transition">
+                        ${safeOpt}
                     </button>
                 `;
             }).join('');
+            document.getElementById('placement-options').innerHTML = optsHtml;
         }
 
-        function selectPlacementOption(btn, val) {
+        function selectPlacementOpt(btn, val) {
             placementSelected = val;
             document.querySelectorAll('.place-opt-btn').forEach(b => {
-                b.className = 'place-opt-btn p-4 rounded-2xl border-2 border-slate-200 hover:bg-slate-50 font-extrabold text-lg text-slate-700 text-left transition cursor-pointer';
+                b.className = 'place-opt-btn p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 font-extrabold text-slate-700 text-left transition';
             });
-            btn.className = 'place-opt-btn p-4 rounded-2xl border-2 border-indigo-500 bg-indigo-50 font-extrabold text-lg text-indigo-700 text-left transition cursor-pointer';
+            btn.className = 'place-opt-btn p-4 rounded-2xl border-2 border-indigo-500 bg-indigo-50 font-extrabold text-indigo-700 text-left transition';
 
             const nextBtn = document.getElementById('placement-next-btn');
             nextBtn.disabled = false;
@@ -4319,59 +3923,41 @@
         }
 
         function nextPlacementStep() {
+            if (!placementSelected || !pendingLangKey) return;
             const langObj = LANGUAGES[pendingLangKey];
             const item = langObj.placement[placementIndex];
+
             if (placementSelected === item.ans) placementScore++;
 
             placementIndex++;
             if (placementIndex < langObj.placement.length) {
-                showPlacementQuestion();
+                renderPlacementQuestion();
             } else {
-                const levelText = placementScore === 3 ? 'İrəli Başlanğıc' : placementScore === 2 ? 'Orta Başlanğıc' : 'Sıfırdan Başlanğıc';
+                let detectedLevel = 'Başlanğıc (A1)';
+                if (placementScore === 2) detectedLevel = 'Orta-Başlanğıc (A2)';
+                if (placementScore >= 3) detectedLevel = 'Orta Səviyyə (B1)';
+
                 state.lang = pendingLangKey;
-                if (!state.enrolledLangs.includes(pendingLangKey)) state.enrolledLangs.push(pendingLangKey);
-                if (!state.langLevels) state.langLevels = {};
-                state.langLevels[pendingLangKey] = levelText;
-                if (typeof state.completedLessons[pendingLangKey] !== 'number') {
-                    state.completedLessons[pendingLangKey] = placementScore >= 3 ? 1 : 0;
+                if (!state.enrolledLangs.includes(pendingLangKey)) {
+                    state.enrolledLangs.push(pendingLangKey);
                 }
+                if (!state.langLevels) state.langLevels = {};
+                state.langLevels[pendingLangKey] = detectedLevel;
+                if (state.completedLessons[pendingLangKey] === undefined) {
+                    state.completedLessons[pendingLangKey] = 0;
+                }
+
                 saveState();
                 closePlacementModal();
+                alert(`${langObj.flag} ${langObj.name} əlavə edildi!\nTest nəticəsi: ${placementScore}/${langObj.placement.length}\nSəviyyən: ${detectedLevel}`);
                 switchTab('learn');
-                alert(`${langObj.name} əlavə olundu! Bilik səviyyən: ${levelText} (${placementScore}/3 düz).`);
             }
-        }
-
-        function toggleProfileMenu(e) {
-            e.stopPropagation();
-            const menu = document.getElementById('profile-menu');
-            menu.classList.toggle('hidden');
-        }
-
-        function openEditNameModal() {
-            document.getElementById('profile-menu').classList.add('hidden');
-            document.getElementById('edit-name-input').value = state.username;
-            document.getElementById('edit-name-modal').classList.remove('hidden');
-            document.getElementById('edit-name-modal').classList.add('flex');
-        }
-
-        function closeEditNameModal() {
-            document.getElementById('edit-name-modal').classList.add('hidden');
-            document.getElementById('edit-name-modal').classList.remove('flex');
-        }
-
-        function saveEditedName() {
-            const newName = sanitizeTextInput(document.getElementById('edit-name-input').value, 40);
-            if (newName) {
-                state.username = newName;
-                saveState();
-            }
-            closeEditNameModal();
         }
 
         function getShareText() {
-            const langName = LANGUAGES[state.lang].name;
-            return `Mən LİNGO ilə ${langName} öyrənirəm! İstifadəçi: ${state.username} | ${state.xp} XP | ${state.streak} günlük seriya.`;
+            const langObj = LANGUAGES[state.lang];
+            const safeName = sanitizeTextInput(state.username, 40) || 'LİNGO Tələbəsi';
+            return `${safeName} LİNGO-da ${langObj.flag} ${langObj.name} öyrənir! ${state.xp} XP • ${state.streak} gün seriya`;
         }
 
         function openShareSheet() {
@@ -4391,16 +3977,16 @@
         function shareTo(platform) {
             const text = encodeURIComponent(getShareText());
             const url = encodeURIComponent(window.location.href);
-            if (platform === 'whatsapp') window.open(`https://wa.me/?text=${text}%20${url}`, '_blank');
-            if (platform === 'telegram') window.open(`https://t.me/share/url?url=${url}&text=${text}`, '_blank');
-            if (platform === 'twitter') window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
-            closeShareSheet();
+            if (platform === 'whatsapp') window.open(`https://wa.me/?text=${text}%20${url}`, '_blank', 'noopener,noreferrer');
+            if (platform === 'telegram') window.open(`https://t.me/share/url?url=${url}&text=${text}`, '_blank', 'noopener,noreferrer');
+            if (platform === 'twitter') window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank', 'noopener,noreferrer');
         }
 
         function copyProfileLink() {
-            const text = getShareText();
-            if (navigator.clipboard) navigator.clipboard.writeText(text);
-            alert('Profil məlumatı kopyalandı!');
+            const fullText = `${getShareText()} - ${window.location.href}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(fullText).then(() => alert('Profil məlumatı kopyalandı!'));
+            }
             closeShareSheet();
         }
 
@@ -4413,63 +3999,37 @@
 
         function deleteAccount() {
             document.getElementById('profile-menu').classList.add('hidden');
-            if (confirm('Hesabınız və bütün irəliləyişiniz silinəcək. Davam edilsin?')) {
+            if (confirm('Hesabınız və bütün irəliləyişiniz tamamilə silinəcək. Əminsiniz?')) {
                 safeRemoveItem('lingo_user_profile');
                 state = null;
                 showAuthScreen();
             }
         }
 
-        function downloadAppToPhone() {
-            try {
-                const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'LINGO.html';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                alert('Tətbiq faylı endirildi! Telefonda brauzer menyusundan "Əsas ekrana əlavə et" seçərək icon.jpg şəkli ilə ana ekrana qura bilərsiniz.');
-            } catch (e) {
-                alert('Endirmə zamanı xəta baş verdi. Brauzer menyusundan "Əsas ekrana əlavə et" seçin.');
-            }
-        }
-
-        function showBirdMilestone() {
-            const popup = document.getElementById('bird-milestone-popup');
-            const card = document.getElementById('bird-milestone-card');
-            const msgEl = document.getElementById('bird-encouragement-text');
-            if (!popup) return;
-            const cheers = [
-                'Super gedirsən! Cəmi bir neçə sual qaldı!',
-                'Əhsan! Çox yaxşı öyrənirsən!',
-                'Bərəkallah! Davam et, demək olar bitdi!'
-            ];
-            lastBirdCheerText = cheers[Math.floor(Math.random() * cheers.length)];
-            if (msgEl) msgEl.innerText = lastBirdCheerText;
-
-            popup.classList.remove('hidden');
-            if (card) {
-                card.classList.remove('bird-pop-enter');
-                void card.offsetWidth;
-                card.classList.add('bird-pop-enter');
-            }
-            speakBirdCheer();
-        }
-
         function speakBirdCheer() {
             if (!('speechSynthesis' in window)) return;
             try {
-                const utter = new SpeechSynthesisUtterance('Əhsan az qaldı!');
+                const utter = new SpeechSynthesisUtterance(lastBirdCheerText);
                 utter.lang = 'az-AZ';
-                utter.rate = 1.05;
+                utter.rate = 0.96;
                 utter.pitch = 1.15;
                 window.speechSynthesis.cancel();
                 window.speechSynthesis.speak(utter);
             } catch (e) {}
+        }
+
+        function showBirdMilestone(titleMsg) {
+            const popup = document.getElementById('bird-milestone-popup');
+            const card = document.getElementById('bird-milestone-card');
+            const textEl = document.getElementById('bird-encouragement-text');
+            if (!popup || !card) return;
+            lastBirdCheerText = titleMsg ? `Əhsan az qaldı! ${titleMsg}` : 'Əhsan az qaldı! Super gedirsən!';
+            if (textEl) textEl.innerText = titleMsg || 'Super gedirsən!';
+            card.classList.remove('bird-pop-enter');
+            void card.offsetWidth;
+            card.classList.add('bird-pop-enter');
+            popup.classList.remove('hidden');
+            speakBirdCheer();
         }
 
         function hideBirdMilestone() {
@@ -4477,21 +4037,13 @@
             if (popup) popup.classList.add('hidden');
         }
 
-        function showVictoryCelebration(earnedXP) {
+        function showVictoryCelebration(xpGain) {
             const popup = document.getElementById('victory-celebration-popup');
             const xpText = document.getElementById('victory-xp-text');
-            if (xpText) xpText.innerText = `+${earnedXP} XP qazandın!`;
+            if (xpText) xpText.innerText = `+${xpGain} XP qazandın!`;
             if (popup) popup.classList.remove('hidden');
-            if ('speechSynthesis' in window) {
-                try {
-                    const utter = new SpeechSynthesisUtterance('Əla, sən başardın!');
-                    utter.lang = 'az-AZ';
-                    utter.rate = 1.05;
-                    utter.pitch = 1.2;
-                    window.speechSynthesis.cancel();
-                    window.speechSynthesis.speak(utter);
-                } catch (e) {}
-            }
+            lastBirdCheerText = 'Əla! Sən başardın!';
+            speakBirdCheer();
         }
 
         function hideVictoryCelebration() {
@@ -4502,17 +4054,15 @@
         function finishVictoryCelebration() {
             hideVictoryCelebration();
             if (pendingVictoryReward) {
-                const { idx, isWordReview, earnedXP } = pendingVictoryReward;
+                const r = pendingVictoryReward;
                 pendingVictoryReward = null;
-                state.xp += earnedXP;
-                if (!state.quests) state.quests = { lessons: 0, xp: 0, correct: 0, perfect: 0, streakDone: 1 };
-                state.quests.xp += earnedXP;
-                if (!isWordReview && typeof idx === 'number') {
-                    state.quests.lessons += 1;
-                    recordLearnedWordsFromLesson(state.lang, idx);
-                    const currentDone = state.completedLessons[state.lang] || 0;
-                    if (idx === currentDone) {
-                        state.completedLessons[state.lang] = currentDone + 1;
+                state.xp += r.xpGain;
+                state.quests.lessons += 1;
+                state.quests.xp += r.xpGain;
+                if (!r.isWordReview && r.lessonIdx !== null) {
+                    recordLearnedWordsFromLesson(state.lang, r.lessonIdx);
+                    if ((state.completedLessons[state.lang] || 0) <= r.lessonIdx) {
+                        state.completedLessons[state.lang] = r.lessonIdx + 1;
                     }
                 }
                 saveState();
@@ -4521,18 +4071,19 @@
         }
 
         function startLesson(idx) {
+            if (checkAccountBanStatus()) return;
             tickHeartsRegen(true);
             if (state.hearts <= 0) {
                 const rem = getRemainingRegenSeconds();
-                alert(`Canların bitib! 1 can ${formatMMSS(rem)} sonra bərpa olunacaq (5 dəqiqədən bir +1 can).`);
+                alert(`Canların bitib! 1 can ${formatMMSS(rem)} sonra bərpa olunacaq.`);
                 updateHeartTimerUI();
                 return;
             }
-            const rawWords = LANGUAGES[state.lang].lessons[idx].words.slice(0, 15);
+            const lessonData = LANGUAGES[state.lang].lessons[idx];
             activeLesson = {
                 idx,
                 isWordReview: false,
-                mainWords: rawWords,
+                mainWords: lessonData.words.slice(),
                 retryQueue: [],
                 isRetryPhase: false,
                 currentItem: null
@@ -4550,178 +4101,163 @@
         function closeLesson() {
             hideBirdMilestone();
             hideVictoryCelebration();
-            pendingVictoryReward = null;
             document.getElementById('lesson-modal').classList.add('hidden');
             document.getElementById('lesson-modal').classList.remove('flex');
             activeLesson = null;
         }
 
-        function renderSentenceBuilder(item) {
+        function renderSentenceBuilderUI(item) {
             const box = document.getElementById('sentence-builder-box');
             const builtArea = document.getElementById('built-sentence-area');
             const bankArea = document.getElementById('word-bank-area');
-            if (!box || !builtArea || !bankArea) return;
-
             box.classList.remove('hidden');
 
             if (builtTokens.length === 0) {
                 builtArea.innerHTML = `<span id="built-placeholder" class="text-xs font-extrabold text-slate-400">Aşağıdakı sözlərdən cümləni qur...</span>`;
             } else {
-                builtArea.innerHTML = builtTokens.map((tokObj, i) => `
-                    <button type="button" onclick="removeBuiltToken(${i})" class="px-3.5 py-2 rounded-xl bg-sky-500 text-white font-black text-sm border-b-4 border-sky-700 cursor-pointer transition">
-                        ${escapeHtml(tokObj.text)}
+                builtArea.innerHTML = builtTokens.map((tok, i) => `
+                    <button type="button" onclick="removeBuiltToken(${i})" class="btn-3d bg-sky-500 border-sky-700 text-white font-black text-sm px-3.5 py-2 rounded-xl cursor-pointer">
+                        ${escapeHtml(tok.text)}
                     </button>
                 `).join('');
             }
 
-            const usedIndices = new Set(builtTokens.map(t => t.bankIdx));
-            bankArea.innerHTML = (item.bank || []).map((wordText, bIdx) => {
-                const used = usedIndices.has(bIdx);
+            const usedBankIndices = new Set(builtTokens.map(t => t.bankIdx));
+            bankArea.innerHTML = (item.bank || []).map((word, bi) => {
+                const used = usedBankIndices.has(bi);
                 return `
-                    <button type="button" ${used ? 'disabled' : `onclick="addTokenFromBank(${bIdx})"`} class="px-3.5 py-2 rounded-xl font-extrabold text-sm border-2 transition ${used ? 'bg-slate-100 border-slate-200 text-slate-300 cursor-default' : 'bg-white border-slate-300 hover:border-sky-400 hover:bg-sky-50 text-slate-700 cursor-pointer'}">
-                        ${escapeHtml(wordText)}
+                    <button type="button" ${used ? 'disabled' : `onclick="addBankToken(${bi})"`} class="btn-3d px-3.5 py-2 rounded-xl font-black text-sm transition ${used ? 'bg-slate-200 border-slate-300 text-slate-400 opacity-50 cursor-default' : 'bg-white hover:bg-slate-50 border-slate-300 text-slate-800 cursor-pointer'}">
+                        ${escapeHtml(word)}
                     </button>
                 `;
             }).join('');
 
             const btn = document.getElementById('check-btn');
-            if (builtTokens.length > 0 && !isChecked) {
+            if (builtTokens.length > 0) {
                 btn.disabled = false;
                 btn.className = 'ml-auto btn-3d bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-pointer transition';
-            } else if (!isChecked) {
+            } else {
                 btn.disabled = true;
                 btn.className = 'ml-auto btn-3d bg-slate-200 text-slate-400 border-slate-300 font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-not-allowed transition';
             }
         }
 
-        function addTokenFromBank(bankIdx) {
+        function addBankToken(bankIdx) {
             if (isChecked || !activeLesson || !activeLesson.currentItem) return;
-            const text = (activeLesson.currentItem.bank || [])[bankIdx];
-            if (!text) return;
-            builtTokens.push({ bankIdx, text });
-            renderSentenceBuilder(activeLesson.currentItem);
+            const item = activeLesson.currentItem;
+            const word = (item.bank || [])[bankIdx];
+            if (!word) return;
+            builtTokens.push({ bankIdx, text: word });
+            renderSentenceBuilderUI(item);
         }
 
         function removeBuiltToken(posIdx) {
             if (isChecked || !activeLesson || !activeLesson.currentItem) return;
             builtTokens.splice(posIdx, 1);
-            renderSentenceBuilder(activeLesson.currentItem);
+            renderSentenceBuilderUI(activeLesson.currentItem);
         }
 
         function showQuestion() {
-            const totalMain = activeLesson.mainWords.length;
             let item = null;
             const reviewBanner = document.getElementById('review-banner');
 
-            if (qIndex < totalMain) {
-                activeLesson.isRetryPhase = false;
+            if (!activeLesson.isRetryPhase && qIndex < activeLesson.mainWords.length) {
                 item = activeLesson.mainWords[qIndex];
                 if (reviewBanner) reviewBanner.classList.add('hidden');
             } else if (activeLesson.retryQueue.length > 0) {
                 activeLesson.isRetryPhase = true;
                 item = activeLesson.retryQueue[0];
                 if (reviewBanner) reviewBanner.classList.remove('hidden');
-            } else {
-                const earnedXP = activeLesson.isWordReview ? 10 : 15;
-                pendingVictoryReward = {
-                    idx: activeLesson.idx,
-                    isWordReview: Boolean(activeLesson.isWordReview),
-                    earnedXP
-                };
-                showVictoryCelebration(earnedXP);
-                return;
             }
 
+            if (!item) return;
             activeLesson.currentItem = item;
             selectedOpt = null;
             builtTokens = [];
             isChecked = false;
 
-            const pct = Math.min(100, Math.round((Math.min(qIndex, totalMain) / totalMain) * 100));
-            document.getElementById('lesson-progress').style.width = `${pct}%`;
+            const totalMain = activeLesson.mainWords.length;
+            const progressPct = activeLesson.isRetryPhase ? 95 : (qIndex / totalMain) * 100;
+            document.getElementById('lesson-progress').style.width = `${progressPct}%`;
             document.getElementById('lesson-q-counter').innerText = activeLesson.isRetryPhase
                 ? `Təkrar (${activeLesson.retryQueue.length})`
                 : `${qIndex + 1}/${totalMain}`;
             document.getElementById('lesson-hearts').innerText = state.hearts;
             updateHeartTimerUI();
 
-            const feedback = document.getElementById('feedback-msg');
-            feedback.classList.add('hidden');
-            document.getElementById('lesson-footer').className = 'border-t-2 border-slate-200 p-4 sm:p-6 bg-white';
+            const titleEl = document.getElementById('question-title');
+            const audioBox = document.getElementById('audio-box');
+            const speakerBird = document.getElementById('left-speaker-bird');
+            const qWordEl = document.getElementById('question-word');
+            const builderBox = document.getElementById('sentence-builder-box');
+            const optionsContainer = document.getElementById('options-container');
+
+            const isBuilder = item.mode === 'build_az_to_target' || item.mode === 'build_target_to_az';
+            const isBirdMode = item.mode === 'bird_az';
+
+            if (isBirdMode) {
+                titleEl.innerText = 'Səsi dinlə və Azərbaycanca tərcüməsini tap:';
+                audioBox.classList.remove('hidden');
+                speakerBird.classList.remove('hidden');
+                qWordEl.innerText = item.w;
+                builderBox.classList.add('hidden');
+                optionsContainer.classList.remove('hidden');
+            } else if (item.mode === 'build_az_to_target') {
+                titleEl.innerText = `"${item.promptAz}" — ${LANGUAGES[state.lang].name} dilində cümləni qur:`;
+                audioBox.classList.add('hidden');
+                optionsContainer.classList.add('hidden');
+                optionsContainer.innerHTML = '';
+                renderSentenceBuilderUI(item);
+            } else if (item.mode === 'build_target_to_az') {
+                titleEl.innerText = 'Cümləni Azərbaycanca yığ:';
+                audioBox.classList.remove('hidden');
+                speakerBird.classList.remove('hidden');
+                qWordEl.innerText = item.w;
+                optionsContainer.classList.add('hidden');
+                optionsContainer.innerHTML = '';
+                renderSentenceBuilderUI(item);
+            } else {
+                titleEl.innerText = 'Bu sözün / ifadənin tərcüməsi nədir?';
+                audioBox.classList.remove('hidden');
+                speakerBird.classList.remove('hidden');
+                qWordEl.innerText = item.w;
+                builderBox.classList.add('hidden');
+                optionsContainer.classList.remove('hidden');
+            }
+
+            if (!isBuilder) {
+                const optsHtml = (item.opts || []).map(opt => {
+                    const safeOpt = escapeHtml(opt);
+                    const jsOpt = opt.replace(/'/g, "\\'");
+                    return `
+                        <button onclick="selectOption(this, '${jsOpt}')" class="opt-btn p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 font-extrabold text-slate-700 text-left transition cursor-pointer">
+                            ${safeOpt}
+                        </button>
+                    `;
+                }).join('');
+                optionsContainer.innerHTML = optsHtml;
+            }
+
+            if (!isBuilder || item.mode === 'build_target_to_az') {
+                speakCurrentWord();
+            }
 
             const btn = document.getElementById('check-btn');
             btn.innerText = 'Yoxla';
             btn.disabled = true;
             btn.className = 'ml-auto btn-3d bg-slate-200 text-slate-400 border-slate-300 font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-not-allowed transition';
-
-            const audioBox = document.getElementById('audio-box');
-            const leftBird = document.getElementById('left-speaker-bird');
-            const builderBox = document.getElementById('sentence-builder-box');
-            const optsDiv = document.getElementById('options-container');
-            const qTitle = document.getElementById('question-title');
-            const qWord = document.getElementById('question-word');
-
-            builderBox.classList.add('hidden');
-            optsDiv.innerHTML = '';
-
-            if (item.mode === 'build_az_to_target') {
-                qTitle.innerText = `Bu cümləni ${LANGUAGES[state.lang].name} dilində qur: "${item.promptAz}"`;
-                audioBox.classList.add('hidden');
-                optsDiv.classList.add('hidden');
-                renderSentenceBuilder(item);
-            } else if (item.mode === 'build_target_to_az') {
-                qTitle.innerText = 'Bu cümləni Azərbaycanca qur:';
-                audioBox.classList.remove('hidden');
-                if (leftBird) leftBird.classList.remove('hidden');
-                qWord.innerText = item.w;
-                optsDiv.classList.add('hidden');
-                renderSentenceBuilder(item);
-                speakCurrentWord();
-            } else if (item.mode === 'bird_az') {
-                qTitle.innerText = 'Quşun dediyini dinlə və Azərbaycanca tap:';
-                audioBox.classList.remove('hidden');
-                if (leftBird) leftBird.classList.remove('hidden');
-                qWord.innerText = item.w;
-                optsDiv.classList.remove('hidden');
-                optsDiv.innerHTML = item.opts.map(opt => {
-                    const safeOpt = opt.replace(/'/g, "\\'");
-                    return `
-                        <button type="button" onclick="selectOption(this, '${safeOpt}')" class="opt-btn p-4 rounded-2xl border-2 border-slate-200 hover:bg-slate-50 font-extrabold text-lg text-slate-700 text-left transition cursor-pointer">
-                            ${escapeHtml(opt)}
-                        </button>
-                    `;
-                }).join('');
-                speakCurrentWord();
-            } else {
-                qTitle.innerText = 'Bu sözün / ifadənin tərcüməsi nədir?';
-                audioBox.classList.remove('hidden');
-                if (leftBird) leftBird.classList.add('hidden');
-                qWord.innerText = item.w;
-                optsDiv.classList.remove('hidden');
-                optsDiv.innerHTML = item.opts.map(opt => {
-                    const safeOpt = opt.replace(/'/g, "\\'");
-                    return `
-                        <button type="button" onclick="selectOption(this, '${safeOpt}')" class="opt-btn p-4 rounded-2xl border-2 border-slate-200 hover:bg-slate-50 font-extrabold text-lg text-slate-700 text-left transition cursor-pointer">
-                            ${escapeHtml(opt)}
-                        </button>
-                    `;
-                }).join('');
-                speakCurrentWord();
-            }
-
-            if (!activeLesson.isRetryPhase && qIndex === 5 && !birdShownForSixth) {
-                birdShownForSixth = true;
-                showBirdMilestone();
-            }
+            
+            document.getElementById('feedback-msg').classList.add('hidden');
+            document.getElementById('lesson-footer').className = 'border-t-2 border-slate-200 p-4 sm:p-6 bg-white';
         }
 
         function speakCurrentWord() {
-            if (!('speechSynthesis' in window) || !activeLesson || !activeLesson.currentItem) return;
+            if (!activeLesson || !activeLesson.currentItem) return;
             const item = activeLesson.currentItem;
-            const textToSpeak = item.speakText || item.w || '';
-            if (!textToSpeak) return;
+            const txt = item.speakText || item.w || '';
+            if (!txt || !('speechSynthesis' in window)) return;
             try {
-                const utter = new SpeechSynthesisUtterance(textToSpeak);
+                const utter = new SpeechSynthesisUtterance(txt);
                 utter.lang = LANGUAGES[state.lang].code;
                 window.speechSynthesis.cancel();
                 window.speechSynthesis.speak(utter);
@@ -4732,10 +4268,10 @@
             if (isChecked) return;
             selectedOpt = val;
             document.querySelectorAll('.opt-btn').forEach(b => {
-                b.className = 'opt-btn p-4 rounded-2xl border-2 border-slate-200 hover:bg-slate-50 font-extrabold text-lg text-slate-700 text-left transition cursor-pointer';
+                b.className = 'opt-btn p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 font-extrabold text-slate-700 text-left transition cursor-pointer';
             });
-            btn.className = 'opt-btn p-4 rounded-2xl border-2 border-sky-400 bg-sky-50 font-extrabold text-lg text-sky-600 text-left transition cursor-pointer';
-
+            btn.className = 'opt-btn p-4 rounded-2xl border-2 border-sky-500 bg-sky-50 font-extrabold text-sky-600 text-left transition cursor-pointer';
+            
             const checkBtn = document.getElementById('check-btn');
             checkBtn.disabled = false;
             checkBtn.className = 'ml-auto btn-3d bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-pointer transition';
@@ -4749,40 +4285,47 @@
 
             if (!isChecked) {
                 isChecked = true;
+                const isBuilder = item.mode === 'build_az_to_target' || item.mode === 'build_target_to_az';
                 let isRight = false;
-                let correctDisplay = '';
+                let correctDisplay = item.t;
 
-                if (item.mode === 'build_az_to_target' || item.mode === 'build_target_to_az') {
-                    const userStr = builtTokens.map(t => t.text).join(' ').trim().toLowerCase();
-                    const ansStr = (item.answerTokens || []).join(' ').trim().toLowerCase();
-                    isRight = userStr === ansStr;
+                if (isBuilder) {
+                    const userSentence = builtTokens.map(t => t.text).join(' ').trim().toLowerCase();
+                    const expectedSentence = (item.answerTokens || []).join(' ').trim().toLowerCase();
+                    isRight = userSentence === expectedSentence;
                     correctDisplay = (item.answerTokens || []).join(' ');
                 } else {
                     isRight = selectedOpt === item.t;
-                    correctDisplay = item.t;
                 }
 
                 triggerAnswerAnimation(isRight);
-                feedback.classList.remove('hidden');
 
                 if (isRight) {
-                    if (!state.quests) state.quests = { lessons: 0, xp: 0, correct: 0, perfect: 0, streakDone: 1 };
-                    state.quests.correct += 1;
-                    saveState();
                     if (activeLesson.isRetryPhase) {
                         activeLesson.retryQueue.shift();
                     }
-                    feedback.className = 'font-black text-lg text-emerald-700';
-                    feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-2"></i> Əla! Düzgün cavabdır.`;
+                    state.quests.correct += 1;
+                    saveState();
                     footer.className = 'border-t-2 border-emerald-200 p-4 sm:p-6 bg-emerald-100';
+                    feedback.className = 'font-black text-lg text-emerald-700';
+                    feedback.innerHTML = '<i class="fa-solid fa-circle-check mr-2"></i> Əla! Düzdür!';
                     btn.className = 'ml-auto btn-3d bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-pointer transition';
+
+                    if (!activeLesson.isRetryPhase && qIndex === 5 && !birdShownForSixth) {
+                        birdShownForSixth = true;
+                        showBirdMilestone('Əla gedirsən, az qaldı!');
+                    }
                 } else {
                     if (activeLesson.isRetryPhase) {
                         const failedAgain = activeLesson.retryQueue.shift();
                         activeLesson.retryQueue.push(failedAgain);
                     } else {
-                        activeLesson.retryQueue.push(item);
+                        const alreadyQueued = activeLesson.retryQueue.some(q => q.id === item.id);
+                        if (!alreadyQueued) {
+                            activeLesson.retryQueue.push(item);
+                        }
                     }
+
                     const wasFull = state.hearts >= HEART_MAX;
                     state.hearts = Math.max(0, state.hearts - 1);
                     if (wasFull && state.hearts < HEART_MAX) {
@@ -4790,24 +4333,41 @@
                     }
                     saveState();
                     document.getElementById('lesson-hearts').innerText = state.hearts;
-                    updateHeartTimerUI();
-                    feedback.className = 'font-black text-lg text-rose-700';
-                    feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-2"></i> Səhv! Düz cavab: ${escapeHtml(correctDisplay)}`;
                     footer.className = 'border-t-2 border-rose-200 p-4 sm:p-6 bg-rose-100';
+                    feedback.className = 'font-black text-lg text-rose-700';
+                    feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-2"></i> Səhv! Düz cavab: "${escapeHtml(correctDisplay)}"`;
                     btn.className = 'ml-auto btn-3d bg-rose-500 hover:bg-rose-400 border-rose-700 text-white font-black uppercase tracking-wider px-8 py-3 rounded-2xl cursor-pointer transition';
                 }
+
+                feedback.classList.remove('hidden');
                 btn.innerText = 'Davam et';
             } else {
+                hideBirdMilestone();
                 if (state.hearts <= 0) {
                     const rem = getRemainingRegenSeconds();
-                    alert(`Canların bitdi! 1 can ${formatMMSS(rem)} sonra bərpa olunacaq (5 dəqiqədən bir +1 can).`);
+                    alert(`Canların bitdi! 1 can ${formatMMSS(rem)} sonra bərpa olunacaq.`);
                     closeLesson();
                     return;
                 }
+
                 if (!activeLesson.isRetryPhase) {
                     qIndex++;
                 }
-                showQuestion();
+
+                if (!activeLesson.isRetryPhase && qIndex < activeLesson.mainWords.length) {
+                    showQuestion();
+                } else if (activeLesson.retryQueue.length > 0) {
+                    activeLesson.isRetryPhase = true;
+                    showQuestion();
+                } else {
+                    const xpGain = activeLesson.isWordReview ? 10 : 15;
+                    pendingVictoryReward = {
+                        xpGain,
+                        isWordReview: activeLesson.isWordReview,
+                        lessonIdx: activeLesson.idx
+                    };
+                    showVictoryCelebration(xpGain);
+                }
             }
         }
 
